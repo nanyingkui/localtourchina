@@ -20,6 +20,39 @@
       if (typeof window.gtag === 'function') window.gtag('event', name, {page_language:language(), ...dimensions});
     } catch {}
   }
+  // Only explicitly marked Korean inquiry actions may skip the notice. The
+  // safety document and every unmarked/other-language contact keep their gate.
+  function isOurKakao(value) {
+    try {
+      const url = new URL(value, location.href);
+      return url.href === channels.kakao;
+    } catch { return false; }
+  }
+  function inquiryTarget(trigger) {
+    if (language() !== 'ko' || trigger?.getAttribute('data-contact-mode') !== 'inquiry') return null;
+    const href = trigger.getAttribute('href');
+    if (!href || isOurKakao(href)) return channels.kakao;
+    try {
+      const url = new URL(href, location.href);
+      const next = new URLSearchParams(url.hash.slice(1)).get('next') || url.searchParams.get('next');
+      if (url.origin === location.origin && url.pathname === '/travel-safety.html'
+        && url.searchParams.get('channel') === 'kakao' && (!next || isOurKakao(next))) return channels.kakao;
+    } catch {}
+    return null;
+  }
+  function openInquiryContact(channel, options = {}) {
+    if (language() !== 'ko' || channel !== 'kakao') return false;
+    const ctaPlacement = placements.includes(options.placement) ? options.placement : 'other';
+    // Same-tab navigation remains available after awaiting clipboard permission;
+    // window.open here could be blocked or intercepted again by the gate.
+    trackInquiryOpen(ctaPlacement);
+    try { location.assign(channels.kakao); return true; } catch { return false; }
+  }
+  function trackInquiryOpen(ctaPlacement) {
+    const dimensions = {channel:'kakao', cta_placement:ctaPlacement, contact_mode:'inquiry', transport_type:'beacon'};
+    track('ltc_direct_contact_intent', dimensions);
+    track('ltc_contact_open', dimensions);
+  }
   function safetyUrl(channel, target) {
     const lang = language();
     const query = new URLSearchParams({ channel });
@@ -40,8 +73,8 @@
     return null;
   }
   function rewrite(anchor) {
-    const destination = route(anchor.getAttribute('href'));
-    if (destination) anchor.setAttribute('href', destination);
+    const destination = inquiryTarget(anchor) || route(anchor.getAttribute('href'));
+    if (destination && anchor.getAttribute('href') !== destination) anchor.setAttribute('href', destination);
   }
   function scan(node) {
     if (node.nodeType !== Node.ELEMENT_NODE) return;
@@ -111,6 +144,18 @@
     if (!(event.target instanceof Element)) return;
     const contact = event.target.closest('[data-contact], [data-copy-contact="nanyingkui"], [data-safety-wechat]');
     if (contact) {
+      const direct = inquiryTarget(contact);
+      if (direct) {
+        if (contact.matches('a[href]')) {
+          if (contact.getAttribute('href') !== direct) contact.setAttribute('href', direct);
+          trackInquiryOpen(placement(contact));
+        } else {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          openInquiryContact('kakao', {placement:placement(contact)});
+        }
+        return;
+      }
       event.preventDefault();
       event.stopImmediatePropagation();
       const channel = contact.hasAttribute('data-contact')
@@ -122,6 +167,10 @@
     const anchor = event.target.closest('a[href]');
     if (anchor) {
       rewrite(anchor);
+      if (inquiryTarget(anchor)) {
+        trackInquiryOpen(placement(anchor));
+        return;
+      }
       if (isSafetyLink(anchor) && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
         event.preventDefault();
         openSafety(anchor.href, anchor);
@@ -142,4 +191,5 @@
   };
   window.ltcOpenContactSafety = (channel, target) => openSafety(safetyUrl(channel, target || channels[channel]));
   window.ltcContactSafetyUrl = (channel, target) => safetyUrl(channel, target || channels[channel]);
+  window.ltcOpenInquiryContact = openInquiryContact;
 })();

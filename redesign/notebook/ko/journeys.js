@@ -98,7 +98,7 @@
     function goEdit(){if(location.hash==='#review'&&history.state?.journeyReview){history.back();}else{history.replaceState(null,'',location.pathname+location.search);edit();}}
     $('#edit-message').addEventListener('click',goEdit);$('#edit-top').addEventListener('click',goEdit);
     window.addEventListener('popstate',()=>{if(location.hash==='#review')showReview();else edit();});
-    async function copy(){try{await navigator.clipboard.writeText($('#inquiry-message').value);$('#copy-status').textContent='복사했어요. 카카오톡에서 붙여넣고 보내주세요.';return true;}catch{$('#inquiry-message').focus();$('#inquiry-message').select();$('#copy-status').textContent='복사할 내용을 선택했어요. 기기의 복사 기능으로 복사한 뒤 카카오톡을 열어주세요.';return false;}finally{$('#chat-fallback').hidden=false;}}
+    async function copy(){try{if(!await window.Notebook.copyInquiry($('#inquiry-message').value))throw new Error('clipboard_unavailable');$('#copy-status').textContent='복사했어요. 카카오톡에서 붙여넣고 보내주세요.';return true;}catch{$('#inquiry-message').focus();$('#inquiry-message').select();$('#copy-status').textContent='복사할 내용을 선택했어요. 기기의 복사 기능으로 복사한 뒤 카카오톡을 열어주세요.';return false;}finally{$('#chat-fallback').hidden=false;}}
     $('#copy-message').addEventListener('click',copy);
     $('#copy-open').addEventListener('click',async()=>{if(await copy())window.Notebook.openContact();});
     arrivalNote();renderMoments();syncPrice();if(location.hash==='#review')showReview(false);

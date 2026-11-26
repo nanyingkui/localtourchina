@@ -71,7 +71,8 @@ function instructions(lang) {
 
 /**
  * Enhance an already generated consultation document without changing its form,
- * calculation, validation, message generation, state or contact-gate handlers.
+ * calculation, validation, message generation or state. Ordinary Korean
+ * questions opt in to direct chat; the safety document remains separately readable.
  * Applying this function twice produces the same document.
  */
 export function enhanceInquiry(html, lang = 'ko') {
@@ -88,8 +89,7 @@ export function enhanceInquiry(html, lang = 'ko') {
   const form = new RegExp('<form\\b(?=[^>]*\\bid="' + formId + '")[^>]*>');
   document = document.replace(form, match => intro(locale, service) + match);
   if (locale === 'ko') {
-    const safety = '/travel-safety.html?channel=kakao#next=' + encodeURIComponent(contact.ko);
-    const direct = block('quick-contact', `<a class="ed-inquiry-direct" data-contact data-contact-placement="consult_intro" href="${safety}">${escape(WORDS.ko.direct)}</a>`);
+    const direct = block('quick-contact', `<a class="ed-inquiry-direct" data-contact data-contact-mode="inquiry" data-contact-placement="consult_intro" href="${contact.ko}">${escape(WORDS.ko.direct)}</a><p class="ed-inquiry-note"><a class="ed-inquiry-safety-link" href="/travel-safety.html">여행 안전·예약 안내</a></p>`);
     const introEnd = /(<section\b[^>]*\bclass="(?:consult-intro|service-intro)\b[^"]*"[^>]*>[\s\S]*?)(<\/section>)/;
     document = introEnd.test(document)
       ? document.replace(introEnd, '$1' + direct + '$2')

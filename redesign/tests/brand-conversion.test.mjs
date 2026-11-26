@@ -27,9 +27,10 @@ for(const lang of ['ko','zh','en']){
   const html=read(prefix+'index.html');
   assert.match(html,/<main class="ed-home">/);
   assert.match(html,/<h1>[\s\S]*?(?:장가계|张家界|Zhangjiajie)[\s\S]*?<\/h1>/);
-  const primary=html.match(/<a\b[^>]*class="primary ed-primary"[^>]*>/)?.[0];
+  const primary=html.match(/<a\b[^>]*class="primary ed-primary(?: [^"]*)?"[^>]*>/)?.[0];
   if (prefix === '') {
-   assert.match(primary, /href="\/travel-safety\.html\?channel=kakao#next=/);
+   assert.match(primary, /href="https:\/\/pf\.kakao\.com\/_hvrmn\/chat"/);
+   assert.match(primary, /data-contact-mode="inquiry"/);
    assert.match(primary, /data-contact-placement="home_hero"/);
    assert.match(html, /href="\/consultation\.html\?trip=custom" data-ed-action="start_inquiry">일정·견적 요청서 작성하기/);
   } else {
@@ -96,13 +97,16 @@ for(const lang of ['ko','zh','en']){
   const evidence=renderEvidence(lang,{assetBase});
   const source=JSON.parse(read('src/reviews.json'));
   const sourceLinks=[...evidence.matchAll(/href="([^"]+)"/g)].map(match=>decodeAttr(match[1]));
-  assert.deepEqual([...evidence.matchAll(/data-review-id="([^"]+)"/g)].map(match=>match[1]),['128','245','212']);
-  for(const id of ['128','245','212']){
+  assert.deepEqual([...evidence.matchAll(/data-review-id="([^"]+)"/g)].map(match=>match[1]),['265','263','292']);
+  for(const id of ['265','263','292']){
    const review=source.find(review=>review.id===id);
    assert.equal(review.kind,'review');
-   assert.equal(review.classification,'guest_travel_story');
+   assert.equal(review.classification,id==='292'?'ticket_and_pickup_experience':'guest_travel_story');
    assert.ok(sourceLinks.includes(review.sourceUrl),'the original published case is linked');
+   assert.ok(evidence.includes(`datetime="${review.publishedAt}"`),'the original publication date is retained');
+   assert.ok(evidence.includes(`<span class="ed-case-author">${review.author}</span>`),'the original public nickname is retained');
   }
+  for(const id of ['128','245','212'])assert.ok(source.some(review=>review.id===id),'earlier cases remain in the archive');
   assert.doesNotMatch(evidence,/aggregateRating|ratingValue|reviewCount|★|★★★★★/);
   const booking=renderBooking(lang);
   assert.match(booking,/<details class="ed-confirmation-details">/);
@@ -128,7 +132,7 @@ test('the actual brand builder produces identical files on repeat without changi
  };
  const manifest=JSON.parse(read('public-release-manifest.json'));
  const inputs=[...manifest.filter(file=>file.endsWith('.html')),
-  'public-release-manifest.json','catalog-site/catalog.json','src/reviews.json',
+  'public-release-manifest.json','catalog-site/catalog.json','src/reviews.json','src/youtube-reviews.json','redesign/src/video-guides.json',
   'redesign/notebook/ko/multiday-directory.html.inc','scripts/build-brand-upgrade.mjs',
   ...fs.readdirSync(path.join(root,'redesign/brand-upgrade')).map(file=>'redesign/brand-upgrade/'+file)];
  const digest=()=>{

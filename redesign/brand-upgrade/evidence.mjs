@@ -12,13 +12,13 @@ const copy = {
   ko: {
     standards: {
       eyebrow: '로투차가 여행을 대하는 방식',
-      title: '여행의 선택권은, 여행하는 사람에게.',
-      intro: '잘 안내하고, 먼저 설명하고, 함께 결정합니다.',
+      title: '좋은 여행은, 사람을 대하는 태도에서.',
+      intro: '함께하는 사람을 존중하고, 정한 약속을 지키는 것을 먼저 봅니다.',
       items: [
-        ['원하지 않는 소비를 권하지 않아요', '쇼핑이나 추가 관광을 강요하지 않습니다. 구매나 추가 항목을 거절해도 약속한 안내는 그대로 이어갑니다.'],
-        ['추가 비용은, 선택하기 전에', '추가 방문이나 시간 연장 등 변경이 필요하면 가능 여부와 비용을 먼저 확인하고 결정합니다.'],
-        ['걷는 양과 식사부터 들어요', '계단 부담, 쉬는 시간, 먹기 어려운 재료를 미리 듣습니다. 정한 일정을 바탕으로 현장 대안을 상의해요.'],
-        ['불편한 점은 로투차에 알려주세요', '가이드의 안내나 태도에 불편을 느끼면 로투차 상담 채널로 알려주세요. 상황을 확인하고 가능한 해결 방법을 함께 찾습니다.'],
+        ['가이드는 인성과 태도부터 살펴요', '안내 능력과 함께 손님을 존중하는 태도, 약속을 지키는 자세를 중요하게 봅니다. 여행 중 불편한 점도 로투차 상담 채널에서 확인합니다.'],
+        ['쇼핑·추가 관광을 강요하지 않아요', '원하지 않는 쇼핑이나 추가 관광을 권유하며 압박하지 않습니다. 구매나 추가 항목을 거절해도 약속한 서비스는 그대로 이어갑니다.'],
+        ['여행비는 출발 전에 함께 정해요', '일정과 포함·별도 항목, 일행 전체 비용을 미리 확인합니다. 이후 원하는 변경이 생기면 가능 여부와 추가 비용을 설명하고 동의한 뒤 진행해요.'],
+        ['같은 코스도, 일행에 맞춰 안내해요', '걷는 속도와 쉬는 시간, 식사 취향과 궁금한 이야기를 먼저 듣습니다. 가이드는 정한 일정 안에서 각 일행의 상황에 맞는 동선과 대안을 상의합니다.'],
       ],
       note: '날씨·관광지 운영과 예약 변경은 현장 상황 및 실제 제공업체의 조건을 확인합니다.',
     },
@@ -30,19 +30,19 @@ const copy = {
       all: '여행 이야기 더 보기',
       note: '작성자의 당시 경험을 편집 요약했습니다. 각 사례는 별도의 여행이며, 같은 일정·가이드 배정이나 무료 변경을 보장하지 않습니다. 원문은 한국어이며 Cafe 로그인·가입이 필요할 수 있어요.',
       cases: [
-        {id:'128', kind:'부모님 환갑 · 데이투어', title:'원하던 명소를, 부담을 덜고.', body:'원하는 명소 중심의 데이투어와 쇼핑·선택 관광 강요가 없었던 점을 좋게 평가한 생신 여행입니다.', detail:'처음에는 작은 Cafe 규모 때문에 망설였다는 솔직한 걱정도 남겼습니다.'},
-        {id:'245', kind:'부모님과 성인 자녀 · 4인 가족', title:'날씨와 식사에 맞춰 조율한 여행.', body:'짙은 운무에 맞춰 일정을 바꾸고, 식당과 메뉴를 가족에게 맞춘 경험을 소개합니다.', detail:'재방문 입장권의 추가 비용과 가이드 설명 방식에 대한 호불호도 담긴 후기입니다.'},
-        {id:'212', kind:'가족 여행 · 4박 5일', title:'부용진은 더하고, 공연은 빼고.', body:'보고 싶은 야경을 위해 부용진을 더하고 공연을 빼는 등 가족의 뜻을 반영한 여행을 이야기합니다.', detail:'작성 당시 조건에서 이루어진 조정입니다. 변경 가능 여부와 비용은 예약 때 다시 확인합니다.'},
+        {id:'265', kind:'가족 6명 · 단독 여행', title:'영상으로 알아보고, 우리 속도로.', body:'낯선 현지 여행사라 망설였지만 YouTube·Cafe 활동과 상담 응대를 보고 선택한 가족입니다. 단독 차량으로 여유롭게 움직이고 현지 식사를 즐긴 경험을 전합니다.', detail:'날씨로 인한 시야 제한, 운전 방식, 담배 냄새에 대한 불편과 주의점도 함께 담았습니다.'},
+        {id:'263', kind:'어르신 동반 5명 · 이틀 단독투어', title:'쉬어 갈 자리까지 살핀 이틀.', body:'여행 중 필요한 이틀만 단독투어를 예약했습니다. 가이드가 앉아 기다릴 곳과 엘리베이터 이용을 도와, 고령 가족의 체력 부담을 덜어준 경험입니다.', detail:'당시 현장에서 받은 배려에 관한 후기입니다. 대기·이동 방식은 현장 운영에 따르며, 대기 없는 입장을 보장하지 않습니다.'},
+        {id:'292', kind:'3인 자유여행 · 필요한 예약만', title:'우리끼리 여행하고, 필요한 예약만.', body:'천문산·삼림공원 입장권, 공연과 공항 차량 예약을 맡긴 세 사람의 이야기입니다. 반복되는 질문과 일정 변경에 차분히 답해준 점을 고마워했습니다.', detail:'숙소와 일정은 여행자가 직접 준비했고, 로투차에는 필요한 예약과 관련 안내를 맡겼습니다.'},
       ],
     },
     booking: {
       eyebrow: '마음이 정해지기 전, 확인할 것',
-      title: '일정도, 비용도. 확인하고 결정하세요.',
-      intro: '상담에서 일행의 조건을 맞추고, 예약 전에는 중요한 약속을 문서로 확인합니다.',
+      title: '출발 전에 정하고, 여행에 집중하세요.',
+      intro: '일행에게 필요한 도움부터 듣고, 일정·서비스 범위·총액과 연락 방법을 문서로 확인합니다.',
       steps: [
-        ['정해진 것부터 알려주세요', '날짜가 아직 미정이어도 괜찮아요. 인원과 보고 싶은 풍경, 걷는 정도부터 이야기합니다.'],
-        ['일정과 견적을 함께 확인해요', '호텔·객실, 포함·별도 항목과 1인 금액·일행 총액을 실제 조건으로 맞춥니다.'],
-        ['예약 조건을 확인한 뒤 결정해요', '제공·수금 주체, 예약금·잔금과 변경·취소 조건을 확인하고 예약 여부를 정합니다.'],
+        ['원하는 여행부터 이야기해요', '쉬고 싶은지, 맛보고 싶은지, 더 걷고 싶은지 알려주세요. 날짜가 미정이어도 인원과 필요한 도움부터 상담할 수 있어요.'],
+        ['우리 일행의 조건을 구체적으로 맞춰요', '동선·휴식·식사와 호텔·객실, 가이드가 필요한 날짜를 확인합니다. 포함·별도 항목과 1인 금액·일행 총액을 함께 봅니다.'],
+        ['출발 전, 일정과 비용을 확정해요', '예약 전 제공·수금 주체와 변경·취소 조건을 확인하고 결정합니다. 확정한 일정과 비용, 담당자 연락 방법을 출발 전에 정리해요.'],
       ],
       sampleLabel: '확인 내용 예시 · 실제 예약 문서가 아닙니다',
       sampleTitle: '예약 전 확인 목록',
@@ -57,9 +57,9 @@ const copy = {
       action: '우리 일정으로 상담하기',
     },
     team: {
-      title: '한국어 상담부터 현지 가이드 배정까지',
-      body: '여행 날짜와 인원, 걷기 편한 정도를 알려주시면 동선과 쉬는 시간, 필요한 예약을 함께 확인합니다.',
-      guideBody: '가이드가 포함된 일정은 날짜, 안내 언어, 동선과 요청 사항을 확인한 뒤 담당 가이드를 배정합니다.',
+      title: '여행의 중심은, 함께 가는 분들입니다.',
+      body: '무엇을 보고 싶은지, 어디에서 쉬고 싶은지, 어떤 음식이 좋은지부터 듣습니다. 여행 준비를 맡기고 싶은 분도, 자유여행에서 필요한 부분만 돕길 원하는 분도 각자의 방식으로 상담해요.',
+      guideBody: '가이드 동행 상품은 날짜·언어·동선과 요청 사항을 확인해 담당자를 배정합니다. 상담에서 나눈 내용을 현장에 전달하고, 각 일행의 속도와 상황에 맞춰 안내합니다.',
       imageAlt: '장가계 금편계 숲길과 계곡',
       action: '가이드 서비스와 배정 안내',
     },
@@ -67,13 +67,13 @@ const copy = {
   zh: {
     standards: {
       eyebrow: '罗途查看待旅行的方式',
-      title: '旅行的选择权，交给旅行的人。',
-      intro: '认真带领，事先说明，一起决定。',
+      title: '好的旅行，从怎样对待人开始。',
+      intro: '我们首先看重尊重客人的态度，以及把约定做到的责任心。',
       items: [
-        ['不强迫不想要的消费', '不强迫购物或增加游览项目。拒绝购买、拒绝加项后，约定的服务照常继续。'],
-        ['额外费用，先确认再选择', '增加停留地点、延长服务时间等变动，先核对能否安排和相应费用，再由您决定。'],
-        ['先了解步行和饮食需求', '提前听取台阶负担、休息需要和难以接受的食材，在约定行程基础上商量现场替代方案。'],
-        ['遇到问题，联系罗途查', '若对导游的讲解或态度感到不适，请通过罗途查的咨询渠道联系我们。我们会了解情况，共同寻找可行的处理方式。'],
+        ['选择导游，先看人品和态度', '除了带领和讲解能力，我们重视对客人的尊重、耐心和守约。旅行中遇到不舒服的情况，也可以通过罗途查的咨询渠道反馈。'],
+        ['不强迫购物或增加游览项目', '不通过施压引导不想要的购物或加点。拒绝购买、拒绝增加项目后，约定的服务照常继续。'],
+        ['旅行费用，出发前说清楚', '提前确认行程、包含与另付项目，以及同行人的总费用。之后如有主动提出的变更，先说明可行性和额外费用，经同意再安排。'],
+        ['同样的路线，也按每组客人的情况带领', '先了解步行节奏、休息、口味和感兴趣的内容。导游在约定行程内，结合每组客人的情况商量路线和可行的调整。'],
       ],
       note: '天气、景区运营及预订变更，需要按现场情况和实际服务提供方的条件确认。',
     },
@@ -85,19 +85,19 @@ const copy = {
       all: '查看更多旅行故事',
       note: '以下为作者当时经历的编辑摘要，各自属于不同旅行，不代表同样的行程、指定导游或免费变更承诺。原文为韩语，Cafe 可能需要登录或加入。',
       cases: [
-        {id:'128', kind:'父母六十岁生日 · 一日游', title:'围绕想看的景点，减少消费压力。', body:'这趟生日旅行选择了以心仪景点为主的一日游，作者特别认可没有强迫购物或选择额外项目。', detail:'作者也坦诚记录了最初因 Cafe 规模较小而犹豫的心情。'},
-        {id:'245', kind:'父母与成年子女 · 四人家庭', title:'根据天气和口味，商量着调整。', body:'作者介绍了浓雾中调整行程、为家人调整餐厅和菜单的经历。', detail:'这篇后记也保留了再次入园的额外票费，以及对导游讲解方式的不同感受。'},
-        {id:'212', kind:'家庭旅行 · 四晚五天', title:'增加芙蓉镇，舍去演出。', body:'为了想看的夜景增加芙蓉镇、减少演出，作者记录了按家人意愿调整旅行的过程。', detail:'这些调整是在当时条件下完成的；能否变更及相关费用，仍需预订时重新确认。'},
+        {id:'265', kind:'六人家庭 · 独立成团', title:'先从视频了解，再按自己的节奏走。', body:'一家人起初对陌生的当地旅行社有顾虑，后来因 YouTube、Cafe 内容和咨询回复而选择罗途查。作者认可单独用车带来的从容节奏，也喜欢当地餐食。', detail:'后记也保留了天气影响视野、驾驶方式和吸烟环境带来的不便与提醒。'},
+        {id:'263', kind:'年长家人同行 · 五人 · 两天私人游览', title:'连等候时在哪里休息，也有人留意。', body:'这家人只在旅行中的两天预订了私人游览服务。作者特别提到导游协助长辈坐着等候、使用电梯，减少了体力负担。', detail:'这是当时现场照顾的经历；等待和通行安排仍取决于现场情况，不代表免排队承诺。'},
+        {id:'292', kind:'三人自由行 · 按需预订协助', title:'自己旅行，需要的预订有人协助。', body:'三人委托预订天门山、森林公园门票、演出及机场车辆。作者感谢多次提问和调整计划时，仍得到耐心说明。', detail:'住宿和日常路线由旅行者自行安排，罗途查提供的是所列预订及相关说明。'},
       ],
     },
     booking: {
       eyebrow: '做决定前，把重要的事说清楚',
-      title: '行程和费用，确认后再决定。',
-      intro: '咨询时匹配同行人的需求，预订前把重要约定落实到书面确认中。',
+      title: '出发前确定，把心思留给旅行。',
+      intro: '先听取同行人需要的帮助，再书面确认行程、服务范围、总费用和联系方法。',
       steps: [
-        ['先说已经确定的部分', '日期未定也没关系。从人数、想看的风景和步行能力开始沟通。'],
-        ['一起确认行程与报价', '按实际条件核对酒店和房型、包含与不包含、每人金额及团队总额。'],
-        ['了解预订条件后再决定', '核对服务与收款主体、定金与尾款、变更和取消条件，再决定是否预订。'],
+        ['先说想怎样旅行', '想休息、想吃好、想多走一段，都可以说。日期未定，也可以先按人数和需要的帮助开始咨询。'],
+        ['把每组客人的条件具体确认', '核对路线、休息、餐食、酒店房型及需要导游的日期，一起看清包含与另付项目、每人金额和同行人总额。'],
+        ['出发前，确定行程和费用', '预订前核对服务与收款主体、变更和取消条件，再决定是否预订。出发前整理好确认的行程、费用及现场联系方法。'],
       ],
       sampleLabel: '确认内容示意 · 并非实际订单文件',
       sampleTitle: '付款前确认清单',
@@ -112,9 +112,9 @@ const copy = {
       action: '咨询我们的行程',
     },
     team: {
-      title: '旅行咨询与当地导游安排',
-      body: '告诉我们出行日期、人数和步行需求，我们会一起确认游览路线、休息时间和需要预订的项目。',
-      guideBody: '告诉我们需要的导游语言。我们会按日期和行程确认能否安排及费用。',
+      title: '旅行的中心，是每一位同行的人。',
+      body: '先听取想看什么、想在哪里休息、喜欢怎样的食物。想把旅行准备交给我们，或自由行只需要一部分帮助，都可以按自己的方式沟通。',
+      guideBody: '含导游的服务会按日期、语言、路线和具体需求安排担当人员。咨询时确认的要求会传递到现场，导游再结合每组客人的节奏和实际情况带领。',
       imageAlt: '张家界金鞭溪的林间步道与溪流',
       action: '了解导游服务与安排',
     },
@@ -122,13 +122,13 @@ const copy = {
   en: {
     standards: {
       eyebrow: 'How we approach travel',
-      title: 'Your trip. Your choices.',
-      intro: 'We guide carefully, explain first and decide together.',
+      title: 'Good travel starts with how people are treated.',
+      intro: 'Respect for our guests and keeping our word come first.',
       items: [
-        ['No pressure to buy or add activities', 'Shopping and extra visits are optional. Declining a purchase or an extra does not change the service we have agreed to provide.'],
-        ['Extra costs, explained before you choose', 'For an additional stop, more guide time or another change, we check what is possible and the cost before you decide.'],
-        ['Walking and food needs come first', 'Tell us about stairs, rest breaks and ingredients you find difficult. We discuss practical alternatives within the agreed itinerary.'],
-        ['Contact us if something goes wrong', 'If the guiding or attitude makes you uncomfortable, contact LocalTourChina through the enquiry channel. We will understand the situation and discuss workable next steps.'],
+        ['Character and attitude matter in guide selection', 'Alongside guiding ability, we look for respect, patience and reliability. If anything feels wrong during your trip, raise it through the LocalTourChina enquiry channel.'],
+        ['No pressure to shop or add activities', 'We do not pressure you into shopping or extra visits. Declining a purchase or an extra does not change the service we have agreed to provide.'],
+        ['Agree the travel costs before departure', 'Confirm the itinerary, inclusions, separate costs and group total in advance. If you later request a change, we explain availability and any extra cost and obtain your agreement first.'],
+        ['Guide each group at its own pace', 'We ask about walking, rest breaks, food preferences and interests. Your guide discusses practical routes and adjustments for your group within the agreed itinerary.'],
       ],
       note: 'Weather, attraction operations and booking changes remain subject to actual conditions and the service provider’s terms.',
     },
@@ -140,19 +140,19 @@ const copy = {
       all: 'More traveller stories',
       note: 'These are edited summaries of separate trips, not promises of the same itinerary, a particular guide or free changes. Originals are in Korean; Cafe login or membership may be required.',
       cases: [
-        {id:'128', kind:'A parent’s 60th birthday · day tour', title:'The sights they wanted, without sales pressure.', body:'For a birthday trip, the writer chose a day tour focused on their preferred sights and appreciated the absence of pressure to shop or add activities.', detail:'The account also admits an initial hesitation about the Cafe’s small membership.'},
-        {id:'245', kind:'Parents and adult children · four travellers', title:'Adjusting the day, and what was on the table.', body:'This family describes itinerary changes in heavy mist, alongside adjustments to restaurants and dishes.', detail:'The review also discusses extra admission costs for a repeat visit and differing views on the guide’s explanation style.'},
-        {id:'212', kind:'Family trip · four nights, five days', title:'Adding Furong, leaving out a show.', body:'The writer describes adding the night views of Furong and removing a performance to reflect the family’s preferences.', detail:'Those changes were possible under that trip’s conditions. Availability and costs must be checked again when booking.'},
+        {id:'265', kind:'Family of six · private group', title:'From watching the videos to travelling at their own pace.', body:'Initially unsure about an unfamiliar local agency, this family chose LocalTourChina after seeing its YouTube and Cafe activity and receiving replies. They valued their own vehicle, an unhurried pace and local meals.', detail:'The account also raises concerns about weather limiting the views, driving practices and discomfort from tobacco smoke.'},
+        {id:'263', kind:'Five with an elderly relative · two private tour days', title:'Two days with room to rest.', body:'The family booked a private tour for only two days of their trip. The writer valued help finding seated waiting places and using lifts, which eased an elderly relative’s physical strain.', detail:'This describes assistance on that visit. Queues and access arrangements depend on conditions; priority entry is not guaranteed.'},
+        {id:'292', kind:'Three independent travellers · booking assistance', title:'Their own trip, with help booking the essentials.', body:'Three travellers used help booking Tianmen Mountain and Forest Park tickets, a show and airport transfers. The writer appreciated patient answers through repeated questions and itinerary changes.', detail:'They planned the trip and booked their own hotels, using LocalTourChina for these reservations and related advice.'},
       ],
     },
     booking: {
       eyebrow: 'Before you make your decision',
-      title: 'Know the plan. Understand the price.',
-      intro: 'We discuss your group’s needs first, then put the important booking details in writing.',
+      title: 'Agree the details before departure. Enjoy the trip.',
+      intro: 'We listen to the help your group needs, then confirm the itinerary, service scope, total cost and contact details in writing.',
       steps: [
-        ['Start with what you know', 'Dates can still be undecided. Tell us your group size, the scenery you want to see and your walking preferences.'],
-        ['Review the itinerary and quote', 'Check the hotel and room, inclusions and exclusions, per-person price and group total for your actual requirements.'],
-        ['Decide after checking the terms', 'Confirm who provides and collects payment for the services, deposits and balances, and change and cancellation conditions.'],
+        ['Tell us how you want to travel', 'Time to rest, local food or a longer walk: tell us what matters. You can discuss your group and the help you need before your dates are fixed.'],
+        ['Work through your group’s details', 'Confirm the route, rest breaks, meals, hotel rooms and dates requiring a guide. Review inclusions, separate costs, the per-person amount and group total together.'],
+        ['Confirm the itinerary and costs before departure', 'Check the providers, payment recipients and change or cancellation terms before booking. Finalise the agreed itinerary, cost and local contact details before you leave.'],
       ],
       sampleLabel: 'Illustrative checklist · not an actual booking document',
       sampleTitle: 'Before-payment checklist',
@@ -167,9 +167,9 @@ const copy = {
       action: 'Discuss our trip',
     },
     team: {
-      title: 'Travel advice and local guide arrangements',
-      body: 'Tell us your travel dates, group size and walking needs. We’ll help work out the route, rest stops and what needs booking.',
-      guideBody: 'Tell us your preferred guide language. We’ll check availability and cost for your dates and itinerary.',
+      title: 'The people on the trip come first.',
+      body: 'We start with what you want to see, when you want to rest and what you like to eat. Ask us to arrange the trip or help with just the parts of an independent visit you need.',
+      guideBody: 'For services that include a guide, we arrange the assignment around dates, language, route and requests. The needs discussed during consultation are passed to the local team, so the guide can work with your group’s pace and circumstances.',
       imageAlt: 'A forest path beside Golden Whip Stream in Zhangjiajie',
       action: 'Guide services and assignment',
     },
@@ -192,8 +192,8 @@ export function renderEvidence(lang = 'ko', {assetBase} = {}) {
   void assetBase;
   const cases = text.cases.map(item => {
     const review = reviews.get(item.id);
-    if (!review || review.kind !== 'review' || review.classification !== 'guest_travel_story') throw new Error(`Missing public traveller story: ${item.id}`);
-    return `<article class="ed-case" data-review-id="${esc(item.id)}"><p class="ed-case-kind">${esc(item.kind)}</p><h3>${esc(item.title)}</h3><p class="ed-case-body">${esc(item.body)}</p><p class="ed-case-context">${esc(item.detail)}</p><div class="ed-case-source"><time datetime="${esc(review.publishedAt)}">${esc(review.publishedAt.replaceAll('-', '.'))}</time><a href="${esc(review.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(text.source)}</a></div></article>`;
+    if (!review || review.kind !== 'review' || !['guest_travel_story', 'ticket_and_pickup_experience'].includes(review.classification)) throw new Error(`Missing public traveller story: ${item.id}`);
+    return `<article class="ed-case" data-review-id="${esc(item.id)}"><p class="ed-case-kind">${esc(item.kind)}</p><h3>${esc(item.title)}</h3><p class="ed-case-body">${esc(item.body)}</p><p class="ed-case-context">${esc(item.detail)}</p><div class="ed-case-source"><span class="ed-case-byline"><span class="ed-case-author">${esc(review.author)}</span><br><time datetime="${esc(review.publishedAt)}">${esc(review.publishedAt.replaceAll('-', '.'))}</time></span><a href="${esc(review.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(text.source)}</a></div></article>`;
   }).join('');
   return `<section class="ed-evidence ed-section" id="real-stories" aria-labelledby="ed-evidence-title">${heading(text.eyebrow, text.title, text.intro).replace('<h2>', '<h2 id="ed-evidence-title">')}<div class="ed-case-grid">${cases}</div><div class="ed-evidence-foot"><p class="ed-section-note">${esc(text.note)}</p><a class="ed-text-link" href="${localPath(lang, 'reviews.html')}">${esc(text.all)}</a></div></section>`;
 }

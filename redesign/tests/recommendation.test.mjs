@@ -38,9 +38,10 @@ test('all three languages preserve route context, undecided dates and all custom
  }
 });
 test('the existing production endpoint receives one complete recommended inquiry without another form',async()=>{
- const prepared={...prepareRecommendation(valid(),'ko'),consent:true};let calls=0,payload;
+ const date=new Date(Date.now()+30*86400000).toISOString().slice(0,10);
+ const prepared={...prepareRecommendation({...valid(),date},'ko'),consent:true};let calls=0,payload;
  const receipt=await submitInquiry(prepared,'ko',{url:'https://example.test',key:'public-test-key'},async(url,options)=>{calls++;payload=JSON.parse(options.body);assert.match(url,/create_public_inquiry$/);return{ok:true,json:async()=>[{reference:'LTC-20261015-TEST01',access_token:'11111111-2222-3333-4444-555555555555'}]};});
- assert.equal(calls,1);assert.equal(payload.p_service,'private');assert.equal(payload.p_contact,prepared.contact);assert.match(payload.p_inquiry_text,/2026-11-20/);assert.match(payload.p_inquiry_text,/4명/);assert.ok(payload.p_inquiry_text.includes(prepared.configuration.productTitle));assert.equal(receipt.productionSubmitted,true);
+ assert.equal(calls,1);assert.equal(payload.p_service,'private');assert.equal(payload.p_contact,prepared.contact);assert.ok(payload.p_inquiry_text.includes(date));assert.match(payload.p_inquiry_text,/4명/);assert.ok(payload.p_inquiry_text.includes(prepared.configuration.productTitle));assert.equal(receipt.productionSubmitted,true);
 });
 test('homepage party choice overrides an older draft and travels to consultation without extra entry',()=>{
  const previous=valid();

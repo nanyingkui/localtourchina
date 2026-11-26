@@ -48,3 +48,11 @@
 - Homepage refinement approved 2026-11-18: restore warm, playful notebook composition on white. Use meaningful photo/handwriting layers and one deep-green community section with warm-yellow paper; integrate lifestyle photos into the existing care section so the homepage stays concise. Product copy, services, prices and calculation rules remain unchanged. Deliver a local preview before publication.
 
 - Publication authorized 2026-11-18: the owner approved deploying the reviewed white notebook preview with the warmer homepage. Use the existing production release pipeline, keep the approved product catalogue/prices unchanged, and verify the live release after deployment.
+
+# Visitor trust and attentive service (2026-11-26)
+- The owner requested implementation of conversion improvements with the existing YouTube channel as visible evidence of local knowledge. Use real published videos and attributed comments; never invent audience metrics, ratings or platform endorsement.
+- Present a small, attentive team: guide character and conduct come first, no forced shopping or extra-tour sales, agreed service costs before departure, and adjustments discussed for each group's interests and physical comfort. Do not promise that the video presenter personally guides or answers every inquiry.
+- Keep the accepted white travel notebook identity and verify both desktop and mobile presentation. Full detailed product forms and all approved prices remain intact.
+- Ordinary Korean inquiries may open the official KakaoTalk channel directly. Booking terms and safety information remain separately accessible; a copied draft or opened chat never means a received inquiry or confirmed booking.
+- Hospital-visit accompaniment is an availability inquiry for practical local assistance. Do not promise diagnosis, treatment or medical outcomes, request medical records in the public flow, or send this sensitive interest to analytics.
+- Keep the Cafe travel-story archive current by comparing actual public article IDs with src/reviews.json. Distinguish customer trips, partial-service assistance, independent travel information, staff posts and questions. New entries use faithful editorial summaries and exact source links unless republication rights have been verified; do not turn individual experiences into general service guarantees.

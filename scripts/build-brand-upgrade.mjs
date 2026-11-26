@@ -13,6 +13,8 @@ const source=path.join(root,'redesign/brand-upgrade');
 const dist=path.join(root,'redesign/dist/client');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const catalog=JSON.parse(read('catalog-site/catalog.json'));
+const videos=JSON.parse(read('redesign/src/video-guides.json'));
+const videoReviews=JSON.parse(read('src/youtube-reviews.json'));
 const archivePath='redesign/brand-upgrade/archive-photos.json';
 const archivePhotos=fs.existsSync(path.join(root,archivePath))?JSON.parse(read(archivePath)):{};
 const productsByPath=new Map(Object.values(catalog).flatMap(record=>Object.values(record.paths).map(url=>[url.slice(1),record.id])));
@@ -24,8 +26,9 @@ for(const {src} of Object.values(archivePhotos).flat()){
 const hash=crypto.createHash('sha256');
 for(const name of fs.readdirSync(source).filter(n=>/\.(mjs|js|css)$/.test(n)).sort())hash.update(name).update(fs.readFileSync(path.join(source,name)));
 hash.update(read('src/reviews.json'));
+hash.update(JSON.stringify(videos)).update(JSON.stringify(videoReviews));
 const base='/assets/editorial/'+hash.digest('hex').slice(0,12)+'/';
-const publicAssets=['editorial.css','comparison.css','comparison.js','inquiry.css','client.js'];
+const publicAssets=['editorial.css','comparison.css','comparison.js','inquiry.css','client.js','video-evidence.css','video-evidence.js','traveler-needs.css','traveler-needs.js'];
 function write(relative,content){for(const parent of [root,dist]){const target=path.join(parent,relative);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,content);}manifest.add(relative);}
 for(const name of publicAssets)write(base.slice(1)+name,fs.readFileSync(path.join(source,name)));
 const languages=['ko','zh','en'];
@@ -51,7 +54,19 @@ function addArchiveGallery(html,name,lang){
  const anchor=/<section\b[^>]*\bid="(?:service-config|quote)"[^>]*>|<\/main>/;
  return html.replace(anchor,tag=>block('archive-gallery',gallery)+tag);
 }
-function localizeContacts(html,lang){const target={ko:'https://pf.kakao.com/_hvrmn/chat',zh:'/zh/travel-safety.html?channel=wechat',en:'https://wa.me/821055722601'}[lang];return html.replace(/<a\b[^>]*>/g,tag=>{tag=tag.replace(/\bdata-contact(?:\s+data-contact)+/g,'data-contact');if(!tag.includes('href="https://pf.kakao.com/_hvrmn/chat"'))return tag;tag=tag.replace('href="https://pf.kakao.com/_hvrmn/chat"','href="'+target+'"');return /\bdata-contact(?:\s|=|>)/.test(tag)?tag:tag.replace('<a','<a data-contact');});}
+function localizeContacts(html,lang){
+ const target={ko:'https://pf.kakao.com/_hvrmn/chat',zh:'/zh/travel-safety.html?channel=wechat',en:'https://wa.me/821055722601'}[lang];
+ return html.replace(/<a\b[^>]*>/g,tag=>{
+  tag=tag.replace(/\bdata-contact(?:\s+data-contact)+/g,'data-contact');
+  if(!tag.includes('href="https://pf.kakao.com/_hvrmn/chat"'))return tag;
+  tag=tag.replace('href="https://pf.kakao.com/_hvrmn/chat"','href="'+target+'"');
+  if(!/\bdata-contact(?:\s|=|>)/.test(tag))tag=tag.replace('<a','<a data-contact');
+  // A plain link to the published channel is an inquiry, not acceptance of
+  // booking terms. Explicit safety pages and form consents remain intact.
+  if(lang==='ko'&&!/\bdata-contact-mode=|\bdata-contact-require-safety\b/.test(tag))tag=tag.replace('<a','<a data-contact-mode="inquiry"');
+  return tag;
+ });
+}
 
 // The original calculators, public catalogue, contact boundary and ledgers remain
 // in their generated documents. This layer owns presentation and decision aids.
@@ -62,7 +77,7 @@ for(const lang of languages){
  // Reuse the already localized published compact directory when available.
  const old=sectionSpan(html,'all-trips');
  const compact=old?html.slice(old[0],old[1]):directory;
- html=html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/,renderHome(lang,{assetBase,directory:compact,archivePhotos}));
+ html=html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/,renderHome(lang,{assetBase,directory:compact,archivePhotos,videos,videoReviews}));
  const description=words(lang,'장가계의 풍경을 우리 일행의 속도로. 한국어 현지 안내, 모든 숙박여행 비교, 실제 여행 이야기와 비용 확인까지.','比较张家界多日游、费用与包含项目，并咨询用车、门票和当地导游安排。','Compare Zhangjiajie multi-day itineraries, prices and inclusions, and ask about transport, tickets and local guides.');
  html=html.replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${esc(description)}">`);
  write(homePath,html);
@@ -98,8 +113,11 @@ for(const name of [...manifest]){
  let html=read(name);if(/http-equiv=["']refresh/i.test(html))continue;
  html=html.replace(/<link\b[^>]*data-editorial-style[^>]*>/g,'').replace(/<script\b[^>]*data-editorial-runtime[^>]*><\/script>/g,'');
  html=html.replace(/<body\b([^>]*)>/,(all,attrs)=>/class="/.test(attrs)?'<body'+attrs.replace(/class="([^"]*)"/,(_,v)=>'class="'+[...new Set((v+' ed-public').split(/\s+/))].join(' ')+'"')+'>':'<body class="ed-public"'+attrs+'>');
- html=html.replace('</head>',`<link data-editorial-style rel="stylesheet" href="${base}editorial.css"><link data-editorial-style rel="stylesheet" href="${base}comparison.css">${/consultation\.html$/.test(name)?`<link data-editorial-style rel="stylesheet" href="${base}inquiry.css">`:''}</head>`);
+ const isHome=/^(?:zh\/|en\/)?index\.html$/.test(name);
+ html=html.replace('</head>',`<link data-editorial-style rel="stylesheet" href="${base}editorial.css"><link data-editorial-style rel="stylesheet" href="${base}comparison.css">${isHome?`<link data-editorial-style rel="stylesheet" href="${base}video-evidence.css"><link data-editorial-style rel="stylesheet" href="${base}traveler-needs.css">`:''}${/consultation\.html$/.test(name)?`<link data-editorial-style rel="stylesheet" href="${base}inquiry.css">`:''}</head>`);
  html=html.replace('</body>',`<script data-editorial-runtime defer src="${base}comparison.js"></script><script data-editorial-runtime defer src="${base}client.js"></script></body>`);
+ if(isHome)html=html.replace('</body>',`<script data-editorial-runtime defer src="${base}video-evidence.js"></script></body>`);
+ if(isHome||/consultation\.html$/.test(name))html=html.replace('</body>',`<script data-editorial-runtime defer src="${base}traveler-needs.js"></script></body>`);
  const lang=languageFor(name);
  write(name,localizeContacts(addArchiveGallery(html,name,lang),lang));
 }
