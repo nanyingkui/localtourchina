@@ -24,6 +24,14 @@
     "kind": "inquiry"
   },
   {
+    "path": "care/index.html",
+    "kind": "travel"
+  },
+  {
+    "path": "care/zh/index.html",
+    "kind": "travel"
+  },
+  {
     "path": "company.html",
     "kind": "read"
   },

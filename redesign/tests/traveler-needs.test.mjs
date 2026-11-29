@@ -39,11 +39,12 @@ test('blocked local draft storage leaves the actual inquiry link usable',()=>{
  assert.equal(event.defaultPrevented,false);assert.equal(r.writes.length,0);
 });
 
-test('all languages use existing inquiry routes with no topic or medical data in URLs',()=>{
+test('ordinary needs retain inquiry routes and Care has a dedicated route without private URL data',()=>{
  for(const lang of ['ko','zh','en']){
   const html=renderTravelerNeeds(lang),path=(lang==='ko'?'/':`/${lang}/`)+'consultation.html';
   const links=[...html.matchAll(/href="([^"]+)"/g)].map(x=>x[1]);
-  assert.equal(links.length,9);assert.ok(links.every(link=>link===path));
+  assert.equal(links.length,9);assert.ok(links.slice(0,8).every(link=>link===path));
+  assert.equal(links[8],lang==='zh'?'/care/zh/':'/care/');
   const sensitive=html.match(/<a\b[^>]*data-sensitive-inquiry[^>]*>/)?.[0];
   assert.ok(sensitive);assert.doesNotMatch(sensitive,/data-need-message/);
   assert.doesNotMatch(html,/<form|<input|<textarea/);

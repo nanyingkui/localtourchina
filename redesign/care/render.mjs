@@ -1,0 +1,215 @@
+const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[character]));
+
+const copy = {
+  ko: {
+    title: 'Local Tour Care · 중국 진료 지원·한중 통역',
+    description: '중국 방문 중 필요한 예약 문의, 한중 통역과 본인 약 수령 절차를 돕습니다. 방문 도시와 날짜를 알려주시면 가능한 지원 범위와 비용을 안내합니다.',
+    skip: '본문으로 바로가기', home: 'LocalTourChina 홈', language: '언어 선택', sectionNav: '페이지 안내',
+    services: '도움받을 수 있는 일', process: '진행 방법', ask: '지원 가능 여부 문의',
+    eyebrow: '중국 방문객을 위한 한중 소통 지원',
+    headline: ['낯선 절차는 함께,', '소통은 더 편하게.'],
+    intro: '중국에서 진료를 받거나 약을 직접 수령할 때, 예약 문의부터 현지 소통까지. 필요한 언어 지원과 절차를 함께 정리합니다.',
+    cta: '도시·날짜로 문의하기', secondary: '어떤 도움을 받나요?',
+    heroNote: '먼저 가능 여부를 확인하고, 서면 견적을 본 뒤 결정하세요.',
+    noteLabel: '이렇게 준비해 주세요', noteTitle: '도시, 날짜, 필요한 도움.',
+    noteItems: [['01', '방문할 중국 도시'], ['02', '예정 날짜 또는 미정'], ['03', '예약·통역·본인 수령 지원']],
+    noteFooter: '첫 문의에 여권 사진이나 병력은 필요하지 않아요.',
+    servicesEyebrow: '필요한 부분부터', servicesTitle: '무엇을 도와드릴까요?',
+    serviceCards: [
+      ['calendar', '예약 문의와 일정 조율', '방문 도시와 일정을 바탕으로 기관 이용 절차, 예약 가능 여부와 준비 사항을 확인합니다.'],
+      ['speech', '한국어·중국어 소통', '예약·접수 과정의 의사소통과 기관에서 안내한 내용을 이해하도록 돕습니다. 지원 방식과 범위는 먼저 확인합니다.'],
+      ['bag', '본인 약 수령 절차 안내', '실제 처방과 약국의 확인 절차에 맞춰 본인 수령을 돕습니다. 중국 내 배송은 주소·체류 일정·보관 및 운송 조건을 확인합니다.'],
+    ],
+    rolesTitle: '역할을 분명하게 안내합니다',
+    roles: 'Local Tour Care는 통역과 절차 조율을 제공합니다. 진료와 처방은 의료기관의 의사가 판단하며, 의약품은 실제 약국의 처방 검토를 거쳐 제공됩니다. 진행 전 담당 서비스 업체와 의료기관·약국을 안내합니다.',
+    processEyebrow: '문의부터 진행까지', processTitle: '확인하고, 선택하고, 진행합니다.',
+    steps: [
+      ['문의 보내기', '도시·일정·필요한 도움과 회신받을 이메일을 알려 주세요.'],
+      ['내용과 견적 확인', '가능한 지원 범위, 전체 비용, 지급 시점과 취소·환불 조건을 서면으로 안내합니다.'],
+      ['동의한 내용으로 진행', '확인한 일정에 맞춰 예약 소통과 통역, 필요한 본인 수령 절차를 돕습니다.'],
+    ],
+    feeTitle: '비용과 진행 기준',
+    feeIntro: '이 페이지에서는 결제하지 않습니다. 먼저 요청을 확인한 뒤 필요한 지원을 제안합니다.',
+    feeItems: [
+      ['전체 금액을 먼저 확인', '견적에는 서비스 비용과 의료기관·약국 등 제3자 비용, 각 수납 주체를 구분해 적습니다. 추가 비용은 동의 후 진행합니다.'],
+      ['일정과 완료 기준을 함께 확인', '서비스 범위, 완료 기준, 선결제·잔금 시점과 중국 내 수령 일정을 확정한 뒤 진행합니다. 배송이 필요한 경우 출국 전 여유 시간을 확보해 주세요.'],
+      ['변경·취소 조건을 결제 전에 확인', '환불 대상, 처리 기한과 이미 발생한 제3자 비용의 취급을 서면으로 안내합니다. 일정이나 제공 가능 범위가 바뀌면 먼저 알려드립니다.'],
+    ],
+    inquiryEyebrow: '시작은 간단하게', inquiryTitle: '어디에서, 언제 도움이 필요하세요?',
+    inquiryIntro: '담당자가 지원 가능 여부를 확인할 수 있도록 아래 정보를 남겨 주세요. 회신은 입력한 이메일로 안내합니다.',
+    dataNote: '첫 문의에는 여행 일정과 연락 정보만 받습니다. 여권 사진, 처방전, 병력 또는 계좌 정보는 입력하지 마세요.',
+    city: '방문 도시', cityPlaceholder: '예: 상하이 / 上海', cityHelp: '중국 전 지역을 입력할 수 있습니다. 한글·중문 모두 가능해요.',
+    date: '도움이 필요한 날짜', dateUnknown: '날짜는 아직 미정이에요',
+    service: '필요한 도움', servicePlaceholder: '가장 필요한 도움을 선택해 주세요',
+    serviceOptions: [['appointment', '예약 문의·일정 조율'], ['interpretation', '한중 통역·소통 지원'], ['collection', '본인 약 수령 절차 안내']],
+    people: '지원이 필요한 성인 수', peopleHelp: '각자의 실제 일정과 필요한 지원을 확인합니다.',
+    name: '회신받을 이름 또는 닉네임', namePlaceholder: '이름 또는 닉네임',
+    email: '회신받을 이메일', emailPlaceholder: 'name@example.com', emailHelp: '답변을 받을 수 있는 주소인지 확인해 주세요.',
+    privacyHeading: '문의 정보 이용 안내',
+    privacyText: '이 안내는 Local Tour Care의 첫 문의에 적용됩니다. 운영·처리 주체는 로컬투어차이나(사업자등록번호 696-34-01557)입니다. 이름 또는 닉네임, 이메일, 방문 도시·예정일·성인 인원·지원 항목과 언어·동의 기록을 문의 접수와 답변에 사용합니다. 광고 수신 동의가 아니며, 이 양식에서는 여권 사진·처방전·병력·계좌 정보를 받지 않습니다.',
+    privacyRetention: '이 문의 시스템에 저장된 미전환 문의 기록 중 결제, 공급업체 확인 또는 법적 보존 사유가 없는 기록은 제출 후 90일이 지나면 일일 정리 작업으로 삭제합니다. 실제 이메일 연락, 체결한 계약과 결제·거래·분쟁 자료의 보관 기준은 관련 계약과 법령에 따라 별도로 안내하며, 해당 자료의 열람·정정·삭제도 아래 연락처로 요청할 수 있습니다. 다른 시스템에 보관된 사본이 모두 90일 후 자동 삭제되는 것은 아닙니다.',
+    crossborderHeading: '국외 전송·저장 안내',
+    crossborderText: '위 문의 정보와 언어·동의 기록은 문의 제출 시 암호화된 연결을 통해 Supabase Pte. Ltd.가 제공하는 싱가포르 호스팅 환경으로 전송·저장됩니다. Supabase는 문의 접수와 답변을 위한 시스템 저장을 제공하며, 보관 기준은 위 안내와 같습니다. 서비스 제공자의 개인정보 처리 내용은 아래 링크에서 확인할 수 있습니다.',
+    providerPrivacy: 'Supabase 개인정보 처리방침',
+    privacyRights: '정보 열람·정정·삭제 요청은 답변을 받기 전에도 아래 개인정보 문의 전화로 할 수 있습니다. 이 번호는 이 페이지에서 개인정보 권리 행사 연락처로 안내합니다. 답변을 받은 뒤에는 해당 이메일에 회신할 수도 있습니다.',
+    privacyContact: '개인정보 문의: +82 10-5572-2601',
+    consentChoice: '각 동의를 거부할 수 있습니다. 다만, 필수 항목에 동의하지 않으면 이 양식으로 문의를 접수할 수 없습니다.',
+    privacyLink: '개인정보 처리 안내',
+    consent: '문의 접수와 답변을 위한 위 정보의 수집·이용에 동의합니다. (필수)',
+    crossborderConsent: '위 안내에 따른 문의 정보의 싱가포르 전송·저장에 별도로 동의합니다. (필수)',
+    submit: '지원 가능 여부 문의 보내기',
+    submitNote: '문의 접수만으로 예약·처방·결제가 확정되지는 않습니다.',
+    loading: '문의 양식을 준비하고 있습니다.',
+    noScript: '문의 양식을 사용하려면 브라우저에서 JavaScript를 켜 주세요. 입력한 정보가 자동으로 전송되지는 않습니다.',
+    successTitle: '문의가 접수되었습니다',
+    successBody: '담당자가 입력한 도시와 일정을 확인한 뒤 이메일로 답변합니다. 아래 접수번호를 보관해 주세요.',
+    reference: '접수번호', successNote: '답변을 받기 전에는 송금하거나 민감한 자료를 보내지 마세요.',
+    trustEyebrow: '운영팀 알아보기', trustTitle: 'LocalTourChina의 현지 소통 경험을 바탕으로.',
+    trustBody: 'Local Tour Care는 한국인 방문객의 현지 소통을 돕는 별도 서비스 안내입니다. 운영 정보와 여행 활동은 공식 홈페이지와 네이버 카페에서 확인할 수 있습니다.',
+    trustHome: '공식 홈페이지', trustCafe: '네이버 카페', trustCompany: '운영 정보',
+    footerNote: '한중 통역 · 예약 소통 · 중국 내 본인 수령 절차 지원',
+  },
+  zh: {
+    title: 'Local Tour Care · 中国就医沟通与韩中翻译',
+    description: '协助中国访客进行预约沟通、韩中翻译和本人取药流程。告诉我们到访城市与日期，我们会确认可提供的服务及费用。',
+    skip: '跳到正文', home: 'LocalTourChina 主页', language: '选择语言', sectionNav: '页面导航',
+    services: '我们能协助什么', process: '如何办理', ask: '咨询能否安排',
+    eyebrow: '为来华访客提供韩中沟通协助',
+    headline: ['陌生的流程，', '一起沟通清楚。'],
+    intro: '来中国就医或本人取药，需要语言协助？从预约沟通到现场交流，我们一起整理需要的支持与办理步骤。',
+    cta: '填写城市与日期咨询', secondary: '了解服务内容',
+    heroNote: '先确认能否安排，看过书面报价后再决定。',
+    noteLabel: '从这些信息开始', noteTitle: '城市、日期、需要的帮助。',
+    noteItems: [['01', '准备到访的中国城市'], ['02', '预计日期，或暂未确定'], ['03', '预约、翻译或本人取药协助']],
+    noteFooter: '初次咨询不需要护照照片或病历。',
+    servicesEyebrow: '从实际需要出发', servicesTitle: '我们可以协助哪些事？',
+    serviceCards: [
+      ['calendar', '预约沟通与时间协调', '根据到访城市与行程，协助确认机构办理流程、可预约时间和需要准备的事项。'],
+      ['speech', '韩语与中文沟通', '协助预约、接待过程中的交流，理解机构提供的说明。具体支持方式与范围会提前确认。'],
+      ['bag', '本人取药流程协助', '按实际处方与药房审核流程，协助本人取药。中国境内配送会结合准确地址、停留时间和储运条件确认。'],
+    ],
+    rolesTitle: '各方职责，提前说明',
+    roles: 'Local Tour Care 提供翻译与流程协调。诊疗和处方由医疗机构的执业医师决定，药品由实际药房审核处方后提供。办理前会告知具体服务主体及医疗机构、药房。',
+    processEyebrow: '从咨询到办理', processTitle: '先确认，再决定，按约定办理。',
+    steps: [
+      ['提交咨询', '告诉我们城市、行程、需要的帮助，以及接收回复的邮箱。'],
+      ['确认服务与报价', '书面说明可安排的服务范围、总费用、付款节点及取消退款条件。'],
+      ['按确认内容办理', '根据约定时间，协助预约沟通、翻译和所需的本人取药流程。'],
+    ],
+    feeTitle: '费用与办理标准',
+    feeIntro: '此页面不收款。我们先了解需求，再提供相应的服务方案。',
+    feeItems: [
+      ['先看清完整费用', '书面报价分别列明服务费用、医疗机构或药房等第三方费用，以及各自的收款主体。新增费用经你确认后办理。'],
+      ['一起确认时间与完成标准', '确认服务范围、完成标准、预付款与尾款节点，以及中国境内的取药安排后办理。如需配送，请为离境前收取预留时间。'],
+      ['付款前看清取消退款条件', '书面说明可退项目、处理时限和已经发生的第三方费用如何处理。行程或可提供的服务发生变化时，会先与你沟通。'],
+    ],
+    inquiryEyebrow: '简单开始', inquiryTitle: '你需要在哪座城市、哪天获得帮助？',
+    inquiryIntro: '留下以下信息，方便工作人员确认能否安排。我们会通过你填写的邮箱回复。',
+    dataNote: '初次咨询仅收集行程与联系信息。请勿输入护照照片、处方、病历或银行账户信息。',
+    city: '到访城市', cityPlaceholder: '例如：上海 / 상하이', cityHelp: '支持填写中国各地城市，中文或韩文均可。',
+    date: '需要协助的日期', dateUnknown: '日期暂未确定',
+    service: '需要的帮助', servicePlaceholder: '请选择最需要的帮助',
+    serviceOptions: [['appointment', '预约沟通与时间协调'], ['interpretation', '韩中翻译与沟通协助'], ['collection', '本人取药流程协助']],
+    people: '需要协助的成人人数', peopleHelp: '我们会分别确认每个人的真实行程及所需帮助。',
+    name: '回复时如何称呼你', namePlaceholder: '姓名或昵称',
+    email: '接收回复的邮箱', emailPlaceholder: 'name@example.com', emailHelp: '请确认填写的是能够接收回复的邮箱。',
+    privacyHeading: '咨询信息如何使用',
+    privacyText: '本说明适用于 Local Tour Care 的初次咨询。运营及信息处理主体为 로컬투어차이나（韩国事业者登记号码 696-34-01557）。姓名或昵称、邮箱、到访城市、预计日期、成人人数、协助事项、语言和同意记录用于受理咨询和回复。本项同意不包含营销信息订阅；本表单不收集护照照片、处方、病历或银行账户信息。',
+    privacyRetention: '本咨询系统中的未成交咨询记录，如无付款、供应商确认或法定保留事由，提交满90天后由每日清理任务删除。实际邮件往来、已签合同及付款、交易或争议资料，按相关合同及法律要求另行说明保存规则，也可通过下方联系方式申请查询、更正或删除；其他系统中留存的副本并非都会在90天后自动删除。',
+    crossborderHeading: '境外传输与存储说明',
+    crossborderText: '提交咨询时，上述咨询信息、语言和同意记录通过加密连接传输并存储于 Supabase Pte. Ltd. 提供的新加坡托管环境。Supabase 提供受理咨询和回复所需的系统存储，保存规则与上述说明一致。服务提供方的信息处理说明可通过下方链接查看。',
+    providerPrivacy: 'Supabase 隐私政策',
+    privacyRights: '尚未收到回复时，也可以通过下方个人信息联系电话申请查询、更正或删除资料。本页仅将该号码作为个人信息权利申请的联系方式。收到回复后，也可以直接回复该邮件提出申请。',
+    privacyContact: '个人信息联系：+82 10-5572-2601',
+    consentChoice: '你可以拒绝任一项同意；未同意必选项时，本表单无法提交咨询。',
+    privacyLink: '个人信息处理说明',
+    consent: '我同意为受理咨询和回复而收集、使用上述信息。（必选）',
+    crossborderConsent: '我另行同意按上述说明，将咨询信息传输并存储于新加坡。（必选）',
+    submit: '提交咨询，确认能否安排',
+    submitNote: '提交咨询并不代表预约、处方或付款已经完成。',
+    loading: '正在准备咨询表单。',
+    noScript: '请开启浏览器的 JavaScript 功能后使用咨询表单。你填写的信息不会自动发送。',
+    successTitle: '咨询已收到',
+    successBody: '工作人员会确认你填写的城市与日期，并通过邮箱回复。请保留下方咨询编号。',
+    reference: '咨询编号', successNote: '收到回复前，请先不要汇款或发送敏感资料。',
+    trustEyebrow: '了解我们的团队', trustTitle: '延续 LocalTourChina 的当地沟通经验。',
+    trustBody: 'Local Tour Care 为韩国访客提供独立的当地沟通服务介绍。你可以通过官方主页和 Naver Cafe 查看经营信息及旅行服务活动。',
+    trustHome: '官方主页', trustCafe: 'Naver Cafe', trustCompany: '经营信息',
+    footerNote: '韩中翻译 · 预约沟通 · 中国境内本人取药流程协助',
+  },
+};
+
+const icons = {
+  calendar: '<rect x="4" y="6" width="24" height="23" rx="4"/><path d="M10 3v7M22 3v7M4 14h24M10 20h4M19 20h3M10 25h4"/>',
+  speech: '<path d="M6 5h20a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H14l-7 6v-6H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z"/><path d="M9 11h14M9 17h9"/>',
+  bag: '<rect x="5" y="10" width="22" height="20" rx="4"/><path d="M11 10V7a5 5 0 0 1 10 0v3M12 20l3 3 6-7"/>',
+};
+const icon = name => `<svg class="care-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
+
+export function renderCarePage(language = 'ko') {
+  const lang = String(language).startsWith('zh') ? 'zh' : 'ko';
+  const t = copy[lang];
+  const root = lang === 'zh' ? '/zh/' : '/';
+  const canonical = `https://localtourchina.com/care/${lang === 'zh' ? 'zh/' : ''}`;
+  const e = escape;
+  return `<!doctype html>
+<html lang="${lang === 'zh' ? 'zh-CN' : 'ko'}" data-care-public="20261129">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="${e(t.description)}">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://znfcmancrhymrdnlowuh.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="theme-color" content="#244b41">
+  <title>${e(t.title)}</title>
+  <link rel="canonical" href="${canonical}">
+  <link rel="alternate" hreflang="ko" href="https://localtourchina.com/care/">
+  <link rel="alternate" hreflang="zh-CN" href="https://localtourchina.com/care/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://localtourchina.com/care/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${e(t.title)}">
+  <meta property="og:description" content="${e(t.description)}">
+  <meta property="og:url" content="${canonical}">
+  <meta property="og:site_name" content="Local Tour Care">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/care/assets/care.css">
+  <script src="/assets/supabase-config.js" defer></script>
+  <script type="module" src="/care/assets/care-form.mjs"></script>
+</head>
+<body class="care-page">
+  <a class="care-skip" href="#main">${e(t.skip)}</a>
+  <header class="care-header">
+    <div class="care-shell care-header-inner">
+      <a class="care-brand" href="/care/${lang === 'zh' ? 'zh/' : ''}" aria-label="Local Tour Care">
+        <span class="care-brand-mark" aria-hidden="true"><span>l</span><span>c</span></span>
+        <span>Local Tour <strong>Care</strong></span>
+      </a>
+      <nav class="care-nav" aria-label="${e(t.sectionNav)}"><a href="#services">${e(t.services)}</a><a href="#process">${e(t.process)}</a></nav>
+      <nav class="care-languages" aria-label="${e(t.language)}"><a href="/care/" lang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a><a href="/care/zh/" lang="zh-CN"${lang === 'zh' ? ' aria-current="page"' : ''}>中文</a></nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="care-shell care-hero" aria-labelledby="care-title">
+      <div class="care-hero-copy"><p class="care-eyebrow"><span aria-hidden="true"></span>${e(t.eyebrow)}</p><h1 id="care-title">${t.headline.map(e).join('<br>')}</h1><p class="care-lead">${e(t.intro)}</p><div class="care-actions"><a class="care-button" href="#inquiry">${e(t.cta)}<span aria-hidden="true">↗</span></a><a class="care-text-link" href="#services">${e(t.secondary)}<span aria-hidden="true">↓</span></a></div><p class="care-hero-note">${e(t.heroNote)}</p></div>
+      <aside class="care-prep" aria-labelledby="care-prep-title"><div class="care-prep-top"><span class="care-paper-tab" aria-hidden="true"></span><span>${e(t.noteLabel)}</span><span class="care-spark" aria-hidden="true">✳</span></div><h2 id="care-prep-title">${e(t.noteTitle)}</h2><ol>${t.noteItems.map(([number, text]) => `<li><span aria-hidden="true">${number}</span>${e(text)}</li>`).join('')}</ol><p>${e(t.noteFooter)}</p></aside>
+    </section>
+    <section class="care-shell care-section" id="services" aria-labelledby="care-services-title"><div class="care-section-heading"><p class="care-eyebrow">${e(t.servicesEyebrow)}</p><h2 id="care-services-title">${e(t.servicesTitle)}</h2></div><div class="care-services">${t.serviceCards.map(([symbol, title, body]) => `<article class="care-service">${icon(symbol)}<h3>${e(title)}</h3><p>${e(body)}</p></article>`).join('')}</div><aside class="care-role-note"><h3>${e(t.rolesTitle)}</h3><p>${e(t.roles)}</p></aside></section>
+    <section class="care-process-band" id="process" aria-labelledby="care-process-title"><div class="care-shell care-section"><div class="care-section-heading"><p class="care-eyebrow">${e(t.processEyebrow)}</p><h2 id="care-process-title">${e(t.processTitle)}</h2></div><ol class="care-steps">${t.steps.map(([title, body], index) => `<li><span class="care-step-number" aria-hidden="true">0${index + 1}</span><h3>${e(title)}</h3><p>${e(body)}</p></li>`).join('')}</ol><details class="care-terms"><summary>${e(t.feeTitle)}<span aria-hidden="true">＋</span></summary><div class="care-terms-body"><p>${e(t.feeIntro)}</p><dl>${t.feeItems.map(([title, body]) => `<div><dt>${e(title)}</dt><dd>${e(body)}</dd></div>`).join('')}</dl></div></details></div></section>
+    <section class="care-shell care-section care-inquiry" id="inquiry" aria-labelledby="care-inquiry-title"><div class="care-inquiry-intro"><p class="care-eyebrow">${e(t.inquiryEyebrow)}</p><h2 id="care-inquiry-title">${e(t.inquiryTitle)}</h2><p>${e(t.inquiryIntro)}</p><div class="care-data-note">${icon('speech')}<p>${e(t.dataNote)}</p></div></div><div class="care-form-panel"><form id="care-inquiry-form" action="/care/${lang === 'zh' ? 'zh/' : ''}" method="post" data-language="${lang}" data-consent-version="care-20261129">
+      <div class="care-form-grid">
+        <div class="care-field care-field-wide"><label for="care-city">${e(t.city)}</label><input id="care-city" name="city" type="text" required maxlength="80" autocomplete="address-level2" placeholder="${e(t.cityPlaceholder)}" aria-describedby="care-city-help"><p class="care-field-help" id="care-city-help">${e(t.cityHelp)}</p></div>
+        <div class="care-field"><label for="care-date">${e(t.date)}</label><input id="care-date" name="date" type="date" required><label class="care-checkbox care-date-check" for="care-date-unknown"><input id="care-date-unknown" name="date_unknown" type="checkbox"><span>${e(t.dateUnknown)}</span></label></div>
+        <div class="care-field"><label for="care-people">${e(t.people)}</label><input id="care-people" name="people" type="number" inputmode="numeric" min="1" max="20" step="1" value="1" required aria-describedby="care-people-help"><p class="care-field-help" id="care-people-help">${e(t.peopleHelp)}</p></div>
+        <div class="care-field care-field-wide"><label for="care-service">${e(t.service)}</label><select id="care-service" name="service" required><option value="">${e(t.servicePlaceholder)}</option>${t.serviceOptions.map(([value, label]) => `<option value="${value}">${e(label)}</option>`).join('')}</select></div>
+        <div class="care-field care-field-wide"><label for="care-name">${e(t.name)}</label><input id="care-name" name="customer_name" type="text" maxlength="80" autocomplete="nickname" placeholder="${e(t.namePlaceholder)}" required></div>
+        <div class="care-field care-field-wide"><label for="care-email">${e(t.email)}</label><input id="care-email" name="email" type="email" maxlength="150" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="${e(t.emailPlaceholder)}" required aria-describedby="care-email-help"><p class="care-field-help" id="care-email-help">${e(t.emailHelp)}</p></div>
+      </div>
+      <div class="care-privacy"><details><summary>${e(t.privacyHeading)}<span aria-hidden="true">＋</span></summary><p>${e(t.privacyText)}</p><p>${e(t.privacyRetention)}</p><p><strong>${e(t.crossborderHeading)}</strong></p><p>${e(t.crossborderText)} <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">${e(t.providerPrivacy)} ↗</a></p><p>${e(t.privacyRights)} <a href="tel:+821055722601">${e(t.privacyContact)}</a></p><p>${e(t.consentChoice)} <a href="${root}privacy.html" target="_blank" rel="noopener noreferrer">${e(t.privacyLink)} ↗</a></p></details><label class="care-checkbox" for="care-privacy-consent"><input id="care-privacy-consent" name="privacy_consent" type="checkbox" required><span>${e(t.consent)}</span></label><label class="care-checkbox" for="care-crossborder-consent"><input id="care-crossborder-consent" name="crossborder_consent" type="checkbox" required><span>${e(t.crossborderConsent)}</span></label></div>
+      <button class="care-button care-submit" type="submit" data-care-submit disabled>${e(t.submit)}<span aria-hidden="true">↗</span></button><p class="care-submit-note">${e(t.submitNote)}</p><div id="care-feedback" class="care-feedback" role="status" aria-live="polite">${e(t.loading)}</div><noscript><p class="care-noscript">${e(t.noScript)}</p></noscript>
+    </form><section id="care-success" class="care-success" tabindex="-1" aria-labelledby="care-success-title" hidden><span class="care-success-check" aria-hidden="true">✓</span><h3 id="care-success-title">${e(t.successTitle)}</h3><p>${e(t.successBody)}</p><div class="care-reference"><span>${e(t.reference)}</span><strong id="care-reference"></strong></div><p class="care-field-help">${e(t.successNote)}</p></section></div></section>
+    <section class="care-shell care-trust" aria-labelledby="care-trust-title"><div><p class="care-eyebrow">${e(t.trustEyebrow)}</p><h2 id="care-trust-title">${e(t.trustTitle)}</h2><p>${e(t.trustBody)}</p></div><nav aria-label="${e(t.trustEyebrow)}"><a href="${root}" target="_blank" rel="noopener noreferrer">${e(t.trustHome)}<span aria-hidden="true">↗</span></a><a href="https://cafe.naver.com/lotocha" target="_blank" rel="noopener noreferrer">${e(t.trustCafe)}<span aria-hidden="true">↗</span></a><a href="${root}company.html" target="_blank" rel="noopener noreferrer">${e(t.trustCompany)}<span aria-hidden="true">↗</span></a></nav></section>
+  </main>
+  <footer class="care-shell care-footer"><div><strong>Local Tour Care</strong><p>${e(t.footerNote)}</p></div><a href="${root}privacy.html">${e(t.privacyLink)}</a></footer>
+</body>
+</html>`;
+}

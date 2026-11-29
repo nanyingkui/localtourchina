@@ -5,7 +5,7 @@ async function atomicWrite(file,data){const tmp=file+'.notebook-tmp';await fs.wr
 
 const selectionAsset = /^assets\/my-selections\/[a-f0-9]{12}\/[\w-]+\.(?:mjs|js|css)$/;
 const bundledAsset = /^assets\/index-[\w-]+\.(?:js|css)$/;
-const noContactGate = /^(?:404\.html|admin\.html|travel-planner\/index\.html|(?:zh\/|en\/)?travel-safety\.html)$/;
+const noContactGate = /^(?:care\/.*|404\.html|admin\.html|travel-planner\/index\.html|(?:zh\/|en\/)?travel-safety\.html)$/;
 
 export async function preservePublishedAssets(root, dist) {
   const files = JSON.parse(await fs.readFile(path.join(root, 'public-release-manifest.json'), 'utf8'));

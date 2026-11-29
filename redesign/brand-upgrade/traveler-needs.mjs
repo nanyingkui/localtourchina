@@ -59,8 +59,9 @@ export function renderTravelerNeeds(lang='ko'){
  // selected itinerary when a traveller merely adds a preference.
  const href=base+'consultation.html';
  const cards=t.needs.map(([id,title,detail,message])=>`<a class="ed-need" data-traveler-need="${id}" data-need-message="${esc(message)}" href="${href}"><span class="ed-need-title">${esc(title)}</span><span class="ed-need-detail">${esc(detail)}</span></a>`).join('');
- // Medical accompaniment opens the generic inquiry with no medical prefill,
- // stored selection or topic identifier in the destination.
- const visit=`<a class="ed-need ed-need-sensitive" data-traveler-need="visit-support" data-sensitive-inquiry href="${href}"><span class="ed-need-title">${esc(t.visitTitle)}</span><span class="ed-need-detail">${esc(t.visitDetail)}</span></a>`;
+ // Care is a real consultation intake; no condition or chosen medicine is
+ // carried in its URL, local travel draft, or delegated click analytics.
+ const careHref=l==='zh'?'/care/zh/':'/care/';
+ const visit=`<a class="ed-need ed-need-sensitive" data-traveler-need="visit-support" data-sensitive-inquiry href="${careHref}"><span class="ed-need-title">${esc(t.visitTitle)}</span><span class="ed-need-detail">${esc(t.visitDetail)}</span></a>`;
  return `<section class="ed-shell ed-section ed-needs" id="traveler-needs" data-traveler-needs aria-labelledby="ed-needs-title"><div class="ed-section-head"><h2 id="ed-needs-title">${esc(t.title)}</h2><p class="ed-section-intro">${esc(t.intro)}</p></div><div class="ed-needs-grid">${cards}${visit}</div><p class="ed-needs-note">${esc(t.note)}</p></section>`;
 }
