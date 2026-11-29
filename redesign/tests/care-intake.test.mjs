@@ -44,7 +44,9 @@ test('both public pages keep private data out of URLs and do not expose old simu
   assert.match(html,/name="referrer" content="no-referrer"/);
   assert.match(html,/name="crossborder_consent" type="checkbox" required/);
   assert.doesNotMatch(html,/type="checkbox"[^>]*\bchecked\b/);
-  assert.doesNotMatch(html,/Mounjaro|마운자로|穆峰达|牧风达|\b\d+\s*mg\b|pf\.kakao\.com|chatgpt|type="file"|access_token|\?token=/i);
+  // Factual brand-name communication guidance is now explicitly requested.
+  // Keep the old simulated purchase flow, dose instructions and private data out.
+  assert.doesNotMatch(html,/牧风达|\b\d+\s*mg\b|pf\.kakao\.com|chatgpt|type="file"|access_token|\?token=/i);
   assert.match(html,/id="care-success"[^>]*hidden/);
   assert.match(html,/<button[^>]*data-care-submit disabled/);
  }

@@ -11,6 +11,15 @@ const copy = {
     intro: '진료 예약, 약국 문의, 본인 약 수령까지. 직접 요청하신 내용을 중국어로 전달하고, 기관의 안내를 한국어로 이해하도록 돕습니다.',
     cta: '지원 내용·견적 문의', secondary: '비용은 어떻게 정하나요?',
     heroNote: '먼저 가능 여부를 확인하고, 서면 견적을 본 뒤 결정하세요.',
+    medicineEntry: '마운자로(Mounjaro) 관련 소통 안내',
+    medicineEyebrow: '약품명과 지원 범위',
+    medicineTitle: '마운자로 · Mounjaro',
+    medicineIdentity: '중국 상품명은 穆峰达입니다. 성분명은 터제파타이드(tirzepatide)이며, 처방이 필요한 의약품입니다.',
+    medicineSource: '명칭 확인: 릴리 중국 공식 제품 정보',
+    medicineScopeTitle: '의료기관·약국에 문의할 때, 한국어로 소통하세요.',
+    medicineScope: '중국 방문 중 마운자로와 관련해 의료기관이나 약국에 문의하실 때, 한중 통역·번역과 진료 예약 문의, 약국 연락, 본인 수령 절차를 돕습니다.',
+    medicineRoles: '처방 여부는 의사가 진료 후 결정하고, 약사는 처방 검토와 복약지도를 담당합니다. 실제 담당 기관과 필요한 절차는 방문 도시와 일정에 맞춰 안내합니다.',
+    medicineProcess: '진료·약국 이용 절차 보기',
     noteLabel: '이렇게 준비해 주세요', noteTitle: '도시, 날짜, 필요한 도움.',
     noteItems: [['01', '방문할 중국 도시'], ['02', '예정 날짜 또는 미정'], ['03', '진료 통역·약국 이용 도움']],
     noteFooter: '첫 문의에 여권 사진이나 병력은 필요하지 않아요.',
@@ -99,6 +108,15 @@ const copy = {
     intro: '从预约看诊、药房咨询到本人取药，协助翻译你主动提出的需求，并帮你理解机构提供的答复。',
     cta: '咨询服务与报价', secondary: '费用如何计算？',
     heroNote: '先确认能否安排，看过书面报价后再决定。',
+    medicineEntry: 'Mounjaro（마운자로／穆峰达）相关沟通说明',
+    medicineEyebrow: '药品名称与协助范围',
+    medicineTitle: 'Mounjaro · 마운자로 · 穆峰达',
+    medicineIdentity: '穆峰达是 Mounjaro 在中国的商品名，成分为替尔泊肽（tirzepatide），属于处方药。',
+    medicineSource: '名称资料：礼来中国官方产品信息',
+    medicineScopeTitle: '向医疗机构、药房咨询时，我们帮你沟通。',
+    medicineScope: '来华期间，如需就 Mounjaro 向医疗机构或药房咨询，我们可按你的实际需求，协助中韩翻译、预约沟通、药房联系及本人收取流程。',
+    medicineRoles: '医师诊疗后决定是否开具处方，药师负责审方与用药指导。实际接洽机构及所需流程，会结合到访城市和行程告知。',
+    medicineProcess: '查看诊疗与药房办理流程',
     noteLabel: '从这些信息开始', noteTitle: '城市、日期、需要的帮助。',
     noteItems: [['01', '准备到访的中国城市'], ['02', '预计日期，或暂未确定'], ['03', '就医翻译、药房沟通或取药协助']],
     noteFooter: '初次咨询不需要护照照片或病历。',
@@ -230,9 +248,10 @@ export function renderCarePage(language = 'ko') {
   </header>
   <main id="main">
     <section class="care-shell care-hero" aria-labelledby="care-title">
-      <div class="care-hero-copy"><p class="care-eyebrow"><span aria-hidden="true"></span>${e(t.eyebrow)}</p><h1 id="care-title">${t.headline.map(e).join('<br>')}</h1><p class="care-lead">${e(t.intro)}</p><div class="care-actions"><a class="care-button" href="#inquiry">${e(t.cta)}<span aria-hidden="true">↗</span></a><a class="care-text-link" href="#fees">${e(t.secondary)}<span aria-hidden="true">↓</span></a></div><p class="care-hero-note">${e(t.heroNote)}</p></div>
+      <div class="care-hero-copy"><p class="care-eyebrow"><span aria-hidden="true"></span>${e(t.eyebrow)}</p><h1 id="care-title">${t.headline.map(e).join('<br>')}</h1><p class="care-lead">${e(t.intro)}</p><a class="care-medicine-entry" href="#medicine-info">${e(t.medicineEntry)}</a><div class="care-actions"><a class="care-button" href="#inquiry">${e(t.cta)}<span aria-hidden="true">↗</span></a><a class="care-text-link" href="#fees">${e(t.secondary)}<span aria-hidden="true">↓</span></a></div><p class="care-hero-note">${e(t.heroNote)}</p></div>
       <aside class="care-prep" aria-labelledby="care-prep-title"><div class="care-prep-top"><span class="care-paper-tab" aria-hidden="true"></span><span>${e(t.noteLabel)}</span><span class="care-spark" aria-hidden="true">✳</span></div><h2 id="care-prep-title">${e(t.noteTitle)}</h2><ol>${t.noteItems.map(([number, text]) => `<li><span aria-hidden="true">${number}</span>${e(text)}</li>`).join('')}</ol><p>${e(t.noteFooter)}</p></aside>
     </section>
+    <section class="care-shell care-medicine" id="medicine-info" aria-labelledby="care-medicine-title"><div class="care-medicine-card"><div class="care-medicine-name"><p class="care-eyebrow">${e(t.medicineEyebrow)}</p><h2 id="care-medicine-title">${e(t.medicineTitle)}</h2><p>${e(t.medicineIdentity)}</p><a class="care-medicine-source" href="https://www.lilly.com.cn/medicines/current-medicines" target="_blank" rel="noopener noreferrer">${e(t.medicineSource)}</a></div><div class="care-medicine-scope"><h3>${e(t.medicineScopeTitle)}</h3><p>${e(t.medicineScope)}</p><p class="care-medicine-roles">${e(t.medicineRoles)}</p><a class="care-text-link" href="#process">${e(t.medicineProcess)}</a></div></div></section>
     <section class="care-shell care-section" id="services" aria-labelledby="care-services-title"><div class="care-section-heading"><p class="care-eyebrow">${e(t.servicesEyebrow)}</p><h2 id="care-services-title">${e(t.servicesTitle)}</h2></div><div class="care-services">${t.serviceCards.map(([symbol, title, body]) => `<article class="care-service">${icon(symbol)}<h3>${e(title)}</h3><p>${e(body)}</p></article>`).join('')}</div><div class="care-pharmacy"><div><h3>${e(t.pharmacyTitle)}</h3><p>${e(t.pharmacyIntro)}</p></div><div class="care-pharmacy-cases">${t.pharmacyCases.map(([title, body]) => `<article><h4>${e(title)}</h4><p>${e(body)}</p></article>`).join('')}</div></div><aside class="care-role-note"><h3>${e(t.rolesTitle)}</h3><p>${e(t.roles)}</p></aside></section>
     <section class="care-fee-band" id="fees" aria-labelledby="care-fees-title"><div class="care-shell care-section"><div class="care-section-heading"><p class="care-eyebrow">${e(t.feesEyebrow)}</p><h2 id="care-fees-title">${e(t.feesTitle)}</h2><p class="care-fees-intro">${e(t.feesIntro)}</p></div><dl class="care-fee-components">${t.feeComponents.map(([title, body]) => `<div><dt>${e(title)}</dt><dd>${e(body)}</dd></div>`).join('')}</dl><div class="care-quote"><div><p class="care-eyebrow">${e(t.quoteLabel)}</p><h3>${e(t.quoteValue)}</h3><p>${e(t.quoteNote)}</p></div><a class="care-button" href="#inquiry">${e(t.quoteCta)}<span aria-hidden="true">↗</span></a></div><details class="care-terms"><summary>${e(t.feeTitle)}<span aria-hidden="true">＋</span></summary><div class="care-terms-body"><p>${e(t.feeIntro)}</p><dl>${t.feeItems.map(([title, body]) => `<div><dt>${e(title)}</dt><dd>${e(body)}</dd></div>`).join('')}</dl></div></details></div></section>
     <section class="care-process-band" id="process" aria-labelledby="care-process-title"><div class="care-shell care-section"><div class="care-section-heading"><p class="care-eyebrow">${e(t.processEyebrow)}</p><h2 id="care-process-title">${e(t.processTitle)}</h2></div><ol class="care-steps">${t.steps.map(([title, body], index) => `<li><span class="care-step-number" aria-hidden="true">0${index + 1}</span><h3>${e(title)}</h3><p>${e(body)}</p></li>`).join('')}</ol></div></section>

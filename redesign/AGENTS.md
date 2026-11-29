@@ -173,3 +173,8 @@ The user requested a fully launchable delivery and delegated all routine decisio
 - Hotel photography must identify its partner brand and remain optional: exact branch, room, bedding, breakfast, availability and price difference are confirmed in the quote. Never map a city-hotel image to an unverified Wulingyuan branch. Hotel preferences must survive into consultation.
 - Historical guest cases must remain distinct from current product itineraries. Keep dates/source links and note material customisations. Never stitch separate guests into an invented trip.
 - Vehicles and guides need relevant real photos and concrete meeting, luggage, routing and service-boundary explanations. No generic snack collage as service evidence.
+
+# Care name and service clarity (2026-11-29)
+- The owner explicitly requires visible Mounjaro / 마운자로 / 穆峰达 name and communication-support information on the existing Care homepage. Preserve a first-screen explanation link and a readable bilingual scope section; do not silently reduce this to generic medical accompaniment.
+- Keep the factual name/source and actual translation, appointment communication, pharmacy contact and personal collection roles clear. Physician prescribing and pharmacist review remain distinct. This does not authorize drug-sale advertising, a price catalogue, dosing instructions, guaranteed prescriptions or collection of medical/identity data in the initial public form.
+- Preserve the existing consent, intake, success-receipt, authentication and private-data boundaries. A service explanation or FAQ is not an automatic legal exemption.
