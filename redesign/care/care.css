@@ -83,6 +83,7 @@
 
 /* A local request brief mirrors the travel products' copy-to-chat flow. */
 .care-request{display:grid;grid-template-columns:.68fr 1.32fr;gap:48px;padding-block:66px;scroll-margin-top:25px}
+.care-request>*{min-width:0}
 .care-request-intro h2{font-size:31px;margin-bottom:18px;line-height:1.4}
 .care-request-intro>p:not(.care-eyebrow){font-size:16px;line-height:1.85;color:var(--care-text)}
 .care-request-intro ol{padding-left:24px;margin:24px 0;color:var(--care-text);font-size:16px;line-height:1.85}
