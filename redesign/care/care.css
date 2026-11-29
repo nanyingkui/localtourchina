@@ -13,3 +13,35 @@
 @media(max-width:760px){html{scroll-padding-top:24px}.care-header-inner{min-height:76px}.care-brand{font-size:17px;gap:8px}.care-brand-mark{width:34px;height:34px;font-size:24px}.care-nav{display:none}.care-languages a{padding:10px 9px}.care-hero{grid-template-columns:1fr;gap:35px;padding-block:44px 42px}.care-hero h1{font-size:40px;margin-bottom:19px}.care-lead{font-size:16px;line-height:1.85;max-width:540px}.care-hero .care-eyebrow{font-size:12px}.care-actions{margin-top:25px;gap:18px}.care-button{min-height:52px;padding:13px 19px;font-size:14px}.care-text-link{font-size:13px}.care-prep{transform:none;padding:25px;max-width:560px;width:100%}.care-prep-top{margin-bottom:17px}.care-prep h2{font-size:20px;margin-bottom:10px}.care-prep li{padding:12px 0}.care-prep>p{margin-top:15px}.care-section{padding-block:42px}.care-section h2{font-size:26px}.care-services{grid-template-columns:1fr;gap:12px}.care-service{padding:22px;display:grid;grid-template-columns:32px 1fr;gap:0 17px}.care-service h3{margin:1px 0 9px;font-size:18px}.care-service p{grid-column:2;font-size:14px}.care-role-note{grid-template-columns:1fr;gap:7px;margin-top:20px;padding:18px 20px}.care-role-note h3{font-size:13px}.care-role-note p{font-size:12px}.care-process-band .care-section{padding-block:42px}.care-steps{grid-template-columns:1fr;gap:25px;margin:25px 0 29px}.care-steps li{display:grid;grid-template-columns:38px 1fr;gap:0 14px;padding-top:15px}.care-step-number{font-size:26px;grid-row:1/3}.care-steps h3{margin:5px 0 8px;font-size:17px}.care-steps p{grid-column:2;font-size:13px}.care-terms summary{padding:14px 18px;font-size:14px}.care-terms-body{padding:0 18px 19px;font-size:13px}.care-terms dl{grid-template-columns:1fr;gap:17px}.care-terms dd{font-size:12px}.care-inquiry{grid-template-columns:1fr;gap:27px;padding-block:45px}.care-inquiry-intro h2{max-width:520px;font-size:27px;line-height:1.4;margin-bottom:15px}.care-inquiry-intro>p:not(.care-eyebrow){max-width:540px;font-size:14px}.care-data-note{max-width:540px;margin-top:20px;padding-top:16px}.care-data-note p{font-size:12px}.care-form-panel{padding:24px}.care-trust{grid-template-columns:1fr;gap:21px;padding-block:32px}.care-trust h2{font-size:20px}.care-trust nav{grid-template-columns:repeat(3,1fr);gap:17px;max-width:550px}.care-trust nav a{font-size:12px;gap:5px}.care-footer{padding-block:23px;align-items:flex-start}.care-footer p{font-size:10px;max-width:230px}.care-footer>a{font-size:11px}}
 @media(max-width:400px){.care-shell{width:calc(100% - 36px)}.care-header-inner{gap:8px}.care-brand{font-size:16px;gap:7px}.care-brand-mark{width:31px;height:31px}.care-languages{font-size:12px;gap:0}.care-languages a{padding:10px 8px}.care-hero h1{font-size:35px}.care-hero .care-eyebrow{font-size:11px}.care-actions{gap:9px}.care-button{padding-inline:17px;gap:13px}.care-text-link{font-size:12px;gap:7px}.care-form-panel{padding:20px 16px}.care-form-grid{gap:19px 13px}.care-field>label{font-size:13px}.care-field input:not([type=checkbox]),.care-field select{padding-inline:10px}.care-field .care-date-check{font-size:11px;gap:7px}.care-field-help{font-size:11px}.care-submit{font-size:13px;gap:13px}.care-trust nav{gap:12px}.care-trust nav a{font-size:11px}.care-footer{gap:15px}.care-footer p{max-width:185px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
+/* A verified server receipt stays visible after the one-time acknowledgement. */
+.care-feedback[data-state=error]{padding:14px 16px;border:1px solid #e0b0a8;border-radius:9px;background:#fff5f2;font-size:14px;font-weight:550}
+.care-success{padding:24px;border:1px solid #a6c5ae;border-top:5px solid #36724c;border-radius:14px;background:#f5faf3;scroll-margin-block:24px}
+.care-success-check{background:#32734b;color:#fff;width:52px;height:52px;font-size:28px;margin-bottom:18px}
+.care-success h3{font-size:26px;line-height:1.4;margin-bottom:12px}
+.care-success>.care-reference{margin-block:22px;background:#fff;border:1px solid #d1dfd0;padding:16px}
+.care-reference>strong{font-variant-numeric:tabular-nums;-webkit-user-select:all;user-select:all;line-height:1.5}
+.care-copy-reference{display:inline-flex;align-items:center;justify-content:center;min-height:44px;width:fit-content;margin-top:6px;padding:9px 14px;border:1px solid #91ae98;border-radius:8px;background:#fff;color:var(--care-green);font-size:14px;font-weight:650}
+.care-copy-reference:hover{background:#eef5e9}
+.care-copy-feedback{font-size:12px;color:var(--care-text);line-height:1.7}
+.care-reply-address{display:grid;gap:5px;margin-block:18px}
+.care-reply-address>span{font-size:12px;color:var(--care-muted)}
+.care-reply-address>strong{font-size:16px;line-height:1.6;overflow-wrap:anywhere;word-break:break-word}
+.care-success-next{margin-top:21px;padding-top:18px;border-top:1px solid #d2dfd0}
+.care-success-next h4{font-size:15px;margin:0 0 7px}
+.care-success-next p{font-size:14px;color:var(--care-text);line-height:1.8}
+.care-success .care-mail-notice,.care-mail-notice{font-size:13px;line-height:1.8;color:#4d604f;background:#e8f1e4;padding:13px 15px;border-radius:8px;margin-top:18px;word-break:keep-all}
+.care-success>.care-field-help{font-size:12px;margin-top:15px}
+.care-success-dialog{width:min(520px,calc(100% - 36px));max-height:calc(100vh - 36px);max-height:calc(100svh - 36px);padding:30px;border:1px solid #b5cbb7;border-top:6px solid #36724c;border-radius:18px;background:#fff;color:var(--care-ink);box-shadow:0 20px 70px #0f2f2750;overflow:auto}
+.care-success-dialog:not([open]){display:none}
+.care-success-dialog::backdrop{background:#142c25a6}
+.care-success-dialog h2{font-size:27px;line-height:1.35;margin:0 0 13px}
+.care-success-dialog>p{font-size:14px;line-height:1.8;color:var(--care-text)}
+.care-dialog-receipt{display:grid;gap:15px;padding:18px;background:var(--care-paper);border:1px solid var(--care-line);border-radius:10px;margin-top:22px}
+.care-dialog-receipt>div{display:grid;gap:4px;min-width:0}
+.care-dialog-receipt span{font-size:12px;color:var(--care-muted)}
+.care-dialog-receipt strong{font-size:16px;line-height:1.6;overflow-wrap:anywhere;word-break:break-word}
+.care-dialog-next{margin-top:18px}
+.care-success-dialog>.care-mail-notice{font-size:12px;color:#4d604f}
+.care-dialog-close{width:100%;margin-top:24px}
+@media(max-width:400px){.care-success{padding:19px 16px}.care-success h3{font-size:23px}.care-reference>strong{font-size:15px}.care-success-dialog{padding:23px 20px}.care-success-dialog h2{font-size:24px}.care-dialog-receipt{padding:15px}.care-success-dialog>p{font-size:13px}.care-dialog-receipt strong{font-size:15px}}

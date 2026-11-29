@@ -75,8 +75,14 @@ const copy = {
     submitNote: '문의 접수만으로 예약·처방·결제가 확정되지는 않습니다.',
     loading: '문의 양식을 준비하고 있습니다.',
     noScript: '문의 양식을 사용하려면 브라우저에서 JavaScript를 켜 주세요. 입력한 정보가 자동으로 전송되지는 않습니다.',
-    successTitle: '문의가 접수되었습니다',
-    successBody: '담당자가 입력한 도시와 일정을 확인한 뒤 이메일로 답변합니다. 아래 접수번호를 보관해 주세요.',
+    successTitle: '문의가 정상적으로 접수되었습니다',
+    successBody: '문의가 저장되었습니다. 같은 내용을 다시 보내지 않으셔도 됩니다.',
+    successEmail: '답변받을 이메일',
+    successNextTitle: '다음에는 어떻게 진행되나요?',
+    successNext: '담당자가 도시·일정과 필요한 지원을 확인한 뒤, 위 이메일로 가능 여부와 다음 절차를 안내드립니다.',
+    successMailNotice: '현재 자동 접수 확인 메일은 발송되지 않습니다. 이 화면이 접수 확인 내역이며, 담당자의 답변은 별도 이메일로 전달됩니다.',
+    copyReference: '접수번호 복사',
+    successClose: '접수 내역 확인하기',
     reference: '접수번호', successNote: '답변을 받기 전에는 송금하거나 민감한 자료를 보내지 마세요.',
     trustEyebrow: '운영팀 알아보기', trustTitle: 'LocalTourChina의 현지 소통 경험을 바탕으로.',
     trustBody: 'Local Tour Care는 한국인 방문객의 현지 소통을 돕는 별도 서비스 안내입니다. 운영 정보와 여행 활동은 공식 홈페이지와 네이버 카페에서 확인할 수 있습니다.',
@@ -157,8 +163,14 @@ const copy = {
     submitNote: '提交咨询并不代表预约、处方或付款已经完成。',
     loading: '正在准备咨询表单。',
     noScript: '请开启浏览器的 JavaScript 功能后使用咨询表单。你填写的信息不会自动发送。',
-    successTitle: '咨询已收到',
-    successBody: '工作人员会确认你填写的城市与日期，并通过邮箱回复。请保留下方咨询编号。',
+    successTitle: '咨询已成功提交',
+    successBody: '我们已保存你的咨询，无需重复提交相同内容。',
+    successEmail: '接收回复的邮箱',
+    successNextTitle: '接下来怎么进行？',
+    successNext: '工作人员会核对城市、行程和所需协助，再通过以上邮箱告知能否安排及下一步。',
+    successMailNotice: '目前不会自动发送确认邮件，本页就是你的提交回执；工作人员的答复会通过邮件另行发送。',
+    copyReference: '复制咨询编号',
+    successClose: '查看咨询回执',
     reference: '咨询编号', successNote: '收到回复前，请先不要汇款或发送敏感资料。',
     trustEyebrow: '了解我们的团队', trustTitle: '延续 LocalTourChina 的当地沟通经验。',
     trustBody: 'Local Tour Care 为韩国访客提供独立的当地沟通服务介绍。你可以通过官方主页和 Naver Cafe 查看经营信息及旅行服务活动。',
@@ -234,8 +246,9 @@ export function renderCarePage(language = 'ko') {
         <div class="care-field care-field-wide"><label for="care-email">${e(t.email)}</label><input id="care-email" name="email" type="email" maxlength="150" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="${e(t.emailPlaceholder)}" required aria-describedby="care-email-help"><p class="care-field-help" id="care-email-help">${e(t.emailHelp)}</p></div>
       </div>
       <div class="care-privacy"><details><summary>${e(t.privacyHeading)}<span aria-hidden="true">＋</span></summary><p>${e(t.privacyText)}</p><p>${e(t.privacyRetention)}</p><p><strong>${e(t.crossborderHeading)}</strong></p><p>${e(t.crossborderText)} <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">${e(t.providerPrivacy)} ↗</a></p><p>${e(t.privacyRights)} <a href="tel:+821055722601">${e(t.privacyContact)}</a></p><p>${e(t.consentChoice)} <a href="${root}privacy.html" target="_blank" rel="noopener noreferrer">${e(t.privacyLink)} ↗</a></p></details><label class="care-checkbox" for="care-privacy-consent"><input id="care-privacy-consent" name="privacy_consent" type="checkbox" required><span>${e(t.consent)}</span></label><label class="care-checkbox" for="care-crossborder-consent"><input id="care-crossborder-consent" name="crossborder_consent" type="checkbox" required><span>${e(t.crossborderConsent)}</span></label></div>
-      <button class="care-button care-submit" type="submit" data-care-submit disabled>${e(t.submit)}<span aria-hidden="true">↗</span></button><p class="care-submit-note">${e(t.submitNote)}</p><div id="care-feedback" class="care-feedback" role="status" aria-live="polite">${e(t.loading)}</div><noscript><p class="care-noscript">${e(t.noScript)}</p></noscript>
-    </form><section id="care-success" class="care-success" tabindex="-1" aria-labelledby="care-success-title" hidden><span class="care-success-check" aria-hidden="true">✓</span><h3 id="care-success-title">${e(t.successTitle)}</h3><p>${e(t.successBody)}</p><div class="care-reference"><span>${e(t.reference)}</span><strong id="care-reference"></strong></div><p class="care-field-help">${e(t.successNote)}</p></section></div></section>
+      <button class="care-button care-submit" type="submit" data-care-submit disabled>${e(t.submit)}<span aria-hidden="true">↗</span></button><p class="care-submit-note">${e(t.submitNote)}</p><div id="care-feedback" class="care-feedback" role="status" aria-live="polite" tabindex="-1">${e(t.loading)}</div><noscript><p class="care-noscript">${e(t.noScript)}</p></noscript>
+    </form><section id="care-success" class="care-success" tabindex="-1" aria-labelledby="care-success-title" hidden><span class="care-success-check" aria-hidden="true">✓</span><h3 id="care-success-title">${e(t.successTitle)}</h3><p>${e(t.successBody)}</p><div class="care-reference"><span>${e(t.reference)}</span><strong id="care-reference" tabindex="0"></strong><button class="care-copy-reference" type="button" id="care-copy-reference">${e(t.copyReference)}</button><p id="care-copy-feedback" class="care-copy-feedback" role="status" aria-live="polite" hidden></p></div><div class="care-reply-address"><span>${e(t.successEmail)}</span><strong id="care-success-email"></strong></div><div class="care-success-next"><h4>${e(t.successNextTitle)}</h4><p>${e(t.successNext)}</p></div><p class="care-mail-notice">${e(t.successMailNotice)}</p><p class="care-field-help">${e(t.successNote)}</p></section></div></section>
+    <dialog id="care-success-dialog" class="care-success-dialog" aria-labelledby="care-dialog-title" aria-describedby="care-dialog-body"><span class="care-success-check" aria-hidden="true">✓</span><h2 id="care-dialog-title" tabindex="-1">${e(t.successTitle)}</h2><p id="care-dialog-body">${e(t.successBody)}</p><div class="care-dialog-receipt"><div><span>${e(t.reference)}</span><strong id="care-dialog-reference"></strong></div><div><span>${e(t.successEmail)}</span><strong id="care-dialog-email"></strong></div></div><p class="care-dialog-next">${e(t.successNext)}</p><p class="care-mail-notice">${e(t.successMailNotice)}</p><button class="care-button care-dialog-close" type="button" id="care-success-close">${e(t.successClose)}</button></dialog>
     <section class="care-shell care-trust" aria-labelledby="care-trust-title"><div><p class="care-eyebrow">${e(t.trustEyebrow)}</p><h2 id="care-trust-title">${e(t.trustTitle)}</h2><p>${e(t.trustBody)}</p></div><nav aria-label="${e(t.trustEyebrow)}"><a href="${root}" target="_blank" rel="noopener noreferrer">${e(t.trustHome)}<span aria-hidden="true">↗</span></a><a href="https://cafe.naver.com/lotocha" target="_blank" rel="noopener noreferrer">${e(t.trustCafe)}<span aria-hidden="true">↗</span></a><a href="${root}company.html" target="_blank" rel="noopener noreferrer">${e(t.trustCompany)}<span aria-hidden="true">↗</span></a></nav></section>
   </main>
   <footer class="care-shell care-footer"><div><strong>Local Tour Care</strong><p>${e(t.footerNote)}</p></div><a href="${root}privacy.html">${e(t.privacyLink)}</a></footer>
