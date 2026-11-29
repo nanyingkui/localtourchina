@@ -40,9 +40,9 @@ const copy = {
       title: '출발 전에 정하고, 여행에 집중하세요.',
       intro: '일행에게 필요한 도움부터 듣고, 일정·서비스 범위·총액과 연락 방법을 문서로 확인합니다.',
       steps: [
-        ['원하는 여행부터 이야기해요', '쉬고 싶은지, 맛보고 싶은지, 더 걷고 싶은지 알려주세요. 날짜가 미정이어도 인원과 필요한 도움부터 상담할 수 있어요.'],
-        ['우리 일행의 조건을 구체적으로 맞춰요', '동선·휴식·식사와 호텔·객실, 가이드가 필요한 날짜를 확인합니다. 포함·별도 항목과 1인 금액·일행 총액을 함께 봅니다.'],
-        ['출발 전, 일정과 비용을 확정해요', '예약 전 제공·수금 주체와 변경·취소 조건을 확인하고 결정합니다. 확정한 일정과 비용, 담당자 연락 방법을 출발 전에 정리해요.'],
+        ['원하는 여행부터 이야기해요', '인원과 필요한 도움을 알려주세요. 날짜가 미정이어도 괜찮아요.'],
+        ['일정·포함 내역·총액을 확인해요', '동선·휴식·식사, 호텔과 가이드 날짜를 맞추고 1인 금액과 일행 총액을 확인해요.'],
+        ['조건을 확인한 뒤 예약해요', '제공·수금 주체와 변경·취소 조건을 확인하고, 출발 전 일정·비용·연락처를 문서로 정리해요.'],
       ],
       sampleLabel: '확인 내용 예시 · 실제 예약 문서가 아닙니다',
       sampleTitle: '예약 전 확인 목록',
@@ -58,8 +58,8 @@ const copy = {
     },
     team: {
       title: '여행의 중심은, 함께 가는 분들입니다.',
-      body: '무엇을 보고 싶은지, 어디에서 쉬고 싶은지, 어떤 음식이 좋은지부터 듣습니다. 여행 준비를 맡기고 싶은 분도, 자유여행에서 필요한 부분만 돕길 원하는 분도 각자의 방식으로 상담해요.',
-      guideBody: '가이드 동행 상품은 날짜·언어·동선과 요청 사항을 확인해 담당자를 배정합니다. 상담에서 나눈 내용을 현장에 전달하고, 각 일행의 속도와 상황에 맞춰 안내합니다.',
+      body: '보고 싶은 풍경, 쉬는 시간, 식사 취향을 먼저 듣습니다. 여행 전체를 맡기거나 필요한 부분만 도움받을 수 있어요.',
+      guideBody: '가이드는 날짜·언어·동선·요청에 맞춰 배정합니다. 상담 내용을 현장 담당자에게 전달해 일행의 속도에 맞춰 안내해요.',
       imageAlt: '장가계 금편계 숲길과 계곡',
       action: '가이드 서비스와 배정 안내',
     },
@@ -95,9 +95,9 @@ const copy = {
       title: '出发前确定，把心思留给旅行。',
       intro: '先听取同行人需要的帮助，再书面确认行程、服务范围、总费用和联系方法。',
       steps: [
-        ['先说想怎样旅行', '想休息、想吃好、想多走一段，都可以说。日期未定，也可以先按人数和需要的帮助开始咨询。'],
-        ['把每组客人的条件具体确认', '核对路线、休息、餐食、酒店房型及需要导游的日期，一起看清包含与另付项目、每人金额和同行人总额。'],
-        ['出发前，确定行程和费用', '预订前核对服务与收款主体、变更和取消条件，再决定是否预订。出发前整理好确认的行程、费用及现场联系方法。'],
+        ['先说想怎样旅行', '告诉我们人数和需要的帮助，日期未定也可咨询。'],
+        ['确认行程、包含项目与总额', '核对路线、休息、餐食、酒店及导游日期，确认每人金额和同行人总额。'],
+        ['看清条件后再预订', '确认服务、收款主体及变更取消条件，出发前书面整理行程、费用和联系方式。'],
       ],
       sampleLabel: '确认内容示意 · 并非实际订单文件',
       sampleTitle: '付款前确认清单',
@@ -113,8 +113,8 @@ const copy = {
     },
     team: {
       title: '旅行的中心，是每一位同行的人。',
-      body: '先听取想看什么、想在哪里休息、喜欢怎样的食物。想把旅行准备交给我们，或自由行只需要一部分帮助，都可以按自己的方式沟通。',
-      guideBody: '含导游的服务会按日期、语言、路线和具体需求安排担当人员。咨询时确认的要求会传递到现场，导游再结合每组客人的节奏和实际情况带领。',
+      body: '先听取想看的风景、休息和餐食偏好。整趟旅行交给我们，或只补上需要的帮助，都可以。',
+      guideBody: '导游按日期、语言、路线和需求安排。咨询内容会交接给现场人员，按每组客人的节奏带领。',
       imageAlt: '张家界金鞭溪的林间步道与溪流',
       action: '了解导游服务与安排',
     },
@@ -150,9 +150,9 @@ const copy = {
       title: 'Agree the details before departure. Enjoy the trip.',
       intro: 'We listen to the help your group needs, then confirm the itinerary, service scope, total cost and contact details in writing.',
       steps: [
-        ['Tell us how you want to travel', 'Time to rest, local food or a longer walk: tell us what matters. You can discuss your group and the help you need before your dates are fixed.'],
-        ['Work through your group’s details', 'Confirm the route, rest breaks, meals, hotel rooms and dates requiring a guide. Review inclusions, separate costs, the per-person amount and group total together.'],
-        ['Confirm the itinerary and costs before departure', 'Check the providers, payment recipients and change or cancellation terms before booking. Finalise the agreed itinerary, cost and local contact details before you leave.'],
+        ['Tell us how you want to travel', 'Start with your group and the help you need. Your dates can still be undecided.'],
+        ['Review the itinerary, inclusions and total', 'Agree routes, breaks, meals, hotels and guide dates. Check the per-person price and group total.'],
+        ['Check the terms, then book', 'Confirm providers, payment recipients and change or cancellation terms. Get the itinerary, costs and contacts in writing before departure.'],
       ],
       sampleLabel: 'Illustrative checklist · not an actual booking document',
       sampleTitle: 'Before-payment checklist',
@@ -168,11 +168,34 @@ const copy = {
     },
     team: {
       title: 'The people on the trip come first.',
-      body: 'We start with what you want to see, when you want to rest and what you like to eat. Ask us to arrange the trip or help with just the parts of an independent visit you need.',
-      guideBody: 'For services that include a guide, we arrange the assignment around dates, language, route and requests. The needs discussed during consultation are passed to the local team, so the guide can work with your group’s pace and circumstances.',
+      body: 'We start with your interests, rest breaks and food preferences. Ask us to arrange the trip or help with just the parts you need.',
+      guideBody: 'Guides are assigned by dates, language, route and requests. Your consultation details go to the local team so they can work with your group’s pace.',
       imageAlt: 'A forest path beside Golden Whip Stream in Zhangjiajie',
       action: 'Guide services and assignment',
     },
+  },
+};
+
+// Short homepage labels keep the complete standards and case context available
+// in native disclosures, with no script required to read them.
+const scanCopy = {
+  ko: {
+    standards:['존중하는 가이드','쇼핑·추가 관광 강요 없음','출발 전 비용 확인','일행에 맞춘 속도'],
+    standardsMore:'서비스 기준 자세히 보기',
+    storyMore:'여행 배경·참고할 점 보기',
+    stories:{'265':'단독 차량의 여유와 현지 식사를 이야기합니다.','263':'앉아서 기다릴 자리와 엘리베이터 이용이 도움이 됐습니다.','292':'입장권·공연·공항 차량만 맡긴 자유여행입니다.'},
+  },
+  zh: {
+    standards:['尊重客人的导游','不强制购物或加点','出发前确认费用','照顾同行人的节奏'],
+    standardsMore:'展开查看服务标准',
+    storyMore:'查看旅行背景与注意事项',
+    stories:{'265':'分享独立用车的从容与当地餐食体验。','263':'坐着等候和乘坐电梯的安排，帮助长辈节省体力。','292':'自由行只委托门票、演出和机场用车预订。'},
+  },
+  en: {
+    standards:['Respectful guides','No forced shopping or extras','Costs agreed in advance','Your group’s pace'],
+    standardsMore:'Read our service standards',
+    storyMore:'Trip context and points to note',
+    stories:{'265':'An unhurried private vehicle and local meals.','263':'Seated waiting places and lifts helped an elderly relative.','292':'Booking tickets, a show and airport transport for an independent trip.'},
   },
 };
 
@@ -180,20 +203,23 @@ function heading(eyebrow, title, intro = '') {
   return `<div class="ed-section-head"><p class="ed-eyebrow">${esc(eyebrow)}</p><h2>${esc(title)}</h2>${intro ? `<p class="ed-section-intro">${esc(intro)}</p>` : ''}</div>`;
 }
 
-export function renderStandards(lang = 'ko') {
+export function renderStandards(lang = 'ko', {compact = false} = {}) {
   const text = copy[locale(lang)].standards;
-  return `<section class="ed-standards ed-section" id="service-standards" aria-labelledby="ed-standards-title">${heading(text.eyebrow, text.title, text.intro).replace('<h2>', '<h2 id="ed-standards-title">')}<ol class="ed-standard-list">${text.items.map(([title, body]) => `<li><h3>${esc(title)}</h3><p>${esc(body)}</p></li>`).join('')}</ol><p class="ed-section-note">${esc(text.note)}</p></section>`;
+  if (!compact) return `<section class="ed-standards ed-section" id="service-standards" aria-labelledby="ed-standards-title">${heading(text.eyebrow, text.title, text.intro).replace('<h2>', '<h2 id="ed-standards-title">')}<ol class="ed-standard-list">${text.items.map(([title, body]) => `<li><h3>${esc(title)}</h3><p>${esc(body)}</p></li>`).join('')}</ol><p class="ed-section-note">${esc(text.note)}</p></section>`;
+  const scan = scanCopy[locale(lang)];
+  return `<section class="ed-standards ed-section" id="service-standards" aria-labelledby="ed-standards-title">${heading(text.eyebrow, text.title, text.intro).replace('<h2>', '<h2 id="ed-standards-title">')}<ol class="ed-standard-list ed-standard-highlights">${scan.standards.map((title,index) => `<li><img src="/assets/home-20261013/icons/${['heart','check','edit','clock'][index]}.svg" alt="" aria-hidden="true" width="32" height="32" loading="lazy"><h3>${esc(title)}</h3></li>`).join('')}</ol><details class="ed-copy-details ed-standards-details"><summary>${esc(scan.standardsMore)}</summary><div class="ed-standard-explanations">${text.items.map(([title,body])=>`<div><h3>${esc(title)}</h3><p>${esc(body)}</p></div>`).join('')}</div></details><p class="ed-section-note">${esc(text.note)}</p></section>`;
 }
 
 export function renderEvidence(lang = 'ko', {assetBase} = {}) {
   const text = copy[locale(lang)].evidence;
+  const scan = scanCopy[locale(lang)];
   // assetBase is intentionally accepted for the shared renderer contract. Case
   // summaries do not reuse unrelated guest photographs as if they were evidence.
   void assetBase;
   const cases = text.cases.map(item => {
     const review = reviews.get(item.id);
     if (!review || review.kind !== 'review' || !['guest_travel_story', 'ticket_and_pickup_experience'].includes(review.classification)) throw new Error(`Missing public traveller story: ${item.id}`);
-    return `<article class="ed-case" data-review-id="${esc(item.id)}"><p class="ed-case-kind">${esc(item.kind)}</p><h3>${esc(item.title)}</h3><p class="ed-case-body">${esc(item.body)}</p><p class="ed-case-context">${esc(item.detail)}</p><div class="ed-case-source"><span class="ed-case-byline"><span class="ed-case-author">${esc(review.author)}</span><br><time datetime="${esc(review.publishedAt)}">${esc(review.publishedAt.replaceAll('-', '.'))}</time></span><a href="${esc(review.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(text.source)}</a></div></article>`;
+    return `<article class="ed-case" data-review-id="${esc(item.id)}"><p class="ed-case-kind">${esc(item.kind)}</p><h3>${esc(item.title)}</h3><p class="ed-case-body">${esc(scan.stories[item.id])}</p><details class="ed-copy-details ed-case-details"><summary>${esc(scan.storyMore)}</summary><p class="ed-case-body">${esc(item.body)}</p><p class="ed-case-context">${esc(item.detail)}</p></details><div class="ed-case-source"><span class="ed-case-byline"><span class="ed-case-author">${esc(review.author)}</span><br><time datetime="${esc(review.publishedAt)}">${esc(review.publishedAt.replaceAll('-', '.'))}</time></span><a href="${esc(review.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(text.source)}</a></div></article>`;
   }).join('');
   return `<section class="ed-evidence ed-section" id="real-stories" aria-labelledby="ed-evidence-title">${heading(text.eyebrow, text.title, text.intro).replace('<h2>', '<h2 id="ed-evidence-title">')}<div class="ed-case-grid">${cases}</div><div class="ed-evidence-foot"><p class="ed-section-note">${esc(text.note)}</p><a class="ed-text-link" href="${localPath(lang, 'reviews.html')}">${esc(text.all)}</a></div></section>`;
 }

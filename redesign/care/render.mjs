@@ -2,34 +2,48 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({'
 
 const copy = {
   ko: {
-    title: 'Local Tour Care · 중국 진료 지원·한중 통역',
-    description: '중국 방문 중 필요한 예약 문의, 한중 통역과 본인 약 수령 절차를 돕습니다. 방문 도시와 날짜를 알려주시면 가능한 지원 범위와 비용을 안내합니다.',
+    title: 'Local Tour Care · 중국 의료 통역·약국 이용 도움',
+    description: '중국 진료 예약, 한중 통역, 약국 문의와 본인 약 수령 절차를 돕습니다. 진행 전에 담당 기관과 전체 비용, 결제·환불 조건을 서면으로 안내합니다.',
     skip: '본문으로 바로가기', home: 'LocalTourChina 홈', language: '언어 선택', sectionNav: '페이지 안내',
-    services: '도움받을 수 있는 일', process: '진행 방법', ask: '지원 가능 여부 문의',
+    services: '지원 내용', process: '진행 방법', fees: '비용 안내', ask: '지원 가능 여부 문의',
     eyebrow: '중국 방문객을 위한 한중 소통 지원',
-    headline: ['낯선 절차는 함께,', '소통은 더 편하게.'],
-    intro: '중국에서 진료를 받거나 약을 직접 수령할 때, 예약 문의부터 현지 소통까지. 필요한 언어 지원과 절차를 함께 정리합니다.',
-    cta: '도시·날짜로 문의하기', secondary: '어떤 도움을 받나요?',
+    headline: ['중국 진료와 약국 이용,', '한국어로 소통하세요.'],
+    intro: '진료 예약, 약국 문의, 본인 약 수령까지. 직접 요청하신 내용을 중국어로 전달하고, 기관의 안내를 한국어로 이해하도록 돕습니다.',
+    cta: '지원 내용·견적 문의', secondary: '비용은 어떻게 정하나요?',
     heroNote: '먼저 가능 여부를 확인하고, 서면 견적을 본 뒤 결정하세요.',
     noteLabel: '이렇게 준비해 주세요', noteTitle: '도시, 날짜, 필요한 도움.',
-    noteItems: [['01', '방문할 중국 도시'], ['02', '예정 날짜 또는 미정'], ['03', '예약·통역·본인 수령 지원']],
+    noteItems: [['01', '방문할 중국 도시'], ['02', '예정 날짜 또는 미정'], ['03', '진료 통역·약국 이용 도움']],
     noteFooter: '첫 문의에 여권 사진이나 병력은 필요하지 않아요.',
     servicesEyebrow: '필요한 부분부터', servicesTitle: '무엇을 도와드릴까요?',
     serviceCards: [
       ['calendar', '예약 문의와 일정 조율', '방문 도시와 일정을 바탕으로 기관 이용 절차, 예약 가능 여부와 준비 사항을 확인합니다.'],
       ['speech', '한국어·중국어 소통', '예약·접수 과정의 의사소통과 기관에서 안내한 내용을 이해하도록 돕습니다. 지원 방식과 범위는 먼저 확인합니다.'],
-      ['bag', '본인 약 수령 절차 안내', '실제 처방과 약국의 확인 절차에 맞춰 본인 수령을 돕습니다. 중국 내 배송은 주소·체류 일정·보관 및 운송 조건을 확인합니다.'],
+      ['bag', '약국 문의·구매 절차 도움', '본인이 요청한 내용의 번역, 약국의 가격·수령 안내 확인을 돕습니다. 중국 내 배송은 실제 주소와 체류 일정, 보관·운송 조건을 함께 확인합니다.'],
+    ],
+    pharmacyTitle: '약국에 물어보고 싶은 내용이 있나요?',
+    pharmacyIntro: '아래에서 “약국 문의·본인 수령 도움”을 선택해 주세요. 담당 기관과 필요한 정보, 전달 방법을 안내한 뒤 본인 동의를 받아 번역·전달합니다.',
+    pharmacyCases: [
+      ['일상적인 약국 이용', '감기 등으로 약국 상담이 필요할 때 소통을 돕습니다. 처방이 필요한 제품인지는 약사가 실제 제품별로 확인합니다.'],
+      ['처방이 필요한 약 문의', '항생제 등 처방약은 의사의 진료·처방과 약사의 처방 검토를 거칩니다. 구매 가능한 품목·규격·수량은 그 결과에 따라 확인합니다.'],
     ],
     rolesTitle: '역할을 분명하게 안내합니다',
-    roles: 'Local Tour Care는 통역과 절차 조율을 제공합니다. 진료와 처방은 의료기관의 의사가 판단하며, 의약품은 실제 약국의 처방 검토를 거쳐 제공됩니다. 진행 전 담당 서비스 업체와 의료기관·약국을 안내합니다.',
+    roles: 'Local Tour Care는 번역·통역과 절차 조율을 맡습니다. 처방 여부는 처방권이 있는 의사가 진료 후 결정하며, 약사는 처방 검토·조제와 복약지도를 담당합니다. 진행 전에 실제 의료기관·약국과 서비스 제공자를 안내합니다.',
     processEyebrow: '문의부터 진행까지', processTitle: '확인하고, 선택하고, 진행합니다.',
     steps: [
       ['문의 보내기', '도시·일정·필요한 도움과 회신받을 이메일을 알려 주세요.'],
-      ['내용과 견적 확인', '가능한 지원 범위, 전체 비용, 지급 시점과 취소·환불 조건을 서면으로 안내합니다.'],
-      ['동의한 내용으로 진행', '확인한 일정에 맞춰 예약 소통과 통역, 필요한 본인 수령 절차를 돕습니다.'],
+      ['기관과 서비스 견적 확인', '지원 범위와 담당 기관, 서비스 견적 및 결제·취소·환불 조건을 먼저 확인합니다. 약품 비용은 필요한 처방과 약국 확인 후 안내합니다.'],
+      ['번역·전달과 본인 수령', '동의한 범위에서 번역·전달합니다. 필요한 진료와 약국 확인을 거쳐 전체 비용 내역을 안내하고, 본인 확인 후 구매·수령을 조율합니다.'],
     ],
+    feesEyebrow: '결제 전에 한눈에',
+    feesTitle: '전체 비용을 먼저, 항목은 투명하게.',
+    feesIntro: '약값만 따로 보여드리는 대신, 필요한 지원을 합친 전체 견적과 각 항목을 함께 안내합니다.',
+    feeComponents: [['약품 비용', '약국 확인 금액'], ['번역·통역 비용', '지원 범위·시간별 확인'], ['조율 서비스 비용', '요청 내용별 확인'], ['진료·배송 등', '발생 시 별도 표시']],
+    quoteLabel: '고객이 확인할 금액',
+    quoteValue: '모든 항목을 합친 최종 총액',
+    quoteNote: '현재 공개된 고정 약품 가격표는 없습니다. 약품 비용은 약국 확인 결과를 기준으로 안내하며, 처방이 필요한 제품은 실제 처방에 따라 확인합니다. 견적에는 통화, 적용 환율, 유효기간과 각 수납 주체를 표시합니다.',
+    quoteCta: '내 일정에 맞는 견적 문의',
     feeTitle: '비용과 진행 기준',
-    feeIntro: '이 페이지에서는 결제하지 않습니다. 먼저 요청을 확인한 뒤 필요한 지원을 제안합니다.',
+    feeIntro: '이 페이지의 첫 문의 접수는 무료입니다. 실제 서비스와 제3자 비용은 서면 안내에 동의한 뒤 약정에 따라 진행합니다.',
     feeItems: [
       ['전체 금액을 먼저 확인', '견적에는 서비스 비용과 의료기관·약국 등 제3자 비용, 각 수납 주체를 구분해 적습니다. 추가 비용은 동의 후 진행합니다.'],
       ['일정과 완료 기준을 함께 확인', '서비스 범위, 완료 기준, 선결제·잔금 시점과 중국 내 수령 일정을 확정한 뒤 진행합니다. 배송이 필요한 경우 출국 전 여유 시간을 확보해 주세요.'],
@@ -41,7 +55,7 @@ const copy = {
     city: '방문 도시', cityPlaceholder: '예: 상하이 / 上海', cityHelp: '중국 전 지역을 입력할 수 있습니다. 한글·중문 모두 가능해요.',
     date: '도움이 필요한 날짜', dateUnknown: '날짜는 아직 미정이에요',
     service: '필요한 도움', servicePlaceholder: '가장 필요한 도움을 선택해 주세요',
-    serviceOptions: [['appointment', '예약 문의·일정 조율'], ['interpretation', '한중 통역·소통 지원'], ['collection', '본인 약 수령 절차 안내']],
+    serviceOptions: [['appointment', '예약 문의·일정 조율'], ['interpretation', '한중 통역·소통 지원'], ['collection', '약국 문의·본인 수령 도움']],
     people: '지원이 필요한 성인 수', peopleHelp: '각자의 실제 일정과 필요한 지원을 확인합니다.',
     name: '회신받을 이름 또는 닉네임', namePlaceholder: '이름 또는 닉네임',
     email: '회신받을 이메일', emailPlaceholder: 'name@example.com', emailHelp: '답변을 받을 수 있는 주소인지 확인해 주세요.',
@@ -67,37 +81,51 @@ const copy = {
     trustEyebrow: '운영팀 알아보기', trustTitle: 'LocalTourChina의 현지 소통 경험을 바탕으로.',
     trustBody: 'Local Tour Care는 한국인 방문객의 현지 소통을 돕는 별도 서비스 안내입니다. 운영 정보와 여행 활동은 공식 홈페이지와 네이버 카페에서 확인할 수 있습니다.',
     trustHome: '공식 홈페이지', trustCafe: '네이버 카페', trustCompany: '운영 정보',
-    footerNote: '한중 통역 · 예약 소통 · 중국 내 본인 수령 절차 지원',
+    footerNote: '한중 통역 · 약국 문의 · 중국 내 본인 수령 절차 지원',
   },
   zh: {
-    title: 'Local Tour Care · 中国就医沟通与韩中翻译',
-    description: '协助中国访客进行预约沟通、韩中翻译和本人取药流程。告诉我们到访城市与日期，我们会确认可提供的服务及费用。',
+    title: 'Local Tour Care · 中国就医翻译与药房沟通协助',
+    description: '协助来华访客预约就医、韩中翻译、药房询价及本人取药。办理前书面说明实际服务机构、总费用及付款退款条件。',
     skip: '跳到正文', home: 'LocalTourChina 主页', language: '选择语言', sectionNav: '页面导航',
-    services: '我们能协助什么', process: '如何办理', ask: '咨询能否安排',
+    services: '服务内容', process: '如何办理', fees: '费用说明', ask: '咨询能否安排',
     eyebrow: '为来华访客提供韩中沟通协助',
-    headline: ['陌生的流程，', '一起沟通清楚。'],
-    intro: '来中国就医或本人取药，需要语言协助？从预约沟通到现场交流，我们一起整理需要的支持与办理步骤。',
-    cta: '填写城市与日期咨询', secondary: '了解服务内容',
+    headline: ['在中国就医、联系药房，', '我们帮你沟通。'],
+    intro: '从预约看诊、药房咨询到本人取药，协助翻译你主动提出的需求，并帮你理解机构提供的答复。',
+    cta: '咨询服务与报价', secondary: '费用如何计算？',
     heroNote: '先确认能否安排，看过书面报价后再决定。',
     noteLabel: '从这些信息开始', noteTitle: '城市、日期、需要的帮助。',
-    noteItems: [['01', '准备到访的中国城市'], ['02', '预计日期，或暂未确定'], ['03', '预约、翻译或本人取药协助']],
+    noteItems: [['01', '准备到访的中国城市'], ['02', '预计日期，或暂未确定'], ['03', '就医翻译、药房沟通或取药协助']],
     noteFooter: '初次咨询不需要护照照片或病历。',
     servicesEyebrow: '从实际需要出发', servicesTitle: '我们可以协助哪些事？',
     serviceCards: [
       ['calendar', '预约沟通与时间协调', '根据到访城市与行程，协助确认机构办理流程、可预约时间和需要准备的事项。'],
       ['speech', '韩语与中文沟通', '协助预约、接待过程中的交流，理解机构提供的说明。具体支持方式与范围会提前确认。'],
-      ['bag', '本人取药流程协助', '按实际处方与药房审核流程，协助本人取药。中国境内配送会结合准确地址、停留时间和储运条件确认。'],
+      ['bag', '药房咨询与购药流程协助', '翻译本人提出的需求，协助确认药房的价格与收取安排。中国境内配送会结合真实地址、停留时间和储运条件确认。'],
+    ],
+    pharmacyTitle: '有想向药房咨询的用药需求？',
+    pharmacyIntro: '在下方选择“药房沟通与本人取药协助”。我们先说明接洽机构、所需资料及传递方式，再经本人同意翻译、转达。',
+    pharmacyCases: [
+      ['日常药房沟通', '如感冒期间需要向药房咨询，我们提供语言协助。具体产品是否需要处方，由药师按实际药品确认。'],
+      ['需要处方的用药咨询', '抗生素等处方药需要经过医师诊疗、开方与药师审方。可购买的品种、规格和数量按实际结果确认。'],
     ],
     rolesTitle: '各方职责，提前说明',
-    roles: 'Local Tour Care 提供翻译与流程协调。诊疗和处方由医疗机构的执业医师决定，药品由实际药房审核处方后提供。办理前会告知具体服务主体及医疗机构、药房。',
+    roles: 'Local Tour Care 负责翻译与流程协调。有处方权的医师诊疗后决定是否开具处方，药师负责审方、调配和用药指导。办理前告知实际医疗机构、药房和服务提供者。',
     processEyebrow: '从咨询到办理', processTitle: '先确认，再决定，按约定办理。',
     steps: [
       ['提交咨询', '告诉我们城市、行程、需要的帮助，以及接收回复的邮箱。'],
-      ['确认服务与报价', '书面说明可安排的服务范围、总费用、付款节点及取消退款条件。'],
-      ['按确认内容办理', '根据约定时间，协助预约沟通、翻译和所需的本人取药流程。'],
+      ['确认机构与服务报价', '先确认服务范围、实际机构、服务报价及付款退款条件；药品费用待所需处方和药房确认后列明。'],
+      ['翻译转达与本人收取', '按同意的范围翻译、转达。完成必要诊疗与药房确认后，补齐费用明细，经本人确认再安排购买与收取。'],
     ],
+    feesEyebrow: '付款之前，一眼看清',
+    feesTitle: '先看总费用，再看每一项。',
+    feesIntro: '我们会一起列明药费和所需服务，向你提供完整总报价及各项明细。',
+    feeComponents: [['药品费用', '按药房确认的金额'], ['翻译费用', '按协助范围与时间确认'], ['协调服务费用', '按实际服务内容确认'], ['诊疗、配送等', '发生时单独列明']],
+    quoteLabel: '你最终确认的金额',
+    quoteValue: '以上各项合计的完整总额',
+    quoteNote: '本页目前没有公开的固定药品价目表。药品费用按药房确认结果列明；需要处方的产品，按实际处方确认。报价同时注明币种、适用汇率、有效期及各项收款主体。',
+    quoteCta: '咨询我的行程与报价',
     feeTitle: '费用与办理标准',
-    feeIntro: '此页面不收款。我们先了解需求，再提供相应的服务方案。',
+    feeIntro: '提交本页初次咨询不收费。实际服务与第三方费用在书面说明并经你同意后，按约定办理。',
     feeItems: [
       ['先看清完整费用', '书面报价分别列明服务费用、医疗机构或药房等第三方费用，以及各自的收款主体。新增费用经你确认后办理。'],
       ['一起确认时间与完成标准', '确认服务范围、完成标准、预付款与尾款节点，以及中国境内的取药安排后办理。如需配送，请为离境前收取预留时间。'],
@@ -109,7 +137,7 @@ const copy = {
     city: '到访城市', cityPlaceholder: '例如：上海 / 상하이', cityHelp: '支持填写中国各地城市，中文或韩文均可。',
     date: '需要协助的日期', dateUnknown: '日期暂未确定',
     service: '需要的帮助', servicePlaceholder: '请选择最需要的帮助',
-    serviceOptions: [['appointment', '预约沟通与时间协调'], ['interpretation', '韩中翻译与沟通协助'], ['collection', '本人取药流程协助']],
+    serviceOptions: [['appointment', '预约沟通与时间协调'], ['interpretation', '韩中翻译与沟通协助'], ['collection', '药房沟通与本人取药协助']],
     people: '需要协助的成人人数', peopleHelp: '我们会分别确认每个人的真实行程及所需帮助。',
     name: '回复时如何称呼你', namePlaceholder: '姓名或昵称',
     email: '接收回复的邮箱', emailPlaceholder: 'name@example.com', emailHelp: '请确认填写的是能够接收回复的邮箱。',
@@ -135,7 +163,7 @@ const copy = {
     trustEyebrow: '了解我们的团队', trustTitle: '延续 LocalTourChina 的当地沟通经验。',
     trustBody: 'Local Tour Care 为韩国访客提供独立的当地沟通服务介绍。你可以通过官方主页和 Naver Cafe 查看经营信息及旅行服务活动。',
     trustHome: '官方主页', trustCafe: 'Naver Cafe', trustCompany: '经营信息',
-    footerNote: '韩中翻译 · 预约沟通 · 中国境内本人取药流程协助',
+    footerNote: '韩中翻译 · 药房沟通 · 中国境内本人取药流程协助',
   },
 };
 
@@ -184,17 +212,18 @@ export function renderCarePage(language = 'ko') {
         <span class="care-brand-mark" aria-hidden="true"><span>l</span><span>c</span></span>
         <span>Local Tour <strong>Care</strong></span>
       </a>
-      <nav class="care-nav" aria-label="${e(t.sectionNav)}"><a href="#services">${e(t.services)}</a><a href="#process">${e(t.process)}</a></nav>
+      <nav class="care-nav" aria-label="${e(t.sectionNav)}"><a href="#services">${e(t.services)}</a><a href="#fees">${e(t.fees)}</a><a href="#process">${e(t.process)}</a></nav>
       <nav class="care-languages" aria-label="${e(t.language)}"><a href="/care/" lang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a><a href="/care/zh/" lang="zh-CN"${lang === 'zh' ? ' aria-current="page"' : ''}>中文</a></nav>
     </div>
   </header>
   <main id="main">
     <section class="care-shell care-hero" aria-labelledby="care-title">
-      <div class="care-hero-copy"><p class="care-eyebrow"><span aria-hidden="true"></span>${e(t.eyebrow)}</p><h1 id="care-title">${t.headline.map(e).join('<br>')}</h1><p class="care-lead">${e(t.intro)}</p><div class="care-actions"><a class="care-button" href="#inquiry">${e(t.cta)}<span aria-hidden="true">↗</span></a><a class="care-text-link" href="#services">${e(t.secondary)}<span aria-hidden="true">↓</span></a></div><p class="care-hero-note">${e(t.heroNote)}</p></div>
+      <div class="care-hero-copy"><p class="care-eyebrow"><span aria-hidden="true"></span>${e(t.eyebrow)}</p><h1 id="care-title">${t.headline.map(e).join('<br>')}</h1><p class="care-lead">${e(t.intro)}</p><div class="care-actions"><a class="care-button" href="#inquiry">${e(t.cta)}<span aria-hidden="true">↗</span></a><a class="care-text-link" href="#fees">${e(t.secondary)}<span aria-hidden="true">↓</span></a></div><p class="care-hero-note">${e(t.heroNote)}</p></div>
       <aside class="care-prep" aria-labelledby="care-prep-title"><div class="care-prep-top"><span class="care-paper-tab" aria-hidden="true"></span><span>${e(t.noteLabel)}</span><span class="care-spark" aria-hidden="true">✳</span></div><h2 id="care-prep-title">${e(t.noteTitle)}</h2><ol>${t.noteItems.map(([number, text]) => `<li><span aria-hidden="true">${number}</span>${e(text)}</li>`).join('')}</ol><p>${e(t.noteFooter)}</p></aside>
     </section>
-    <section class="care-shell care-section" id="services" aria-labelledby="care-services-title"><div class="care-section-heading"><p class="care-eyebrow">${e(t.servicesEyebrow)}</p><h2 id="care-services-title">${e(t.servicesTitle)}</h2></div><div class="care-services">${t.serviceCards.map(([symbol, title, body]) => `<article class="care-service">${icon(symbol)}<h3>${e(title)}</h3><p>${e(body)}</p></article>`).join('')}</div><aside class="care-role-note"><h3>${e(t.rolesTitle)}</h3><p>${e(t.roles)}</p></aside></section>
-    <section class="care-process-band" id="process" aria-labelledby="care-process-title"><div class="care-shell care-section"><div class="care-section-heading"><p class="care-eyebrow">${e(t.processEyebrow)}</p><h2 id="care-process-title">${e(t.processTitle)}</h2></div><ol class="care-steps">${t.steps.map(([title, body], index) => `<li><span class="care-step-number" aria-hidden="true">0${index + 1}</span><h3>${e(title)}</h3><p>${e(body)}</p></li>`).join('')}</ol><details class="care-terms"><summary>${e(t.feeTitle)}<span aria-hidden="true">＋</span></summary><div class="care-terms-body"><p>${e(t.feeIntro)}</p><dl>${t.feeItems.map(([title, body]) => `<div><dt>${e(title)}</dt><dd>${e(body)}</dd></div>`).join('')}</dl></div></details></div></section>
+    <section class="care-shell care-section" id="services" aria-labelledby="care-services-title"><div class="care-section-heading"><p class="care-eyebrow">${e(t.servicesEyebrow)}</p><h2 id="care-services-title">${e(t.servicesTitle)}</h2></div><div class="care-services">${t.serviceCards.map(([symbol, title, body]) => `<article class="care-service">${icon(symbol)}<h3>${e(title)}</h3><p>${e(body)}</p></article>`).join('')}</div><div class="care-pharmacy"><div><h3>${e(t.pharmacyTitle)}</h3><p>${e(t.pharmacyIntro)}</p></div><div class="care-pharmacy-cases">${t.pharmacyCases.map(([title, body]) => `<article><h4>${e(title)}</h4><p>${e(body)}</p></article>`).join('')}</div></div><aside class="care-role-note"><h3>${e(t.rolesTitle)}</h3><p>${e(t.roles)}</p></aside></section>
+    <section class="care-fee-band" id="fees" aria-labelledby="care-fees-title"><div class="care-shell care-section"><div class="care-section-heading"><p class="care-eyebrow">${e(t.feesEyebrow)}</p><h2 id="care-fees-title">${e(t.feesTitle)}</h2><p class="care-fees-intro">${e(t.feesIntro)}</p></div><dl class="care-fee-components">${t.feeComponents.map(([title, body]) => `<div><dt>${e(title)}</dt><dd>${e(body)}</dd></div>`).join('')}</dl><div class="care-quote"><div><p class="care-eyebrow">${e(t.quoteLabel)}</p><h3>${e(t.quoteValue)}</h3><p>${e(t.quoteNote)}</p></div><a class="care-button" href="#inquiry">${e(t.quoteCta)}<span aria-hidden="true">↗</span></a></div><details class="care-terms"><summary>${e(t.feeTitle)}<span aria-hidden="true">＋</span></summary><div class="care-terms-body"><p>${e(t.feeIntro)}</p><dl>${t.feeItems.map(([title, body]) => `<div><dt>${e(title)}</dt><dd>${e(body)}</dd></div>`).join('')}</dl></div></details></div></section>
+    <section class="care-process-band" id="process" aria-labelledby="care-process-title"><div class="care-shell care-section"><div class="care-section-heading"><p class="care-eyebrow">${e(t.processEyebrow)}</p><h2 id="care-process-title">${e(t.processTitle)}</h2></div><ol class="care-steps">${t.steps.map(([title, body], index) => `<li><span class="care-step-number" aria-hidden="true">0${index + 1}</span><h3>${e(title)}</h3><p>${e(body)}</p></li>`).join('')}</ol></div></section>
     <section class="care-shell care-section care-inquiry" id="inquiry" aria-labelledby="care-inquiry-title"><div class="care-inquiry-intro"><p class="care-eyebrow">${e(t.inquiryEyebrow)}</p><h2 id="care-inquiry-title">${e(t.inquiryTitle)}</h2><p>${e(t.inquiryIntro)}</p><div class="care-data-note">${icon('speech')}<p>${e(t.dataNote)}</p></div></div><div class="care-form-panel"><form id="care-inquiry-form" action="/care/${lang === 'zh' ? 'zh/' : ''}" method="post" data-language="${lang}" data-consent-version="care-20261129">
       <div class="care-form-grid">
         <div class="care-field care-field-wide"><label for="care-city">${e(t.city)}</label><input id="care-city" name="city" type="text" required maxlength="80" autocomplete="address-level2" placeholder="${e(t.cityPlaceholder)}" aria-describedby="care-city-help"><p class="care-field-help" id="care-city-help">${e(t.cityHelp)}</p></div>

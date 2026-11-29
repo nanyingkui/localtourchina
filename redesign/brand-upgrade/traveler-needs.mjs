@@ -15,8 +15,8 @@ const copy={
    ['independent','자유여행을 조금 더 편하게','필요한 가이드·차량·예약만','자유여행은 직접 준비하고 필요한 부분만 도움받고 싶어요. 필요한 날짜의 가이드·차량·예약 지원을 상담하고 싶습니다.'],
    ['question','궁금한 것 하나부터','일정이 아직 없어도 괜찮아요','아직 여행을 결정하지 않았어요. 궁금한 점부터 확인하고 우리에게 필요한 도움을 상담하고 싶습니다.'],
   ],
-  visitTitle:'중국 병원 방문 동행',visitDetail:'도시·날짜·언어 도움부터 문의',
-  note:'병원 방문 동행은 도시·예정 날짜·필요한 언어 지원으로 가능 여부를 먼저 확인합니다. 진료와 치료는 의료기관에서 진행합니다.',
+  visitTitle:'중국 의료 통역·약국 문의',visitDetail:'약국 문의·본인 수령 도움 확인하기',
+  note:'도시와 날짜에 따라 가능한 지원을 확인합니다. 진료·처방은 의사가, 처방 검토·조제는 약사가 담당합니다.',
  },
  zh:{
   title:'这次旅行，对你来说什么最重要？',
@@ -31,8 +31,8 @@ const copy={
    ['independent','让自由行轻松一些','只补上需要的导游、车辆和预约','自由行由我们自行准备，只想在需要的日期获得导游、车辆或预约方面的帮助。'],
    ['question','先问一个具体问题','还没有确定行程也没关系','还没有决定旅行安排，想先确认疑问，再了解适合我们的帮助。'],
   ],
-  visitTitle:'在中国陪同到院',visitDetail:'先咨询城市、日期和语言协助',
-  note:'到院陪同先按城市、预计日期和所需语言协助确认能否安排；诊疗由医疗机构开展。',
+  visitTitle:'在中国的医疗翻译与药房沟通',visitDetail:'按城市、日期确认本人取药协助',
+  note:'按城市和日期确认可安排的协助。诊疗和开具处方由医师负责，处方审核和调配由药师负责。',
  },
  en:{
   title:'What matters most on this trip?',
@@ -47,8 +47,8 @@ const copy={
    ['independent','Make an independent trip easier','Only the guide, transport or booking help needed','We are planning our own trip and would like help only with guides, transport or reservations on the dates we need them.'],
    ['question','Start with a specific question','It is fine if your plans are undecided','I have not decided on the trip yet. I would like to ask a few questions first and understand what help suits us.'],
   ],
-  visitTitle:'Accompaniment to a hospital in China',visitDetail:'Ask about the city, date and language help',
-  note:'Ask about accompaniment availability using the city, planned date and language support needed. Clinical care is provided by the medical institution.',
+  visitTitle:'Medical interpreting and pharmacy enquiries in China',visitDetail:'Ask about help collecting medicines in person',
+  note:'We check support for your city and dates. Doctors handle diagnosis and prescribing; pharmacists review prescriptions and dispense medicines.',
  },
 };
 
@@ -58,10 +58,10 @@ export function renderTravelerNeeds(lang='ko'){
  // No topic is carried in a URL. Omitting trip=custom also keeps an existing
  // selected itinerary when a traveller merely adds a preference.
  const href=base+'consultation.html';
- const cards=t.needs.map(([id,title,detail,message])=>`<a class="ed-need" data-traveler-need="${id}" data-need-message="${esc(message)}" href="${href}"><span class="ed-need-title">${esc(title)}</span><span class="ed-need-detail">${esc(detail)}</span></a>`).join('');
+ const cards=t.needs.map(([id,title,detail,message])=>`<a class="ed-need" data-traveler-need="${id}" data-need-message="${esc(message)}" href="${href}" aria-label="${esc(`${title} · ${detail}`)}"><span class="ed-need-title">${esc(title)}</span></a>`).join('');
  // Care is a real consultation intake; no condition or chosen medicine is
  // carried in its URL, local travel draft, or delegated click analytics.
  const careHref=l==='zh'?'/care/zh/':'/care/';
- const visit=`<a class="ed-need ed-need-sensitive" data-traveler-need="visit-support" data-sensitive-inquiry href="${careHref}"><span class="ed-need-title">${esc(t.visitTitle)}</span><span class="ed-need-detail">${esc(t.visitDetail)}</span></a>`;
- return `<section class="ed-shell ed-section ed-needs" id="traveler-needs" data-traveler-needs aria-labelledby="ed-needs-title"><div class="ed-section-head"><h2 id="ed-needs-title">${esc(t.title)}</h2><p class="ed-section-intro">${esc(t.intro)}</p></div><div class="ed-needs-grid">${cards}${visit}</div><p class="ed-needs-note">${esc(t.note)}</p></section>`;
+ const visit=`<a class="ed-need ed-need-sensitive" data-traveler-need="visit-support" data-sensitive-inquiry href="${careHref}"><img class="ed-care-entry-icon" src="/assets/home-20261013/icons/heart.svg" alt="" aria-hidden="true" width="32" height="32" loading="lazy"><span class="ed-care-entry-copy"><span class="ed-care-entry-brand">Local Tour Care</span><span class="ed-need-title">${esc(t.visitTitle)}</span><span class="ed-need-detail">${esc(t.visitDetail)}</span></span><img class="ed-care-entry-arrow" src="/assets/home-20261013/icons/chevron-right.svg" alt="" aria-hidden="true" width="20" height="20" loading="lazy"></a>`;
+ return `<section class="ed-shell ed-section ed-needs" id="traveler-needs" data-traveler-needs aria-labelledby="ed-needs-title"><div class="ed-section-head"><h2 id="ed-needs-title">${esc(t.title)}</h2><p class="ed-section-intro">${esc(t.intro)}</p></div><div class="ed-needs-grid">${cards}</div>${visit}<p class="ed-needs-note">${esc(t.note)}</p></section>`;
 }
