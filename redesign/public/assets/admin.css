@@ -30,3 +30,27 @@
 .quote-item{display:grid;grid-template-columns:minmax(140px,2fr) minmax(70px,1fr) minmax(90px,1fr) auto;gap:8px;align-items:end;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px}.quote-item label{margin:0}.quote-item button{margin-bottom:0}#financeEditor h4{margin:16px 0 8px}@media(max-width:850px){.quote-item{grid-template-columns:1fr 1fr}.quote-item label:first-child{grid-column:1/-1}}
 
 .archive-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.archive-tabs button[aria-pressed="false"]{background:#f2f4f2;color:#213b32;border:1px solid #cbd4cf}.archive-tabs button[aria-pressed="true"]{outline:2px solid #315e4b;outline-offset:2px}.archive-actions{padding:14px;border:1px solid #d6ded9;border-radius:12px;margin:14px 0}.archive-actions p{margin-bottom:0;color:#52645c}.archive-tabs button,.archive-actions button{min-height:46px}
+
+.admin-care-quote{border:1px solid #b9cec1;border-radius:14px;background:#fff;margin:18px 0;padding:0 18px}
+.admin-care-quote>summary{cursor:pointer;font-weight:750;padding:15px 0;color:var(--deep)}
+.admin-care-quote-body{padding:0 0 18px;min-width:0}
+.admin-care-quote-body>.admin-section-help{max-width:950px;line-height:1.8}
+.admin-care-quote-controls,.admin-care-quote-person-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.admin-care-quote-controls{max-width:650px}
+.admin-care-quote-controls label{margin-top:8px}
+.admin-care-quote-people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.admin-care-quote-person{min-width:0;margin:0;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:#f8faf8}
+.admin-care-quote-person legend{padding:0 6px;font-weight:750;color:var(--deep)}
+.admin-care-quote-person-fields{grid-template-columns:minmax(0,2fr) minmax(105px,1fr);gap:12px}
+.admin-care-quote-person label{font-size:14px;margin:6px 0}
+.admin-care-quote-person select{max-width:100%}
+.admin-care-quote-person-price{font-size:14px;font-weight:650;line-height:1.6;margin:10px 0 0}
+.admin-care-quote-total{font-size:17px;font-weight:750;line-height:1.7;padding:16px;background:var(--soft);border-radius:12px}
+.admin-care-quote-preview{line-height:1.8;min-height:280px;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.admin-care-quote-channel{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 18px;border-radius:12px;background:#fee500;color:#30231b;font-weight:750;text-decoration:none}
+.admin-care-quote-channel:hover{background:#f2da00}
+.admin-care-quote-channel:focus-visible{outline:3px solid #2674c4;outline-offset:3px}
+.admin-care-quote-feedback{font-size:14px;line-height:1.8;color:var(--deep)}
+.admin-care-quote button:disabled{opacity:.65;cursor:wait}
+@media(max-width:1050px){.admin-care-quote-people{grid-template-columns:1fr}}
+@media(max-width:600px){.admin-care-quote{padding:0 14px}.admin-care-quote-controls,.admin-care-quote-person-fields{grid-template-columns:1fr;gap:4px}.admin-care-quote .actions>*{width:100%;text-align:center}.admin-care-quote-preview{font-size:16px}}

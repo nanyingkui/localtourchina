@@ -16,19 +16,21 @@ function emit(relative,contents){
  }
  manifest.add(relative);
 }
-const assets=['care.css','care-form.mjs','care-validation.mjs'];
+const assets=['care.css','care-form.mjs','care-validation.mjs','care-request.mjs','care-handoff.mjs','care-chat-handoff.mjs'];
+const sourceFor=name=>name==='care-chat-handoff.mjs'?path.join(root,'redesign/src/chat-handoff.mjs'):path.join(source,name);
 const hash=crypto.createHash('sha256');
-for(const name of ['render.mjs',...assets])hash.update(fs.readFileSync(path.join(source,name)));
+for(const name of ['render.mjs',...assets])hash.update(fs.readFileSync(sourceFor(name)));
 const version=hash.digest('hex').slice(0,12);
 for(const name of assets){
- let text=fs.readFileSync(path.join(source,name),'utf8');
- if(name==='care-form.mjs')text=text.replace("'./care-validation.mjs'",`'./care-validation.mjs?v=${version}'`);
+ let text=fs.readFileSync(sourceFor(name),'utf8');
+ for(const dependency of assets.filter(file=>file.endsWith('.mjs')))text=text.replaceAll(`'./${dependency}'`,`'./${dependency}?v=${version}'`);
  emit('care/assets/'+name,text);
 }
 for(const language of ['ko','zh']){
  const html=renderCarePage(language)
   .replaceAll('/care/assets/care.css"',`/care/assets/care.css?v=${version}"`)
-  .replaceAll('/care/assets/care-form.mjs"',`/care/assets/care-form.mjs?v=${version}"`);
+  .replaceAll('/care/assets/care-form.mjs"',`/care/assets/care-form.mjs?v=${version}"`)
+  .replaceAll('/care/assets/care-handoff.mjs"',`/care/assets/care-handoff.mjs?v=${version}"`);
  // The owner authorized this one plain contact link; SDKs, trackers and
  // private information in external URLs remain outside the Care release.
  const integrationCheck=html.replaceAll(`href="${CARE_KAKAO_URL}"`,'');

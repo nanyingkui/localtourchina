@@ -44,9 +44,17 @@ test('both public pages keep private data out of URLs and do not expose old simu
   assert.match(html,/name="referrer" content="no-referrer"/);
   assert.match(html,/name="crossborder_consent" type="checkbox" required/);
   assert.doesNotMatch(html,/type="checkbox"[^>]*\bchecked\b/);
-  // Factual brand-name communication guidance is now explicitly requested.
-  // Keep the old simulated purchase flow, dose instructions and private data out.
-  assert.doesNotMatch(html,/牧风达|\b\d+\s*mg\b|chatgpt|type="file"|access_token|\?token=/i);
+  // Requested packaging choices may show total pen content and fixed-dose labels.
+  // This remains a local consultation draft, not the old simulated checkout.
+  assert.doesNotMatch(html,/牧风达|chatgpt|type="file"|access_token|\?token=|自行调量|剩余药液|分割注射|분할 투여/i);
+  const localForm=html.match(/<form id="care-request-form"[\s\S]*?<\/form>/)?.[0];
+  assert.ok(localForm,'local copy-and-chat request exists');
+  assert.doesNotMatch(localForm,/name="(?:email|customer_name|passport|privacy_consent|crossborder_consent)"/);
+  assert.match(localForm,/name="services" type="checkbox" value="mounjaro"/);
+  assert.match(localForm,/id="care-request-copy-open" disabled/);
+  assert.match(localForm,/id="care-request-message"[^>]*readonly/);
+  assert.match(html,/<details class="care-shell care-email-fallback"><summary>/);
+  assert.match(html,/id="email-inquiry"/);
   assert.match(html,/id="care-success"[^>]*hidden/);
   assert.match(html,/<button[^>]*data-care-submit disabled/);
  }
