@@ -1,4 +1,7 @@
 const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[character]));
+// Reuse the owner's existing LocalTourChina channel. This is a plain link:
+// no SDK, tracking, automatic messages or customer data in the destination.
+export const CARE_KAKAO_URL = 'https://pf.kakao.com/_hvrmn/chat';
 
 const copy = {
   ko: {
@@ -9,8 +12,13 @@ const copy = {
     eyebrow: '중국 방문객을 위한 한중 소통 지원',
     headline: ['중국 진료와 약국 이용,', '한국어로 소통하세요.'],
     intro: '진료 예약, 약국 문의, 본인 약 수령까지. 직접 요청하신 내용을 중국어로 전달하고, 기관의 안내를 한국어로 이해하도록 돕습니다.',
-    cta: '지원 내용·견적 문의', secondary: '비용은 어떻게 정하나요?',
-    heroNote: '먼저 가능 여부를 확인하고, 서면 견적을 본 뒤 결정하세요.',
+    cta: '카카오톡으로 문의하기', secondary: '문의 양식 남기기',
+    heroNote: '로컬투어차이나 채널로 연결됩니다. 도시·일정과 필요한 도움을 메시지로 보내 주세요.',
+    kakaoChannel: '카카오톡 채널 · 로컬투어차이나',
+    kakaoOpen: '카카오톡 채팅 열기',
+    kakaoNotice: '채팅창을 연 뒤 메시지를 보내야 대화가 시작됩니다.',
+    kakaoNewWindow: '새 창에서 열림',
+    kakaoReceipt: '카카오톡으로 이어서 문의하시려면 접수번호를 복사한 뒤 채팅창에 직접 붙여 넣어 보내 주세요. 양식 내용은 자동으로 전송되지 않습니다.',
     medicineEntry: '마운자로(Mounjaro) 관련 소통 안내',
     medicineEyebrow: '약품명과 지원 범위',
     medicineTitle: '마운자로 · Mounjaro',
@@ -30,7 +38,7 @@ const copy = {
       ['bag', '약국 문의·구매 절차 도움', '본인이 요청한 내용의 번역, 약국의 가격·수령 안내 확인을 돕습니다. 중국 내 배송은 실제 주소와 체류 일정, 보관·운송 조건을 함께 확인합니다.'],
     ],
     pharmacyTitle: '약국에 물어보고 싶은 내용이 있나요?',
-    pharmacyIntro: '아래에서 “약국 문의·본인 수령 도움”을 선택해 주세요. 담당 기관과 필요한 정보, 전달 방법을 안내한 뒤 본인 동의를 받아 번역·전달합니다.',
+    pharmacyIntro: '카카오톡으로 필요한 도움을 알려 주시거나, 아래 양식에서 “약국 문의·본인 수령 도움”을 선택해 주세요. 담당 기관과 필요한 정보, 전달 방법을 안내한 뒤 본인 동의를 받아 번역·전달합니다.',
     pharmacyCases: [
       ['일상적인 약국 이용', '감기 등으로 약국 상담이 필요할 때 소통을 돕습니다. 처방이 필요한 제품인지는 약사가 실제 제품별로 확인합니다.'],
       ['처방이 필요한 약 문의', '항생제 등 처방약은 의사의 진료·처방과 약사의 처방 검토를 거칩니다. 구매 가능한 품목·규격·수량은 그 결과에 따라 확인합니다.'],
@@ -39,7 +47,7 @@ const copy = {
     roles: 'Local Tour Care는 번역·통역과 절차 조율을 맡습니다. 처방 여부는 처방권이 있는 의사가 진료 후 결정하며, 약사는 처방 검토·조제와 복약지도를 담당합니다. 진행 전에 실제 의료기관·약국과 서비스 제공자를 안내합니다.',
     processEyebrow: '문의부터 진행까지', processTitle: '확인하고, 선택하고, 진행합니다.',
     steps: [
-      ['문의 보내기', '도시·일정·필요한 도움과 회신받을 이메일을 알려 주세요.'],
+      ['문의 보내기', '카카오톡으로 도시·일정·필요한 도움을 알려 주세요. 이메일 답변을 원하시면 문의 양식을 이용하셔도 됩니다.'],
       ['기관과 서비스 견적 확인', '지원 범위와 담당 기관, 서비스 견적 및 결제·취소·환불 조건을 먼저 확인합니다. 약품 비용은 필요한 처방과 약국 확인 후 안내합니다.'],
       ['번역·전달과 본인 수령', '동의한 범위에서 번역·전달합니다. 필요한 진료와 약국 확인을 거쳐 전체 비용 내역을 안내하고, 본인 확인 후 구매·수령을 조율합니다.'],
     ],
@@ -59,7 +67,7 @@ const copy = {
       ['변경·취소 조건을 결제 전에 확인', '환불 대상, 처리 기한과 이미 발생한 제3자 비용의 취급을 서면으로 안내합니다. 일정이나 제공 가능 범위가 바뀌면 먼저 알려드립니다.'],
     ],
     inquiryEyebrow: '시작은 간단하게', inquiryTitle: '어디에서, 언제 도움이 필요하세요?',
-    inquiryIntro: '담당자가 지원 가능 여부를 확인할 수 있도록 아래 정보를 남겨 주세요. 회신은 입력한 이메일로 안내합니다.',
+    inquiryIntro: '카카오톡으로 바로 문의하거나 아래 양식을 남겨 주세요. 양식으로 접수한 문의는 입력한 이메일로 답변합니다.',
     dataNote: '첫 문의에는 여행 일정과 연락 정보만 받습니다. 여권 사진, 처방전, 병력 또는 계좌 정보는 입력하지 마세요.',
     city: '방문 도시', cityPlaceholder: '예: 상하이 / 上海', cityHelp: '중국 전 지역을 입력할 수 있습니다. 한글·중문 모두 가능해요.',
     date: '도움이 필요한 날짜', dateUnknown: '날짜는 아직 미정이에요',
@@ -106,8 +114,13 @@ const copy = {
     eyebrow: '为来华访客提供韩中沟通协助',
     headline: ['在中国就医、联系药房，', '我们帮你沟通。'],
     intro: '从预约看诊、药房咨询到本人取药，协助翻译你主动提出的需求，并帮你理解机构提供的答复。',
-    cta: '咨询服务与报价', secondary: '费用如何计算？',
-    heroNote: '先确认能否安排，看过书面报价后再决定。',
+    cta: '通过 Kakao 咨询', secondary: '填写咨询表单',
+    heroNote: '将进入“로컬투어차이나”频道。请发送到访城市、行程及需要的帮助。',
+    kakaoChannel: 'Kakao Channel · 로컬투어차이나',
+    kakaoOpen: '打开 Kakao 聊天',
+    kakaoNotice: '打开聊天后，请发送消息，工作人员才能看到你的咨询。',
+    kakaoNewWindow: '在新窗口打开',
+    kakaoReceipt: '如想通过 Kakao 继续沟通，请复制咨询编号，进入聊天后自行粘贴并发送。表单内容不会自动转发。',
     medicineEntry: 'Mounjaro（마운자로／穆峰达）相关沟通说明',
     medicineEyebrow: '药品名称与协助范围',
     medicineTitle: 'Mounjaro · 마운자로 · 穆峰达',
@@ -127,7 +140,7 @@ const copy = {
       ['bag', '药房咨询与购药流程协助', '翻译本人提出的需求，协助确认药房的价格与收取安排。中国境内配送会结合真实地址、停留时间和储运条件确认。'],
     ],
     pharmacyTitle: '有想向药房咨询的用药需求？',
-    pharmacyIntro: '在下方选择“药房沟通与本人取药协助”。我们先说明接洽机构、所需资料及传递方式，再经本人同意翻译、转达。',
+    pharmacyIntro: '通过 Kakao 告诉我们需要的帮助，或在下方表单选择“药房沟通与本人取药协助”。我们先说明接洽机构、所需资料及传递方式，再经本人同意翻译、转达。',
     pharmacyCases: [
       ['日常药房沟通', '如感冒期间需要向药房咨询，我们提供语言协助。具体产品是否需要处方，由药师按实际药品确认。'],
       ['需要处方的用药咨询', '抗生素等处方药需要经过医师诊疗、开方与药师审方。可购买的品种、规格和数量按实际结果确认。'],
@@ -136,7 +149,7 @@ const copy = {
     roles: 'Local Tour Care 负责翻译与流程协调。有处方权的医师诊疗后决定是否开具处方，药师负责审方、调配和用药指导。办理前告知实际医疗机构、药房和服务提供者。',
     processEyebrow: '从咨询到办理', processTitle: '先确认，再决定，按约定办理。',
     steps: [
-      ['提交咨询', '告诉我们城市、行程、需要的帮助，以及接收回复的邮箱。'],
+      ['提交咨询', '通过 Kakao 告诉我们城市、行程和需要的帮助；如希望通过邮箱接收回复，也可以填写咨询表单。'],
       ['确认机构与服务报价', '先确认服务范围、实际机构、服务报价及付款退款条件；药品费用待所需处方和药房确认后列明。'],
       ['翻译转达与本人收取', '按同意的范围翻译、转达。完成必要诊疗与药房确认后，补齐费用明细，经本人确认再安排购买与收取。'],
     ],
@@ -156,7 +169,7 @@ const copy = {
       ['付款前看清取消退款条件', '书面说明可退项目、处理时限和已经发生的第三方费用如何处理。行程或可提供的服务发生变化时，会先与你沟通。'],
     ],
     inquiryEyebrow: '简单开始', inquiryTitle: '你需要在哪座城市、哪天获得帮助？',
-    inquiryIntro: '留下以下信息，方便工作人员确认能否安排。我们会通过你填写的邮箱回复。',
+    inquiryIntro: '你可以直接通过 Kakao 咨询，也可以填写下方表单。表单咨询会通过你填写的邮箱回复。',
     dataNote: '初次咨询仅收集行程与联系信息。请勿输入护照照片、处方、病历或银行账户信息。',
     city: '到访城市', cityPlaceholder: '例如：上海 / 상하이', cityHelp: '支持填写中国各地城市，中文或韩文均可。',
     date: '需要协助的日期', dateUnknown: '日期暂未确定',
@@ -210,6 +223,7 @@ export function renderCarePage(language = 'ko') {
   const root = lang === 'zh' ? '/zh/' : '/';
   const canonical = `https://localtourchina.com/care/${lang === 'zh' ? 'zh/' : ''}`;
   const e = escape;
+  const kakaoLink = (label, extraClass = '') => `<a class="care-button care-kakao ${extraClass}" href="${CARE_KAKAO_URL}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${icon('speech')}${e(label)}<span class="care-sr-only"> (${e(t.kakaoNewWindow)})</span></a>`;
   return `<!doctype html>
 <html lang="${lang === 'zh' ? 'zh-CN' : 'ko'}" data-care-public="20261129">
 <head>
@@ -248,14 +262,14 @@ export function renderCarePage(language = 'ko') {
   </header>
   <main id="main">
     <section class="care-shell care-hero" aria-labelledby="care-title">
-      <div class="care-hero-copy"><p class="care-eyebrow"><span aria-hidden="true"></span>${e(t.eyebrow)}</p><h1 id="care-title">${t.headline.map(e).join('<br>')}</h1><p class="care-lead">${e(t.intro)}</p><a class="care-medicine-entry" href="#medicine-info">${e(t.medicineEntry)}</a><div class="care-actions"><a class="care-button" href="#inquiry">${e(t.cta)}<span aria-hidden="true">↗</span></a><a class="care-text-link" href="#fees">${e(t.secondary)}<span aria-hidden="true">↓</span></a></div><p class="care-hero-note">${e(t.heroNote)}</p></div>
+      <div class="care-hero-copy"><p class="care-eyebrow"><span aria-hidden="true"></span>${e(t.eyebrow)}</p><h1 id="care-title">${t.headline.map(e).join('<br>')}</h1><p class="care-lead">${e(t.intro)}</p><a class="care-medicine-entry" href="#medicine-info">${e(t.medicineEntry)}</a><div class="care-actions">${kakaoLink(t.cta)}<a class="care-text-link" href="#inquiry">${e(t.secondary)}</a></div><p class="care-hero-note">${e(t.heroNote)}</p></div>
       <aside class="care-prep" aria-labelledby="care-prep-title"><div class="care-prep-top"><span class="care-paper-tab" aria-hidden="true"></span><span>${e(t.noteLabel)}</span><span class="care-spark" aria-hidden="true">✳</span></div><h2 id="care-prep-title">${e(t.noteTitle)}</h2><ol>${t.noteItems.map(([number, text]) => `<li><span aria-hidden="true">${number}</span>${e(text)}</li>`).join('')}</ol><p>${e(t.noteFooter)}</p></aside>
     </section>
     <section class="care-shell care-medicine" id="medicine-info" aria-labelledby="care-medicine-title"><div class="care-medicine-card"><div class="care-medicine-name"><p class="care-eyebrow">${e(t.medicineEyebrow)}</p><h2 id="care-medicine-title">${e(t.medicineTitle)}</h2><p>${e(t.medicineIdentity)}</p><a class="care-medicine-source" href="https://www.lilly.com.cn/medicines/current-medicines" target="_blank" rel="noopener noreferrer">${e(t.medicineSource)}</a></div><div class="care-medicine-scope"><h3>${e(t.medicineScopeTitle)}</h3><p>${e(t.medicineScope)}</p><p class="care-medicine-roles">${e(t.medicineRoles)}</p><a class="care-text-link" href="#process">${e(t.medicineProcess)}</a></div></div></section>
     <section class="care-shell care-section" id="services" aria-labelledby="care-services-title"><div class="care-section-heading"><p class="care-eyebrow">${e(t.servicesEyebrow)}</p><h2 id="care-services-title">${e(t.servicesTitle)}</h2></div><div class="care-services">${t.serviceCards.map(([symbol, title, body]) => `<article class="care-service">${icon(symbol)}<h3>${e(title)}</h3><p>${e(body)}</p></article>`).join('')}</div><div class="care-pharmacy"><div><h3>${e(t.pharmacyTitle)}</h3><p>${e(t.pharmacyIntro)}</p></div><div class="care-pharmacy-cases">${t.pharmacyCases.map(([title, body]) => `<article><h4>${e(title)}</h4><p>${e(body)}</p></article>`).join('')}</div></div><aside class="care-role-note"><h3>${e(t.rolesTitle)}</h3><p>${e(t.roles)}</p></aside></section>
     <section class="care-fee-band" id="fees" aria-labelledby="care-fees-title"><div class="care-shell care-section"><div class="care-section-heading"><p class="care-eyebrow">${e(t.feesEyebrow)}</p><h2 id="care-fees-title">${e(t.feesTitle)}</h2><p class="care-fees-intro">${e(t.feesIntro)}</p></div><dl class="care-fee-components">${t.feeComponents.map(([title, body]) => `<div><dt>${e(title)}</dt><dd>${e(body)}</dd></div>`).join('')}</dl><div class="care-quote"><div><p class="care-eyebrow">${e(t.quoteLabel)}</p><h3>${e(t.quoteValue)}</h3><p>${e(t.quoteNote)}</p></div><a class="care-button" href="#inquiry">${e(t.quoteCta)}<span aria-hidden="true">↗</span></a></div><details class="care-terms"><summary>${e(t.feeTitle)}<span aria-hidden="true">＋</span></summary><div class="care-terms-body"><p>${e(t.feeIntro)}</p><dl>${t.feeItems.map(([title, body]) => `<div><dt>${e(title)}</dt><dd>${e(body)}</dd></div>`).join('')}</dl></div></details></div></section>
     <section class="care-process-band" id="process" aria-labelledby="care-process-title"><div class="care-shell care-section"><div class="care-section-heading"><p class="care-eyebrow">${e(t.processEyebrow)}</p><h2 id="care-process-title">${e(t.processTitle)}</h2></div><ol class="care-steps">${t.steps.map(([title, body], index) => `<li><span class="care-step-number" aria-hidden="true">0${index + 1}</span><h3>${e(title)}</h3><p>${e(body)}</p></li>`).join('')}</ol></div></section>
-    <section class="care-shell care-section care-inquiry" id="inquiry" aria-labelledby="care-inquiry-title"><div class="care-inquiry-intro"><p class="care-eyebrow">${e(t.inquiryEyebrow)}</p><h2 id="care-inquiry-title">${e(t.inquiryTitle)}</h2><p>${e(t.inquiryIntro)}</p><div class="care-data-note">${icon('speech')}<p>${e(t.dataNote)}</p></div></div><div class="care-form-panel"><form id="care-inquiry-form" action="/care/${lang === 'zh' ? 'zh/' : ''}" method="post" data-language="${lang}" data-consent-version="care-20261129">
+    <section class="care-shell care-section care-inquiry" id="inquiry" aria-labelledby="care-inquiry-title"><div class="care-inquiry-intro"><p class="care-eyebrow">${e(t.inquiryEyebrow)}</p><h2 id="care-inquiry-title">${e(t.inquiryTitle)}</h2><p>${e(t.inquiryIntro)}</p><div class="care-chat-choice"><p class="care-channel-name">${e(t.kakaoChannel)}</p>${kakaoLink(t.kakaoOpen)}<p>${e(t.kakaoNotice)}</p></div><div class="care-data-note">${icon('speech')}<p>${e(t.dataNote)}</p></div></div><div class="care-form-panel"><form id="care-inquiry-form" action="/care/${lang === 'zh' ? 'zh/' : ''}" method="post" data-language="${lang}" data-consent-version="care-20261129">
       <div class="care-form-grid">
         <div class="care-field care-field-wide"><label for="care-city">${e(t.city)}</label><input id="care-city" name="city" type="text" required maxlength="80" autocomplete="address-level2" placeholder="${e(t.cityPlaceholder)}" aria-describedby="care-city-help"><p class="care-field-help" id="care-city-help">${e(t.cityHelp)}</p></div>
         <div class="care-field"><label for="care-date">${e(t.date)}</label><input id="care-date" name="date" type="date" required><label class="care-checkbox care-date-check" for="care-date-unknown"><input id="care-date-unknown" name="date_unknown" type="checkbox"><span>${e(t.dateUnknown)}</span></label></div>
@@ -266,8 +280,8 @@ export function renderCarePage(language = 'ko') {
       </div>
       <div class="care-privacy"><details><summary>${e(t.privacyHeading)}<span aria-hidden="true">＋</span></summary><p>${e(t.privacyText)}</p><p>${e(t.privacyRetention)}</p><p><strong>${e(t.crossborderHeading)}</strong></p><p>${e(t.crossborderText)} <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">${e(t.providerPrivacy)} ↗</a></p><p>${e(t.privacyRights)} <a href="tel:+821055722601">${e(t.privacyContact)}</a></p><p>${e(t.consentChoice)} <a href="${root}privacy.html" target="_blank" rel="noopener noreferrer">${e(t.privacyLink)} ↗</a></p></details><label class="care-checkbox" for="care-privacy-consent"><input id="care-privacy-consent" name="privacy_consent" type="checkbox" required><span>${e(t.consent)}</span></label><label class="care-checkbox" for="care-crossborder-consent"><input id="care-crossborder-consent" name="crossborder_consent" type="checkbox" required><span>${e(t.crossborderConsent)}</span></label></div>
       <button class="care-button care-submit" type="submit" data-care-submit disabled>${e(t.submit)}<span aria-hidden="true">↗</span></button><p class="care-submit-note">${e(t.submitNote)}</p><div id="care-feedback" class="care-feedback" role="status" aria-live="polite" tabindex="-1">${e(t.loading)}</div><noscript><p class="care-noscript">${e(t.noScript)}</p></noscript>
-    </form><section id="care-success" class="care-success" tabindex="-1" aria-labelledby="care-success-title" hidden><span class="care-success-check" aria-hidden="true">✓</span><h3 id="care-success-title">${e(t.successTitle)}</h3><p>${e(t.successBody)}</p><div class="care-reference"><span>${e(t.reference)}</span><strong id="care-reference" tabindex="0"></strong><button class="care-copy-reference" type="button" id="care-copy-reference">${e(t.copyReference)}</button><p id="care-copy-feedback" class="care-copy-feedback" role="status" aria-live="polite" hidden></p></div><div class="care-reply-address"><span>${e(t.successEmail)}</span><strong id="care-success-email"></strong></div><div class="care-success-next"><h4>${e(t.successNextTitle)}</h4><p>${e(t.successNext)}</p></div><p class="care-mail-notice">${e(t.successMailNotice)}</p><p class="care-field-help">${e(t.successNote)}</p></section></div></section>
-    <dialog id="care-success-dialog" class="care-success-dialog" aria-labelledby="care-dialog-title" aria-describedby="care-dialog-body"><span class="care-success-check" aria-hidden="true">✓</span><h2 id="care-dialog-title" tabindex="-1">${e(t.successTitle)}</h2><p id="care-dialog-body">${e(t.successBody)}</p><div class="care-dialog-receipt"><div><span>${e(t.reference)}</span><strong id="care-dialog-reference"></strong></div><div><span>${e(t.successEmail)}</span><strong id="care-dialog-email"></strong></div></div><p class="care-dialog-next">${e(t.successNext)}</p><p class="care-mail-notice">${e(t.successMailNotice)}</p><button class="care-button care-dialog-close" type="button" id="care-success-close">${e(t.successClose)}</button></dialog>
+    </form><section id="care-success" class="care-success" tabindex="-1" aria-labelledby="care-success-title" hidden><span class="care-success-check" aria-hidden="true">✓</span><h3 id="care-success-title">${e(t.successTitle)}</h3><p>${e(t.successBody)}</p><div class="care-reference"><span>${e(t.reference)}</span><strong id="care-reference" tabindex="0"></strong><button class="care-copy-reference" type="button" id="care-copy-reference">${e(t.copyReference)}</button><p id="care-copy-feedback" class="care-copy-feedback" role="status" aria-live="polite" hidden></p></div><div class="care-receipt-chat"><p>${e(t.kakaoReceipt)}</p>${kakaoLink(t.kakaoOpen)}</div><div class="care-reply-address"><span>${e(t.successEmail)}</span><strong id="care-success-email"></strong></div><div class="care-success-next"><h4>${e(t.successNextTitle)}</h4><p>${e(t.successNext)}</p></div><p class="care-mail-notice">${e(t.successMailNotice)}</p><p class="care-field-help">${e(t.successNote)}</p></section></div></section>
+    <dialog id="care-success-dialog" class="care-success-dialog" aria-labelledby="care-dialog-title" aria-describedby="care-dialog-body"><span class="care-success-check" aria-hidden="true">✓</span><h2 id="care-dialog-title" tabindex="-1">${e(t.successTitle)}</h2><p id="care-dialog-body">${e(t.successBody)}</p><div class="care-dialog-receipt"><div><span>${e(t.reference)}</span><strong id="care-dialog-reference" tabindex="0"></strong><button class="care-copy-reference" type="button" id="care-dialog-copy-reference">${e(t.copyReference)}</button><p id="care-dialog-copy-feedback" class="care-copy-feedback" role="status" aria-live="polite" hidden></p></div><div><span>${e(t.successEmail)}</span><strong id="care-dialog-email"></strong></div></div><div class="care-receipt-chat"><p>${e(t.kakaoReceipt)}</p>${kakaoLink(t.kakaoOpen)}</div><p class="care-dialog-next">${e(t.successNext)}</p><p class="care-mail-notice">${e(t.successMailNotice)}</p><button class="care-button care-dialog-close" type="button" id="care-success-close">${e(t.successClose)}</button></dialog>
     <section class="care-shell care-trust" aria-labelledby="care-trust-title"><div><p class="care-eyebrow">${e(t.trustEyebrow)}</p><h2 id="care-trust-title">${e(t.trustTitle)}</h2><p>${e(t.trustBody)}</p></div><nav aria-label="${e(t.trustEyebrow)}"><a href="${root}" target="_blank" rel="noopener noreferrer">${e(t.trustHome)}<span aria-hidden="true">↗</span></a><a href="https://cafe.naver.com/lotocha" target="_blank" rel="noopener noreferrer">${e(t.trustCafe)}<span aria-hidden="true">↗</span></a><a href="${root}company.html" target="_blank" rel="noopener noreferrer">${e(t.trustCompany)}<span aria-hidden="true">↗</span></a></nav></section>
   </main>
   <footer class="care-shell care-footer"><div><strong>Local Tour Care</strong><p>${e(t.footerNote)}</p></div><a href="${root}privacy.html">${e(t.privacyLink)}</a></footer>

@@ -22,7 +22,7 @@ function runtime({lang='ko',dialog='supported',clipboard='supported',responses=[
   focus(){active=this;}
   scrollIntoView(){this.scrolled=true;}
  }
- for(const id of ['care-inquiry-form','care-feedback','care-success','care-reference','care-copy-reference','care-copy-feedback','care-success-dialog','care-success-close','care-dialog-title','care-dialog-reference','care-dialog-email','care-success-email','submit'])nodes.set(id,new Node(id));
+ for(const id of ['care-inquiry-form','care-feedback','care-success','care-reference','care-copy-reference','care-copy-feedback','care-success-dialog','care-success-close','care-dialog-title','care-dialog-reference','care-dialog-copy-reference','care-dialog-copy-feedback','care-dialog-email','care-success-email','submit'])nodes.set(id,new Node(id));
  const form=nodes.get('care-inquiry-form'),button=nodes.get('submit'),success=nodes.get('care-success'),modal=nodes.get('care-success-dialog');
  success.hidden=true;button.disabled=true;form.querySelector=()=>button;form.reportValidity=()=>false;
  const values={city:'상하이',date:'',date_unknown:true,service:'interpretation',people:'1',customer_name:'Feedback test',email:'FEEDBACK@EXAMPLE.INVALID',privacy_consent:true,crossborder_consent:true,website:''};
@@ -98,9 +98,19 @@ test('native invalid feedback sends nothing and never changes a consent choice',
  try{await r.form.fire('invalid');assert.equal(r.calls.length,0);assert.equal(r.success.hidden,true);assert.equal(r.nodes.get('care-feedback').hidden,false);assert.match(r.nodes.get('care-feedback').textContent,/检查/);assert.equal(r.form.elements.namedItem('privacy_consent').checked,false);}finally{r.cleanup();}
 });
 
-test('reference copying reports actual clipboard completion or a manual-copy fallback',async()=>{
- for(const clipboard of ['supported','blocked']){
+test('both receipt copies require a confirmed reference and keep fallback focus in their own surface',async()=>{
+ for(const clipboard of ['supported','blocked'])for(const prefix of ['care','care-dialog']){
   const r=runtime({lang:'zh',clipboard});
-  try{await r.submit();await r.nodes.get('care-success-close').fire('click');await r.nodes.get('care-copy-reference').fire('click');const status=r.nodes.get('care-copy-feedback');assert.equal(status.hidden,false);if(clipboard==='supported'){assert.deepEqual(r.copied,[received.reference]);assert.match(status.textContent,/已复制/);}else{assert.deepEqual(r.copied,[]);assert.match(status.textContent,/未能自动复制/);assert.equal(r.active().id,'care-reference');}assert.equal(r.calls.length,1);}finally{r.cleanup();}
+  try{
+   const button=r.nodes.get(`${prefix}-copy-reference`);
+   await button.fire('click');assert.deepEqual(r.copied,[],'nothing can be copied before a confirmed receipt');
+   await r.submit();assert.deepEqual(r.copied,[],'submission never copies or sends the reference automatically');
+   if(prefix==='care')await r.nodes.get('care-success-close').fire('click');
+   await button.fire('click');
+   const status=r.nodes.get(`${prefix}-copy-feedback`);assert.equal(status.hidden,false);
+   if(clipboard==='supported'){assert.deepEqual(r.copied,[received.reference]);assert.match(status.textContent,/已复制/);}
+   else{assert.deepEqual(r.copied,[]);assert.match(status.textContent,/未能自动复制/);assert.equal(r.active().id,`${prefix}-reference`);}
+   assert.equal(r.calls.length,1,'copying never contacts another service');
+  }finally{r.cleanup();}
  }
 });

@@ -1,4 +1,4 @@
-import {validateCareInput,validReceipt,chinaToday,maxTravelDate} from './care-validation.mjs?v=44bf5baf1d71';
+import {validateCareInput,validReceipt,chinaToday,maxTravelDate} from './care-validation.mjs?v=602ff3128a21';
 
 const form=document.getElementById('care-inquiry-form');
 const language=document.documentElement.lang.startsWith('zh')?'zh':'ko';
@@ -21,8 +21,6 @@ if(form){
  const success=document.getElementById('care-success');
  const successDialog=document.getElementById('care-success-dialog');
  const reference=document.getElementById('care-reference');
- const copyButton=document.getElementById('care-copy-reference');
- const copyFeedback=document.getElementById('care-copy-feedback');
  const button=form.querySelector('[data-care-submit]');
  const date=form.elements.namedItem('date'),unknown=form.elements.namedItem('date_unknown');
  const cfg=window.LOCALTOUR_SUPABASE;
@@ -54,18 +52,25 @@ if(form){
   if(successDialog?.open&&typeof successDialog.close==='function')successDialog.close();
   else if(finished)revealReceipt();
  });
- copyButton?.addEventListener('click',async()=>{
-  if(!finished||!reference.textContent||copyButton.disabled)return;
-  copyButton.disabled=true;copyFeedback.hidden=true;
-  try{
-   if(typeof navigator.clipboard?.writeText!=='function')throw Error('clipboard-unavailable');
-   await navigator.clipboard.writeText(reference.textContent);
-   copyFeedback.textContent=copy.copied;
-  }catch{
-   copyFeedback.textContent=copy.copyFailed;
-   reference.focus({preventScroll:true});
-  }finally{copyFeedback.hidden=false;copyButton.disabled=false;}
- });
+ // Copy only the confirmed reference, on an explicit click. Opening Kakao is
+ // a separate ordinary link and never sends the form or reference for them.
+ for(const prefix of ['care','care-dialog']){
+  const copyButton=document.getElementById(`${prefix}-copy-reference`);
+  const copyFeedback=document.getElementById(`${prefix}-copy-feedback`);
+  const copyReference=document.getElementById(`${prefix}-reference`);
+  copyButton?.addEventListener('click',async()=>{
+   if(!finished||!copyReference?.textContent||!copyFeedback||copyButton.disabled)return;
+   copyButton.disabled=true;copyFeedback.hidden=true;
+   try{
+    if(typeof navigator.clipboard?.writeText!=='function')throw Error('clipboard-unavailable');
+    await navigator.clipboard.writeText(copyReference.textContent);
+    copyFeedback.textContent=copy.copied;
+   }catch{
+    copyFeedback.textContent=copy.copyFailed;
+    copyReference.focus({preventScroll:true});
+   }finally{copyFeedback.hidden=false;copyButton.disabled=false;}
+  });
+ }
  function dates(){
   if(unknown.checked)date.value='';
   date.disabled=unknown.checked;date.required=!unknown.checked;

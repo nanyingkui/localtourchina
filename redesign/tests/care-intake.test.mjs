@@ -46,9 +46,24 @@ test('both public pages keep private data out of URLs and do not expose old simu
   assert.doesNotMatch(html,/type="checkbox"[^>]*\bchecked\b/);
   // Factual brand-name communication guidance is now explicitly requested.
   // Keep the old simulated purchase flow, dose instructions and private data out.
-  assert.doesNotMatch(html,/牧风达|\b\d+\s*mg\b|pf\.kakao\.com|chatgpt|type="file"|access_token|\?token=/i);
+  assert.doesNotMatch(html,/牧风达|\b\d+\s*mg\b|chatgpt|type="file"|access_token|\?token=/i);
   assert.match(html,/id="care-success"[^>]*hidden/);
   assert.match(html,/<button[^>]*data-care-submit disabled/);
+ }
+});
+test('Care channel links use only the approved public destination with no private parameters or SDK',()=>{
+ for(const lang of ['ko','zh']){
+  const html=renderCarePage(lang);
+  const links=[...html.matchAll(/<a\b[^>]*\bhref="([^"]*kakao[^\"]*)"[^>]*>/gi)];
+  assert.ok(links.length>=3,'direct contact is available before and after a website inquiry');
+  for(const [anchor,href] of links){
+   assert.equal(href,'https://pf.kakao.com/_hvrmn/chat');
+   assert.match(anchor,/target="_blank"/);
+   assert.match(anchor,/rel="noopener noreferrer"/);
+   assert.match(anchor,/referrerpolicy="no-referrer"/);
+   assert.equal(new URL(href).search,'');assert.equal(new URL(href).hash,'');
+  }
+  assert.doesNotMatch(html,/<script[^>]*src="https?:|contact-gate|googletagmanager|google-analytics|Kakao\.init/i);
  }
 });
 test('publication explicitly excludes Care pages from analytics and shared channel injection',()=>{

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {renderCarePage} from '../redesign/care/render.mjs';
+import {renderCarePage,CARE_KAKAO_URL} from '../redesign/care/render.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const source=path.join(root,'redesign/care');
@@ -29,7 +29,10 @@ for(const language of ['ko','zh']){
  const html=renderCarePage(language)
   .replaceAll('/care/assets/care.css"',`/care/assets/care.css?v=${version}"`)
   .replaceAll('/care/assets/care-form.mjs"',`/care/assets/care-form.mjs?v=${version}"`);
- if(/googletagmanager|google-analytics|pf\.kakao\.com|chatgpt|type="file"|\/signin-with-chatgpt|\/api\//i.test(html))throw Error('Care contains an unsupported public integration');
+ // The owner authorized this one plain contact link; SDKs, trackers and
+ // private information in external URLs remain outside the Care release.
+ const integrationCheck=html.replaceAll(`href="${CARE_KAKAO_URL}"`,'');
+ if(/googletagmanager|google-analytics|kakao\.com|chatgpt|type="file"|\/signin-with-chatgpt|\/api\//i.test(integrationCheck))throw Error('Care contains an unsupported public integration');
  emit(language==='zh'?'care/zh/index.html':'care/index.html',html);
 }
 fs.writeFileSync(manifestPath,JSON.stringify([...manifest].sort(),null,2)+'\n');
