@@ -73,7 +73,7 @@ for lang in ['ko','zh','en']:
     prefix='' if lang=='ko' else '/'+lang
     for old in ['booking.html','multi-booking.html','day-tours.html']:
         path=prefix+'/'+old
-        html=catalogue(lang,C).replace('</body>','<script>location.replace("'+prefix+'/products.html"+location.hash)</script></body>')
+        html=catalogue(lang,C).replace('</body>','<script>location.replace("'+prefix+'/products.html"+location.search+location.hash)</script></body>')
         publish(path,html,lang,{'ko':'/products.html','zh':'/zh/products.html','en':'/en/products.html'})
 for base in [ROOT,DEST]:
     (base/'customer-catalog.json').write_text(json.dumps(C,ensure_ascii=False,separators=(',',':')))

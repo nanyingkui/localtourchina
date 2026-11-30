@@ -1,14 +1,31 @@
 {
   "tianmen": [
     {
-      "src": "/assets/archive-photos/tianmen-21-8b39e619.webp",
+      "src": "/assets/archive-photos/tianmen-21-8b39e619-native.webp",
       "alt": {
         "ko": "멀리서 본 천문산의 천문동",
         "zh": "远眺天门山天门洞",
         "en": "Tianmen Cave seen from a distance"
       },
-      "width": 787,
-      "height": 1050
+      "width": 1920,
+      "height": 2560,
+      "variants": [
+        {
+          "src": "/assets/archive-photos/tianmen-21-8b39e619.webp",
+          "width": 787
+        },
+        {
+          "src": "/assets/archive-photos/tianmen-21-8b39e619-native-1280.webp",
+          "width": 1280
+        },
+        {
+          "src": "/assets/archive-photos/tianmen-21-8b39e619-native.webp",
+          "width": 1920
+        }
+      ],
+      "aliases": [
+        "/assets/archive-photos/tianmen-21-8b39e619.webp"
+      ]
     },
     {
       "src": "/assets/archive-photos/tianmen-23-2e246cbc.webp",
@@ -73,14 +90,31 @@
   ],
   "forest": [
     {
-      "src": "/assets/archive-photos/forest-26-45e57c32.webp",
+      "src": "/assets/archive-photos/forest-26-45e57c32-native.webp",
       "alt": {
         "ko": "삼림공원 바위 봉우리 아래 물길",
         "zh": "森林公园石峰下的溪流",
         "en": "A stream below the rock pillars in the Forest Park"
       },
-      "width": 788,
-      "height": 1050
+      "width": 1920,
+      "height": 2560,
+      "variants": [
+        {
+          "src": "/assets/archive-photos/forest-26-45e57c32.webp",
+          "width": 788
+        },
+        {
+          "src": "/assets/archive-photos/forest-26-45e57c32-native-1280.webp",
+          "width": 1280
+        },
+        {
+          "src": "/assets/archive-photos/forest-26-45e57c32-native.webp",
+          "width": 1920
+        }
+      ],
+      "aliases": [
+        "/assets/archive-photos/forest-26-45e57c32.webp"
+      ]
     },
     {
       "src": "/assets/archive-photos/forest-31-f444dd2c.webp",
@@ -93,14 +127,31 @@
       "height": 788
     },
     {
-      "src": "/assets/archive-photos/forest-03-efc6d460.webp",
+      "src": "/assets/archive-photos/forest-03-efc6d460-native.webp",
       "alt": {
         "ko": "장가계 국가삼림공원의 봉우리 전경",
         "zh": "张家界国家森林公园峰林全景",
         "en": "A panorama of Zhangjiajie National Forest Park’s pillars"
       },
-      "width": 1050,
-      "height": 380
+      "width": 2560,
+      "height": 927,
+      "variants": [
+        {
+          "src": "/assets/archive-photos/forest-03-efc6d460.webp",
+          "width": 1050
+        },
+        {
+          "src": "/assets/archive-photos/forest-03-efc6d460-native-1280.webp",
+          "width": 1280
+        },
+        {
+          "src": "/assets/archive-photos/forest-03-efc6d460-native.webp",
+          "width": 2560
+        }
+      ],
+      "aliases": [
+        "/assets/archive-photos/forest-03-efc6d460.webp"
+      ]
     },
     {
       "src": "/assets/archive-photos/forest-11-fffcbbc7.webp",
@@ -149,24 +200,58 @@
   ],
   "yuanjiajie": [
     {
-      "src": "/assets/archive-photos/yuanjiajie-01-82b0c47d.webp",
+      "src": "/assets/archive-photos/yuanjiajie-01-82b0c47d-native.webp",
       "alt": {
         "ko": "원가계의 바위기둥과 깊은 골짜기",
         "zh": "袁家界石柱与深谷",
         "en": "Rock pillars and a deep ravine at Yuanjiajie"
       },
-      "width": 663,
-      "height": 1050
+      "width": 1617,
+      "height": 2560,
+      "variants": [
+        {
+          "src": "/assets/archive-photos/yuanjiajie-01-82b0c47d.webp",
+          "width": 663
+        },
+        {
+          "src": "/assets/archive-photos/yuanjiajie-01-82b0c47d-native-1280.webp",
+          "width": 1280
+        },
+        {
+          "src": "/assets/archive-photos/yuanjiajie-01-82b0c47d-native.webp",
+          "width": 1617
+        }
+      ],
+      "aliases": [
+        "/assets/archive-photos/yuanjiajie-01-82b0c47d.webp"
+      ]
     },
     {
-      "src": "/assets/archive-photos/yuanjiajie-04-b678dce6.webp",
+      "src": "/assets/archive-photos/yuanjiajie-04-b678dce6-native.webp",
       "alt": {
         "ko": "안개에 가려진 원가계의 봉우리",
         "zh": "雾中的袁家界山峰",
         "en": "Yuanjiajie peaks partly hidden by mist"
       },
-      "width": 788,
-      "height": 1050
+      "width": 1920,
+      "height": 2560,
+      "variants": [
+        {
+          "src": "/assets/archive-photos/yuanjiajie-04-b678dce6.webp",
+          "width": 788
+        },
+        {
+          "src": "/assets/archive-photos/yuanjiajie-04-b678dce6-native-1280.webp",
+          "width": 1280
+        },
+        {
+          "src": "/assets/archive-photos/yuanjiajie-04-b678dce6-native.webp",
+          "width": 1920
+        }
+      ],
+      "aliases": [
+        "/assets/archive-photos/yuanjiajie-04-b678dce6.webp"
+      ]
     },
     {
       "src": "/assets/archive-photos/yuanjiajie-06-79b4c4c8.webp",

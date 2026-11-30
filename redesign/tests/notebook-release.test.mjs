@@ -12,4 +12,16 @@ test('five-day inquiry accepts adult counts in all three page languages',()=>{co
 
 test('foreign-language age and room changes cannot retain an adult base quote',()=>{const {sandbox}=setup();vm.runInContext(fs.readFileSync(path.join(src,'ko/product-45.js'),'utf8'),sandbox);for(const fields of [{companions:'70岁老人'},{companions:'70 years old'},{room:'single rooms'},{room:'武陵源酒店'}])assert.equal(sandbox.window.Product45.quoteFor({party:'4 adults',...fields}).status,'custom');});
 
-test('localized direct contact remains a complete anchor with an absolute canonical',()=>{for(const [prefix,target]of [['','https://pf.kakao.com/_hvrmn/chat'],['zh/','/zh/travel-safety.html?channel=wechat'],['en/','https://wa.me/821055722601']]){const html=fs.readFileSync(path.join(root,prefix+'index.html'),'utf8'),anchor=html.match(/<a\b[^>]*class="direct"[^>]*>/)?.[0];assert.ok(anchor?.includes('data-contact'),prefix+' intact direct contact anchor');assert.ok(anchor.includes('href="'+target+'"'),prefix+' correct channel before JavaScript');assert.ok(html.includes('rel="canonical" href="https://localtourchina.com/'+prefix+'index.html"'));}});
+test('localized direct contact remains a complete anchor with an absolute canonical',()=>{
+ for(const [prefix,target]of [['','https://pf.kakao.com/_hvrmn/chat'],['zh/','/zh/travel-safety.html?channel=wechat'],['en/','https://wa.me/821055722601']]){
+  const html=fs.readFileSync(path.join(root,prefix+'index.html'),'utf8');
+  const anchor=html.match(/<a\b[^>]*class="[^"]*\bltc-nav-contact\b[^"]*"[^>]*>[\s\S]*?<\/a>/)?.[0];
+  assert.ok(anchor,prefix+' intact navigation contact anchor');
+  const opening=anchor.match(/^<a\b[^>]*>/)[0];
+  assert.match(opening,/\bdata-contact-mode="inquiry"/,prefix+' contact handoff mode remains explicit');
+  assert.ok(opening.includes('href="'+target+'"'),prefix+' correct channel before JavaScript');
+  assert.doesNotMatch(anchor.slice(opening.length),/<a\b/,prefix+' contact anchor is not truncated into another link');
+  assert.ok(anchor.endsWith('</a>'),prefix+' complete contact anchor');
+  assert.ok(html.includes('rel="canonical" href="https://localtourchina.com/'+prefix+'index.html"'));
+ }
+});

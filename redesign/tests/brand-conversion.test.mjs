@@ -32,7 +32,7 @@ for(const lang of ['ko','zh','en']){
    assert.match(primary, /href="https:\/\/pf\.kakao\.com\/_hvrmn\/chat"/);
    assert.match(primary, /data-contact-mode="inquiry"/);
    assert.match(primary, /data-contact-placement="home_hero"/);
-   assert.match(html, /href="\/consultation\.html\?trip=custom" data-ed-action="start_inquiry">일정·견적 요청서 작성하기/);
+   assert.match(html, /href="\/consultation\.html\?trip=custom" data-ed-action="start_inquiry">일정·견적 요청<\/a>/);
   } else {
    assert.ok(primary?.includes(`href="/${prefix}consultation.html?trip=custom"`));
   }
@@ -134,7 +134,8 @@ test('the actual brand builder produces identical files on repeat without changi
  const inputs=[...manifest.filter(file=>file.endsWith('.html')),
   'public-release-manifest.json','catalog-site/catalog.json','src/reviews.json','src/youtube-reviews.json','redesign/src/video-guides.json',
   'redesign/notebook/ko/multiday-directory.html.inc','scripts/build-brand-upgrade.mjs',
-  ...fs.readdirSync(path.join(root,'redesign/brand-upgrade')).map(file=>'redesign/brand-upgrade/'+file)];
+  ...fs.readdirSync(path.join(root,'redesign/brand-upgrade')).map(file=>'redesign/brand-upgrade/'+file),
+  ...fs.readdirSync(path.join(root,'redesign/public/assets/visual-stories/20261130-rich')).map(file=>'redesign/public/assets/visual-stories/20261130-rich/'+file)];
  const digest=()=>{
   const hashes={};
   const visit=relative=>{

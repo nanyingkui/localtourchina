@@ -42,7 +42,6 @@ const pageScenes = {
   'airport-transfer.html': productScenes.vehicles,
   'day-charter.html': productScenes['day-charter'],
   'korean-guide.html': productScenes['local-guide'],
-  'travel-library.html': destinations,
   'travel-help.html': ['tianmen','goldenwhip','vehicle'],
   'travel-care.html': ['goldenwhip','food','vehicle','rooms','breakfast'],
 };

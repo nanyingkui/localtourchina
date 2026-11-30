@@ -152,6 +152,10 @@
     "kind": "inquiry"
   },
   {
+    "path": "en/services.html",
+    "kind": "travel"
+  },
+  {
     "path": "en/services/airport-dropoff.html",
     "kind": "travel"
   },
@@ -408,6 +412,10 @@
     "kind": "inquiry"
   },
   {
+    "path": "services.html",
+    "kind": "travel"
+  },
+  {
     "path": "services/airport-dropoff.html",
     "kind": "travel"
   },
@@ -558,6 +566,10 @@
   {
     "path": "zh/service-consultation.html",
     "kind": "inquiry"
+  },
+  {
+    "path": "zh/services.html",
+    "kind": "travel"
   },
   {
     "path": "zh/services/airport-dropoff.html",

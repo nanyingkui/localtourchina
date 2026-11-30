@@ -1,6 +1,6 @@
-import {validateCareRequest, formatCareRequest} from './care-request.mjs?v=49beb2d84966';
-import {chinaToday, maxTravelDate} from './care-validation.mjs?v=49beb2d84966';
-import {copyChannelBrief, copyInquiryAndOpenChat} from './care-chat-handoff.mjs?v=49beb2d84966';
+import {validateCareRequest, formatCareRequest} from './care-request.mjs?v=dc5cb83385df';
+import {chinaToday, maxTravelDate} from './care-validation.mjs?v=dc5cb83385df';
+import {copyChannelBrief, copyInquiryAndOpenChat} from './care-chat-handoff.mjs?v=dc5cb83385df';
 
 const messages = {
  ko: {

@@ -1,0 +1,74 @@
+{
+  "cliff-privacy.png": {
+    "digest": "98c32fa03fb74bb33eac7274d596e8d331ae6afd65b69a713f486d72fab22e2a",
+    "widths": [
+      480,
+      960,
+      1086
+    ]
+  },
+  "coffee-clean.png": {
+    "digest": "01aa95cc0765dc1ab893abf645ca50f680d57031d30fced49de24bfc645d3f0e",
+    "widths": [
+      480,
+      960,
+      971
+    ]
+  },
+  "glasswalk-privacy.png": {
+    "digest": "b41b616bb57d3c4e3a0859c55d3dd640d6b98712436717778a6ce2ead80aae73",
+    "widths": [
+      480,
+      960,
+      1448
+    ]
+  },
+  "guest-airport-privacy.png": {
+    "digest": "bbfc08e346c504e858d263f90b36dc1e4fcc751ea824cdcce802c1cb9d26a2a7",
+    "widths": [
+      480,
+      960,
+      1448
+    ]
+  },
+  "guest-guide-privacy.png": {
+    "digest": "06b2184d7899d3834b60c5f639ad284bb57fa11bdff920769e7ab57d6a1c0e98",
+    "widths": [
+      480,
+      960,
+      1254
+    ]
+  },
+  "guest-tenmile-privacy.png": {
+    "digest": "7289784667adb9ba6970d7093e8bf5e36d1fa63ea7f56ff8e375d7d8e740f95b",
+    "widths": [
+      480,
+      960,
+      1254
+    ]
+  },
+  "guest-tianmen-privacy.png": {
+    "digest": "c7a6d52bd5f6d08c8b588b5fcc4c875924d1623aa3468d302a80c63258d15c24",
+    "widths": [
+      480,
+      960,
+      1254
+    ]
+  },
+  "room-clean.png": {
+    "digest": "af41b420b8c5d4e59dd6320fb69216d98bc6549405e6256e1959c895e82418ef",
+    "widths": [
+      480,
+      960,
+      1536
+    ]
+  },
+  "underground-clean.png": {
+    "digest": "24b43208fb79b0b750ee2d41992c68641c6e39588b377fd6639380edd5fd5e9b",
+    "widths": [
+      480,
+      960,
+      1086
+    ]
+  }
+}

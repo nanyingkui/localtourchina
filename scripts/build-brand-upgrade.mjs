@@ -7,6 +7,7 @@ import {renderComparison} from '../redesign/brand-upgrade/comparison.mjs';
 import {placeNotebookPhotos,renderArchiveGallery} from '../redesign/brand-upgrade/gallery.mjs';
 import {renderStandards,renderBooking} from '../redesign/brand-upgrade/evidence.mjs';
 import {enhanceInquiry} from '../redesign/brand-upgrade/inquiry.mjs';
+import {enhanceMediaRichPage} from '../redesign/brand-upgrade/media-rich.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const source=path.join(root,'redesign/brand-upgrade');
@@ -28,9 +29,14 @@ for(const name of fs.readdirSync(source).filter(n=>/\.(mjs|js|css)$/.test(n)).so
 hash.update(read('src/reviews.json'));
 hash.update(JSON.stringify(videos)).update(JSON.stringify(videoReviews));
 const base='/assets/editorial/'+hash.digest('hex').slice(0,12)+'/';
-const publicAssets=['editorial.css','comparison.css','comparison.js','inquiry.css','client.js','video-evidence.css','video-evidence.js','traveler-needs.css','traveler-needs.js'];
+const publicAssets=['editorial.css','comparison.css','comparison.js','inquiry.css','client.js','video-evidence.css','video-evidence.js','traveler-needs.css','traveler-needs.js','home-media.css','media-rich.css'];
 function write(relative,content){for(const parent of [root,dist]){const target=path.join(parent,relative);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,content);}manifest.add(relative);}
 for(const name of publicAssets)write(base.slice(1)+name,fs.readFileSync(path.join(source,name)));
+const visualMedia='assets/visual-stories/20261130-rich';
+for(const name of fs.readdirSync(path.join(root,'redesign/public',visualMedia)).sort()){
+ if(!/^[a-z0-9-]+\.jpg$/.test(name))throw new Error('Unexpected travel media file: '+name);
+ write(visualMedia+'/'+name,fs.readFileSync(path.join(root,'redesign/public',visualMedia,name)));
+}
 const languages=['ko','zh','en'];
 const languageFor=name=>name.startsWith('zh/')?'zh':name.startsWith('en/')?'en':'ko';
 const local=(lang,file)=>(lang==='ko'?'/':'/'+lang+'/')+file;
@@ -105,7 +111,7 @@ for(const lang of languages){
  for(const file of ['consultation.html','service-consultation.html']){const relative=prefix+file;write(relative,enhanceInquiry(read(relative),lang));}
  // Guide and support pages make the operator's values inspectable without
  // claiming a training programme or a guarantee that has not been documented.
- for(const file of ['korean-guide.html','travel-care.html']){const relative=prefix+file;html=removeBlock(read(relative),'principles');html=html.replace(/<\/main>/,block('principles',`<div class="ed-shell">${renderStandards(lang)}</div>` )+'</main>');write(relative,html);}
+ for(const file of ['korean-guide.html','travel-care.html']){const relative=prefix+file;html=removeBlock(read(relative),'principles');html=html.replace(/<\/main>/,block('principles',`<div class="ed-shell">${renderStandards(lang,{compact:true})}</div>` )+'</main>');write(relative,html);}
 }
 
 for(const name of [...manifest]){
@@ -114,12 +120,13 @@ for(const name of [...manifest]){
  html=html.replace(/<link\b[^>]*data-editorial-style[^>]*>/g,'').replace(/<script\b[^>]*data-editorial-runtime[^>]*><\/script>/g,'');
  html=html.replace(/<body\b([^>]*)>/,(all,attrs)=>/class="/.test(attrs)?'<body'+attrs.replace(/class="([^"]*)"/,(_,v)=>'class="'+[...new Set((v+' ed-public').split(/\s+/))].join(' ')+'"')+'>':'<body class="ed-public"'+attrs+'>');
  const isHome=/^(?:zh\/|en\/)?index\.html$/.test(name);
- html=html.replace('</head>',`<link data-editorial-style rel="stylesheet" href="${base}editorial.css"><link data-editorial-style rel="stylesheet" href="${base}comparison.css">${isHome?`<link data-editorial-style rel="stylesheet" href="${base}video-evidence.css"><link data-editorial-style rel="stylesheet" href="${base}traveler-needs.css">`:''}${/consultation\.html$/.test(name)?`<link data-editorial-style rel="stylesheet" href="${base}inquiry.css">`:''}</head>`);
+ html=html.replace('</head>',`<link data-editorial-style rel="stylesheet" href="${base}editorial.css"><link data-editorial-style rel="stylesheet" href="${base}comparison.css"><link data-editorial-style rel="stylesheet" href="${base}media-rich.css">${isHome?`<link data-editorial-style rel="stylesheet" href="${base}home-media.css"><link data-editorial-style rel="stylesheet" href="${base}video-evidence.css"><link data-editorial-style rel="stylesheet" href="${base}traveler-needs.css">`:''}${/consultation\.html$/.test(name)?`<link data-editorial-style rel="stylesheet" href="${base}inquiry.css">`:''}</head>`);
  html=html.replace('</body>',`<script data-editorial-runtime defer src="${base}comparison.js"></script><script data-editorial-runtime defer src="${base}client.js"></script></body>`);
  if(isHome)html=html.replace('</body>',`<script data-editorial-runtime defer src="${base}video-evidence.js"></script></body>`);
  if(isHome||/consultation\.html$/.test(name))html=html.replace('</body>',`<script data-editorial-runtime defer src="${base}traveler-needs.js"></script></body>`);
  const lang=languageFor(name);
- write(name,localizeContacts(addArchiveGallery(html,name,lang),lang));
+ write(name,localizeContacts(enhanceMediaRichPage(addArchiveGallery(html,name,lang),name,lang),lang));
 }
 fs.writeFileSync(path.join(root,'public-release-manifest.json'),JSON.stringify([...manifest].sort(),null,2)+'\n');
 console.log(JSON.stringify({editorialAssets:base,languages:3,publicFiles:manifest.size,pricingChanged:false,customerWrites:false}));
+

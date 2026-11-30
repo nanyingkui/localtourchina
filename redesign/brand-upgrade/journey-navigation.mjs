@@ -1,0 +1,104 @@
+/* A build-time presentation layer: four travel routes plus a separate Care
+   shortcut. Care is not a travel-order type. Product forms, runtime code and
+   saved selections remain owned by their existing modules. */
+const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const unescape = value => String(value ?? '').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&nbsp;/g,' ');
+const words = {
+ ko:{home:'홈',trips:'단독여행',services:'필요한 서비스',days:'하루·1박 투어',prepare:'여행 준비',stories:'여행 이야기',contact:'카카오톡 상담',menu:'메뉴',close:'닫기',language:'언어 선택',nav:'주 메뉴',breadcrumb:'현재 위치',all:'전체 여행·서비스',inquiry:'여행 상담',serviceInquiry:'서비스 문의',brand:'로투차 홈',logo:'로투차 주황 모자 로고',search:'전체 상품 찾기'},
+ zh:{home:'首页',trips:'私人旅行',services:'所需服务',days:'一日与短线',prepare:'旅行准备',stories:'真实反馈',contact:'微信咨询',menu:'菜单',close:'关闭',language:'切换语言',nav:'主导航',breadcrumb:'当前位置',all:'全部产品与服务',inquiry:'旅行咨询',serviceInquiry:'服务咨询',brand:'罗途查首页',logo:'罗途查橙帽品牌标志',search:'查找全部产品'},
+ en:{home:'Home',trips:'Private trips',services:'Travel services',days:'Day & overnight tours',prepare:'Plan your visit',stories:'Traveller stories',contact:'WhatsApp',menu:'Menu',close:'Close',language:'Choose language',nav:'Main navigation',breadcrumb:'You are here',all:'All trips & services',inquiry:'Trip enquiry',serviceInquiry:'Service enquiry',brand:'LocalTour China home',logo:'LocalTour China orange-hat logo',search:'Find all products'}
+};
+const links = {trips:'trips.html',services:'services.html',prepare:'independent-travel.html',stories:'reviews.html'};
+const rootPath = (name,lang) => `${lang==='ko'?'':'/'+lang}/${name}`;
+const attr = (tag,key) => {const m=tag.match(new RegExp(`\\b${key}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`,'i'));return m?unescape(m[1]??m[2]??m[3]):'';};
+const hasClass = (tag,cls) => attr(tag,'class').split(/\s+/).includes(cls);
+const pagePath = name => String(name ?? '').replace(/^https?:\/\/[^/]+/,'').replace(/^\/+|[?#].*$/g,'');
+const localPage = name => pagePath(name).replace(/^(?:ko|zh|en)\//,'');
+const excluded = name => /^(?:care|app|admin|api|auth|account|login|logout|status|order-status|inquiry-status|payment|quote|supplier|traveler|traveller|legacy-flow)(?:[/.\-_]|$)/i.test(localPage(name)) || /(?:^|\/)(?:admin|auth|account|status|payment|quote)(?:[/.\-_]|$)/i.test(pagePath(name));
+
+/** Public customer page families. These are navigation relationships, not new
+    booking types or calculator parameters. */
+export function journeyFamily(name) {
+ const p=localPage(name);
+ if(excluded(name)) return null;
+ if(!p||p==='index.html') return 'home';
+ if(p==='products.html'||p==='booking.html') return 'catalog';
+ if(p==='reviews.html') return 'stories';
+ if(/^(?:trips|consultation|multi-booking|private-tour|zhangjiajie(?:-[^.]+)?|package-[^.]+)\.html$/.test(p) || /^tours\/(?:regular\d+|trek\d+|furong45|fenghuang56)\.html$/.test(p)) return 'trips';
+ if(/^(?:services(?:\/[^/]+)?|service-consultation|tickets|vehicles|airport-transfer|day-charter|korean-guide|local-guide|online-guide|day-tours|day-[^.]+|sanya(?:-[^.]+|\d[^.]*)?)\.html$/.test(p) || /^tours\/(?:forest|tianmen|canyon|furong|fenghuang|sanya-[^.]+)\.html$/.test(p) || p==='sanya-catalog.html') return 'services';
+ if(/^(?:independent-(?:travel|city)|travel-(?:info|care|help|library|safety)|flights|food-map|company|privacy)\.html$/.test(p)) return 'prepare';
+ return null;
+}
+
+function elementEnd(html,start,tag) {
+ const re=new RegExp(`<\\/?${tag}\\b[^>]*>`,'gi');re.lastIndex=start;let depth=0,m;
+ while((m=re.exec(html))){if(/^<\//.test(m[0])){if(--depth===0)return re.lastIndex;}else depth++;}
+ return -1;
+}
+function replaceElements(html,tag,predicate,render) {
+ const re=new RegExp(`<${tag}\\b[^>]*>`,'gi');let cursor=0,out='',m;
+ while((m=re.exec(html))){const end=elementEnd(html,m.index,tag);if(end<0)break;const block=html.slice(m.index,end);if(predicate(m[0],block)){out+=html.slice(cursor,m.index)+render(block,m[0]);cursor=end;re.lastIndex=end;}}
+ return out+html.slice(cursor);
+}
+function sourceLanguages(html,name,lang) {
+ const current=localPage(name)||'index.html',result={ko:rootPath(current,'ko'),zh:rootPath(current,'zh'),en:rootPath(current,'en')};
+ // Canonical alternate links preserve translated product aliases, e.g. the
+ // Korean day-forest page versus the Chinese tours/forest page.
+ for(const tag of html.match(/<link\b[^>]*>/gi)||[]){if(attr(tag,'rel')!=='alternate')continue;const key=attr(tag,'hreflang').split('-')[0];if(!['ko','zh','en'].includes(key))continue;const href=attr(tag,'href');if(!href)continue;try{const u=new URL(href,'https://localtourchina.com');if(u.hostname==='localtourchina.com')result[key]=u.pathname;}catch{}}
+ const languageNav=(html.match(/<nav\b[^>]*class="[^"]*store-languages[^"]*"[^>]*>[\s\S]*?<\/nav>/i)||[])[0];
+ if(languageNav)for(const tag of languageNav.match(/<a\b[^>]*>/gi)||[]){const key=(attr(tag,'hreflang')||attr(tag,'lang')).split('-')[0];if(['ko','zh','en'].includes(key)&&attr(tag,'href'))result[key]=attr(tag,'href');}
+ result[lang]='/'+pagePath(name).replace(/^ko\//,'');
+ if(result[lang]==='/')result[lang]='/index.html';
+ return result;
+}
+function titleFor(html,lang,name) {
+ const p=localPage(name),w=words[lang];
+ if(p==='consultation.html'||p==='multi-booking.html')return w.inquiry;
+ if(p==='service-consultation.html')return w.serviceInquiry;
+ if(p==='day-tours.html')return w.days;
+ if(p==='products.html'||p==='booking.html')return w.all;
+ const raw=(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||'';
+ return unescape(raw.replace(/<[^>]*>/g,'').replace(/\s*(?:\||—|–|·)\s*(?:로투차|罗途查|Local\s*Tour\s*China|LocalTourChina).*$/i,'').trim())||w[ journeyFamily(name) ]||w.home;
+}
+const headerLogo='/assets/brand/header-orange-hat-96.webp';
+const headerLogoSrcset='/assets/brand/header-orange-hat-96.webp 96w, /assets/brand/header-orange-hat-192.webp 192w';
+function navLinks(lang,family,extra='') {
+ const w=words[lang],careLabel={ko:'병원·약국 도움',zh:'医疗翻译协助',en:'Local Tour Care'}[lang];
+ const careLink=`<a class="ltc-nav-care" href="${lang==='zh'?'/care/zh/':'/care/'}" data-sensitive-inquiry>${careLabel}<span aria-hidden="true">↗</span></a>`;
+ return Object.entries(links).map(([key,page])=>`<a href="${rootPath(page,lang)}"${family===key?' aria-current="page"':''}${key==='prepare'?' data-independent-nav':''}${extra}>${w[key]}</a>${key==='services'?careLink:''}`).join('');
+}
+function contact(lang) {
+ return lang==='ko'?'https://pf.kakao.com/_hvrmn/chat':lang==='zh'?'/zh/travel-safety.html?channel=wechat':'https://wa.me/821055722601';
+}
+function renderHeader(html,name,lang,family) {
+ const w=words[lang],languages=sourceLanguages(html,name,lang),external=lang!=='zh'?' target="_blank" rel="noopener noreferrer"':'',contactLink=`<a class="ltc-nav-contact" href="${contact(lang)}"${external} data-contact-mode="inquiry" data-contact-placement="global_navigation">${w.contact}</a>`;
+ const languagesHTML=Object.entries({ko:'한국어',zh:'中文',en:'EN'}).map(([key,label])=>`<a href="${escape(languages[key])}" data-journey-language="${key}" data-journey-language-path="${escape(languages[key])}" lang="${key==='zh'?'zh-CN':key}" hreflang="${key}"${key===lang?' aria-current="page"':''}>${label}</a>`).join('');
+ return `<!-- journey-navigation:start --><div role="banner" class="ltc-journey-header" data-journey-navigation data-store-header><div class="ltc-nav-inner"><a class="ltc-nav-brand" href="${rootPath('index.html',lang)}" aria-label="${w.brand}"><img src="${headerLogo}" srcset="${headerLogoSrcset}" sizes="42px" alt="${w.logo}" width="42" height="42"><span><b>로투차</b><small>LOCALTOUR CHINA</small></span></a><nav class="ltc-nav-desktop" aria-label="${w.nav}">${navLinks(lang,family)}</nav><div class="ltc-nav-tools"><span class="ltc-nav-selections" data-selection-slot></span>${contactLink}<details class="ltc-nav-language"><summary aria-label="${w.language}">${{ko:'한국어',zh:'中文',en:'EN'}[lang]}<span aria-hidden="true">⌄</span></summary><nav aria-label="${w.language}">${languagesHTML}</nav></details><details class="ltc-nav-mobile"><summary>${w.menu}<span aria-hidden="true">☰</span></summary><nav aria-label="${w.nav}">${navLinks(lang,family)}<a class="ltc-nav-all" href="${rootPath('products.html',lang)}">${w.search}</a>${contactLink}</nav></details></div></div></div><!-- journey-navigation:end -->`;
+}
+function renderBreadcrumb(html,name,lang,family) {
+ if(family==='home')return '';
+ const w=words[lang],p=localPage(name),isHub=links[family]===p;
+ const ancestors=[`<li><a href="${rootPath('index.html',lang)}">${w.home}</a></li>`];
+ const isShortTourDetail=/^(?:day-|tours\/)(?:forest|tianmen|canyon|furong|fenghuang)\.html$/.test(p);
+ if(isShortTourDetail)ancestors.push(`<li><a href="${rootPath('day-tours.html',lang)}">${escape(w.days)}</a></li>`);
+ else if(links[family]&&!isHub)ancestors.push(`<li><a href="${rootPath(links[family],lang)}">${w[family]}</a></li>`);
+ ancestors.push(`<li><span aria-current="page">${escape(isHub?w[family]:titleFor(html,lang,name))}</span></li>`);
+ return `<nav class="ltc-journey-breadcrumb" aria-label="${w.breadcrumb}" data-journey-breadcrumb><ol>${ancestors.join('')}</ol></nav>`;
+}
+
+export function enhanceJourneyNavigation(input,name,language='ko') {
+ const lang=language==='zh'||language==='en'?language:'ko',family=journeyFamily(name);
+ if(!family||!/<body\b/i.test(input)||/\bdata-journey-navigation(?:\s|>|=)/.test(input))return input;
+ const header=renderHeader(input,name,lang,family),breadcrumb=renderBreadcrumb(input,name,lang,family);
+ let html=replaceElements(input,'header',(tag,block)=>['home-header','store-header','site-header','rounded-page-header'].some(c=>hasClass(tag,c)) || (/<a\b[^>]*class="(?:brand|logo)(?:\s[^"]*)?"/.test(block)&&!hasClass(tag,'module-head')),()=> '');
+ // Legacy preparation scripts still bind the original toggle without a null
+ // guard. Retain that compatibility surface out of the visible/focusable UI.
+ html=replaceElements(html,'nav',tag=>hasClass(tag,'topbar'),block=>`<div data-legacy-navigation hidden inert aria-hidden="true">${block}</div>`);
+ html=replaceElements(html,'nav',tag=>hasClass(tag,'store-breadcrumb')||hasClass(tag,'nb-directory-nav'),()=> '');
+ html=replaceElements(html,'nav',tag=>hasClass(tag,'notebook-tools')||hasClass(tag,'notebook-languages'),()=> '');
+ html=replaceElements(html,'div',tag=>hasClass(tag,'notebook-tools'),()=> '');
+ // Move the site-wide shell outside narrow calculator/form <main> containers.
+ html=html.replace(/<body\b[^>]*>/i,tag=>`${tag}${header}${breadcrumb}`);
+ html=html.replace(/<body\b([^>]*)>/i,(tag,attrs)=>/\bclass=/.test(attrs)?tag.replace(/class=("|')([^"']*)\1/,(_,q,c)=>`class=${q}${c} ltc-journey-page${q}`):`<body${attrs} class="ltc-journey-page">`);
+ return html;
+}

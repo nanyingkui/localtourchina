@@ -26,7 +26,7 @@ export function renderCityCard(record,lang) {
       <h3>${esc(name)}</h3><p>${esc(record.tip?.[lang])}</p>
       <p class="ind-city-address"${record.pendingLocation?'':' lang="zh"'}>${record.pendingLocation?t.locationPending:esc(record.address)}</p>
       <p class="ind-city-checked">${t.checked} <time datetime="${esc(record.checked)}">${esc(record.checked)}</time></p>
-      <details class="ind-city-details"><summary>${t.details}${images.length?` · ${photoLabel} (${images.length})`:''}</summary>
+      <details class="ind-city-details"><summary>${t.details}${images.length?`<span data-city-photo-count> · ${photoLabel} (<span>${images.length}</span>)</span>`:''}</summary>
         <dl>${fields.map(([label,value])=>`<dt>${label}</dt><dd>${value}</dd>`).join('')}</dl>
         ${images.length?`<div class="ind-city-photos" aria-label="${photoLabel}">${images.map(image=>`<a href="${esc(image.src)}"><img src="${esc(image.src)}" alt="${esc(image.alt)}" width="200" height="130" loading="lazy" decoding="async"></a>`).join('')}</div>`:''}
       </details>

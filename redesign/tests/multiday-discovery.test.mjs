@@ -61,24 +61,27 @@ for (const lang of ['ko', 'zh', 'en']) {
         assert.ok(detail.length > 500, link.pathname + ' is a complete local detail page');
         assert.doesNotMatch(detail, /http-equiv=["']refresh/i, link.pathname + ' avoids an extra redirect');
       }
-      const allCatalog = hrefs(directory, prefix + page).find(url => url.pathname === '/' + prefix + 'products.html');
-      assert.ok(allCatalog, 'the full product catalogue remains directly available');
-      // The compact homepage index opens the multiday category. The richer
-      // comparison page explicitly links to day tours, transport and guides.
-      assert.equal(allCatalog.hash, directory.includes('data-trip-comparison') ? '' : '#packages');
+      const browse = hrefs(directory, prefix + page).find(url => ['trips.html','products.html'].some(file => url.pathname === '/' + prefix + file));
+      assert.ok(browse, 'the directory offers a localized route for further browsing');
+      const footer = [...html.matchAll(/<footer\b[^>]*>([\s\S]*?)<\/footer>/g)].map(match => match[1]).join('\n');
+      const allCatalog = hrefs(footer, prefix + page).find(url => url.pathname === '/' + prefix + 'products.html');
+      assert.ok(allCatalog, 'the full product catalogue remains directly available from the global footer');
+      assert.equal(allCatalog.origin, origin, 'catalogue search stays on the operated site');
       if (lang !== 'ko') assert.doesNotMatch(directory.replace(/<[^>]*>/g, ''), /[가-힣]/, 'customer-facing directory is translated');
     });
   }
 
-  test(prefix + 'homepage offers all multiday trips through both desktop and mobile navigation', () => {
+  test(prefix + 'homepage navigation separates private trips and services with the full catalogue in its footer', () => {
     const html = read(prefix + 'index.html');
-    for (const name of ['desktop-nav', 'mobile-menu']) {
-      const nav = html.match(new RegExp('<(?:nav|details)\\b[^>]*class="' + name + '"[^>]*>([\\s\\S]*?)<\\/(?:nav|details)>'))?.[1];
+    for (const name of ['ltc-nav-desktop', 'ltc-nav-mobile']) {
+      const nav = html.match(new RegExp('<(?:nav|details)\\b[^>]*class="[^"]*\\b' + name + '\\b[^"]*"[^>]*>([\\s\\S]*?)<\\/(?:nav|details)>'))?.[1];
       assert.ok(nav, name);
       const links = hrefs(nav, prefix + 'index.html');
-      assert.ok(links.some(url => url.pathname === '/' + prefix + 'trips.html' && url.hash === '#all-trips'), name + ' all multiday entry');
-      assert.ok(links.some(url => url.pathname === '/' + prefix + 'products.html'), name + ' complete product catalog');
+      assert.ok(links.some(url => url.pathname === '/' + prefix + 'trips.html'), name + ' private-trip entry');
+      assert.ok(links.some(url => url.pathname === '/' + prefix + 'services.html'), name + ' service entry');
     }
+    const footer = [...html.matchAll(/<footer\b[^>]*>([\s\S]*?)<\/footer>/g)].map(match => match[1]).join('\n');
+    assert.ok(hrefs(footer, prefix + 'index.html').some(url => url.pathname === '/' + prefix + 'products.html'), 'complete product search stays directly reachable from the footer');
   });
 
   test(prefix + 'trip selection presents the full directory before featured comparisons', () => {

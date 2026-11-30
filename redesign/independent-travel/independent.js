@@ -7,6 +7,32 @@
   const empty = list.querySelector('[data-ind-empty]');
   const selection = {area:'all',category:'all'};
 
+  // Amap owns its restaurant photographs. Keep a listing usable when a
+  // particular image URL expires; the restaurant's address and map link stay visible.
+  function removeUnavailablePhoto(image) {
+    const card = image.closest('.ind-city-card');
+    if (!card) return;
+    const cover = image.closest('.ind-photo');
+    if (cover) {
+      cover.hidden = true;
+      return;
+    }
+    const gallery = image.closest('.ind-city-photos');
+    if (!gallery) return;
+    image.closest('a').hidden = true;
+    const available = gallery.querySelectorAll('a:not([hidden])').length;
+    gallery.hidden = available === 0;
+    const count = card.querySelector('[data-city-photo-count]');
+    if (count) {
+      count.hidden = available === 0;
+      count.querySelector('span').textContent = String(available);
+    }
+  }
+  for (const image of list.querySelectorAll('.ind-city-card img')) {
+    image.addEventListener('error', () => removeUnavailablePhoto(image), {once:true});
+    if (image.complete && !image.naturalWidth) removeUnavailablePhoto(image);
+  }
+
   function render() {
     let count = 0;
     for (const place of places) {

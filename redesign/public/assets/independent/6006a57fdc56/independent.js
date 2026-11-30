@@ -1,0 +1,62 @@
+(() => {
+  const list = document.querySelector('[data-independent]');
+  if (!list) return;
+  const buttons = [...list.querySelectorAll('[data-ind-filter]')];
+  const places = [...list.querySelectorAll('[data-ind-place]')];
+  const status = list.querySelector('[data-ind-status]');
+  const empty = list.querySelector('[data-ind-empty]');
+  const selection = {area:'all',category:'all'};
+
+  // Amap owns its restaurant photographs. Keep a listing usable when a
+  // particular image URL expires; the restaurant's address and map link stay visible.
+  function removeUnavailablePhoto(image) {
+    const card = image.closest('.ind-city-card');
+    if (!card) return;
+    const cover = image.closest('.ind-photo');
+    if (cover) {
+      cover.hidden = true;
+      return;
+    }
+    const gallery = image.closest('.ind-city-photos');
+    if (!gallery) return;
+    image.closest('a').hidden = true;
+    const available = gallery.querySelectorAll('a:not([hidden])').length;
+    gallery.hidden = available === 0;
+    const count = card.querySelector('[data-city-photo-count]');
+    if (count) {
+      count.hidden = available === 0;
+      count.querySelector('span').textContent = String(available);
+    }
+  }
+  for (const image of list.querySelectorAll('.ind-city-card img')) {
+    image.addEventListener('error', () => removeUnavailablePhoto(image), {once:true});
+    if (image.complete && !image.naturalWidth) removeUnavailablePhoto(image);
+  }
+
+  function render() {
+    let count = 0;
+    for (const place of places) {
+      const inArea = selection.area === 'all' || place.dataset.area === selection.area;
+      const inCategory = selection.category === 'all' || place.dataset.type === selection.category;
+      place.hidden = !inArea || !inCategory;
+      if (!place.hidden) count++;
+    }
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(selection[button.dataset.indFilter] === button.dataset.value));
+    }
+    status.textContent = count+' '+list.dataset.countLabel;
+    empty.hidden = count !== 0;
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      selection[button.dataset.indFilter] = button.dataset.value;
+      render();
+    });
+  }
+  list.querySelector('[data-ind-reset]').addEventListener('click', () => {
+    selection.area = selection.category = 'all';
+    render();
+    buttons[0].focus();
+  });
+})();

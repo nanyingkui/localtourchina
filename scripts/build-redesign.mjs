@@ -38,6 +38,7 @@ run('scripts/build-notebook.mjs', root);
 run('scripts/build-brand-upgrade.mjs', root);
 run('scripts/build-independent-travel.mjs', root);
 run('scripts/build-care.mjs', root);
+run('scripts/build-calm-experience.mjs', root);
 await finalizePublicRelease(root, dist);
 console.log('Public pages generated; quotes and protected administration use the existing runtime.');
 
