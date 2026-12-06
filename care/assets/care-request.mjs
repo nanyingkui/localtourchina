@@ -1,4 +1,4 @@
-import {chinaToday, maxTravelDate} from './care-validation.mjs?v=dc5cb83385df';
+import {chinaToday, maxTravelDate} from './care-validation.mjs?v=b312c89b868e';
 
 export const REQUEST_SERVICES = Object.freeze([
   'mounjaro', 'appointment', 'interpretation', 'pharmacy', 'delivery',
@@ -27,7 +27,13 @@ const requestCopy = {
     },
     city: '방문 도시',
     date: '도움이 필요한 날짜',
+    arrivalDate: '중국 도착일',
+    departureDate: '중국 출국일',
     unknownDate: '아직 미정',
+    pending: '확인 필요',
+    reviewInput: '입력 내용 확인 필요',
+    noMedicine: '해당 문의 없음',
+    peopleFirst: '인원을 확인하면 각 방문객의 규격·수량이 반영됩니다.',
     people: '성인 인원',
     peopleValue: count => `${count}명`,
     travelers: '마운자로 문의 내용 (각 방문객의 희망 사항)',
@@ -53,7 +59,13 @@ const requestCopy = {
     },
     city: '到访城市',
     date: '需要协助的日期',
+    arrivalDate: '抵达中国日期',
+    departureDate: '离开中国日期',
     unknownDate: '尚未确定',
+    pending: '待确认',
+    reviewInput: '请核对输入内容',
+    noMedicine: '不需要此项协助',
+    peopleFirst: '确认人数后，将逐位整理规格与支数。',
     people: '成人人数',
     peopleValue: count => `${count} 人`,
     travelers: 'Mounjaro 希望咨询的规格与支数（按人填写）',
@@ -70,6 +82,13 @@ const requestCopy = {
 };
 
 const text = value => typeof value === 'string' ? value.trim() : '';
+const tripFields = ['arrival_date', 'departure_date', 'dates_unknown'];
+const hasTripDates = value => tripFields.some(key => Object.hasOwn(value, key));
+const isCalendarDate = value => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value < '1900-01-01') return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+};
 
 /** Validate a local draft. Only the returned allowlisted fields may enter its message. */
 export function validateCareRequest(raw, now = new Date()) {
@@ -87,6 +106,28 @@ export function validateCareRequest(raw, now = new Date()) {
     people,
   };
   const errors = {};
+  // Existing single-day callers keep the same normalized shape. The optional
+  // trip dates are local draft fields only; they never imply a reservation.
+  const usesTripDates = hasTripDates(input);
+  if (usesTripDates) {
+    value.arrival_date = text(input.arrival_date);
+    value.departure_date = text(input.departure_date);
+    value.dates_unknown = input.dates_unknown === true;
+    for (const field of ['arrival_date', 'departure_date']) {
+      if (input[field] !== undefined && typeof input[field] !== 'string') errors[field] = 'invalid';
+      else if (value[field] && (!isCalendarDate(value[field]) || value[field] > maxTravelDate(now)
+        || (field === 'departure_date' && value[field] < chinaToday(now)))) errors[field] = 'invalid';
+    }
+    if (input.dates_unknown !== undefined && typeof input.dates_unknown !== 'boolean') {
+      errors.dates_unknown = 'invalid';
+    } else if (value.dates_unknown && (value.arrival_date || value.departure_date)) {
+      errors.dates_unknown = 'conflict';
+    } else if (!value.dates_unknown && !value.arrival_date && !value.departure_date) {
+      errors.dates_unknown = 'required';
+    }
+    if (!errors.arrival_date && !errors.departure_date && value.arrival_date && value.departure_date
+      && value.departure_date < value.arrival_date) errors.departure_date = 'order';
+  }
 
   if (!['ko', 'zh'].includes(value.language)) errors.language = 'invalid';
   if (input.services === undefined || (Array.isArray(input.services) && !submittedServices.length)) {
@@ -139,11 +180,8 @@ export function validateCareRequest(raw, now = new Date()) {
     errors.date = 'invalid';
   } else if (value.date_unknown) {
     if (value.date) errors.date = 'conflict';
-  } else {
-    const parsed = new Date(`${value.date}T00:00:00Z`);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value.date)
-      || Number.isNaN(parsed.getTime())
-      || parsed.toISOString().slice(0, 10) !== value.date
+  } else if (value.date || !usesTripDates) {
+    if (!isCalendarDate(value.date)
       || value.date < chinaToday(now)
       || value.date > maxTravelDate(now)) {
       errors.date = 'invalid';
@@ -155,6 +193,17 @@ export function validateCareRequest(raw, now = new Date()) {
 
 /** Format the value from a successful validation; this neither sends nor saves it. */
 export function formatCareRequest(value) {
+  return renderCareRequest(value);
+}
+
+/** Show an allowlisted local draft before all required inputs are complete. */
+export function formatCareRequestDraft(raw, now = new Date()) {
+  const {value, errors} = validateCareRequest(raw, now);
+  if (!value.services.length || !requestCopy[value.language]) return '';
+  return renderCareRequest(value, {draft: true, errors});
+}
+
+function renderCareRequest(value, {draft = false, errors = {}} = {}) {
   const t = requestCopy[value.language];
   if (!t || !Array.isArray(value.services) || !value.services.length
     || value.services.some(service => !REQUEST_SERVICES.includes(service))) {
@@ -162,16 +211,17 @@ export function formatCareRequest(value) {
   }
   let travelerLines = [];
   if (value.services.includes('mounjaro')) {
-    if (!Array.isArray(value.travelers) || value.travelers.length !== value.people
+    if (!draft && (!Array.isArray(value.travelers) || value.travelers.length !== value.people
       || value.travelers.some(traveler => !traveler || !travelerSpecs.includes(traveler.spec))
-      || value.travelers.every(traveler => traveler.spec === 'none')) {
+      || value.travelers.every(traveler => traveler.spec === 'none'))) {
       throw new TypeError('Validated traveler requests are required.');
     }
+    const travelers = draft && (errors.people || value.travelers?.length !== value.people) ? [] : value.travelers;
     travelerLines = [
       '',
       `${t.travelers}:`,
-      ...value.travelers.flatMap((traveler, index) => {
-        if (traveler.spec === 'none') return [];
+      ...travelers.flatMap((traveler, index) => {
+        if (traveler.spec === 'none') return draft ? [`- ${t.traveler(index + 1)}: ${t.noMedicine}`] : [];
         if (traveler.quantity !== 'unsure'
           && (!Number.isInteger(traveler.quantity) || traveler.quantity < 1 || traveler.quantity > 3)) {
           throw new TypeError('A validated traveler quantity is required.');
@@ -181,18 +231,25 @@ export function formatCareRequest(value) {
         const quantityText = traveler.quantity === 'unsure' ? t.unknownQuantity : t.quantity(traveler.quantity);
         return [`- ${t.traveler(index + 1)}: ${specText} / ${quantityText}`];
       }),
+      ...(!travelers.length ? [t.peopleFirst] : []),
       t.travelerNote,
     ];
   }
+  const dateValue = (field, unknown) => draft && errors[field] && value[field] ? t.reviewInput : value[field] || unknown;
+  const dateLines = hasTripDates(value) ? [
+    `${t.arrivalDate}: ${dateValue('arrival_date', t.unknownDate)}`,
+    `${t.departureDate}: ${dateValue('departure_date', t.unknownDate)}`,
+    ...(value.date || value.date_unknown ? [`${t.date}: ${dateValue('date', t.unknownDate)}`] : []),
+  ] : [`${t.date}: ${dateValue('date', t.unknownDate)}`];
   return [
     '[Local Tour Care]',
     t.greeting,
     '',
     `${t.services}:`,
     ...value.services.map(service => `- ${t.serviceLabels[service]}`),
-    `${t.city}: ${value.city}`,
-    `${t.date}: ${value.date_unknown ? t.unknownDate : value.date}`,
-    `${t.people}: ${t.peopleValue(value.people)}`,
+    `${t.city}: ${draft && errors.city ? (value.city ? t.reviewInput : t.pending) : value.city}`,
+    ...dateLines,
+    `${t.people}: ${draft && errors.people ? t.pending : t.peopleValue(value.people)}`,
     ...travelerLines,
     '',
     t.request,

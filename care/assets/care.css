@@ -111,6 +111,31 @@
 .care-request-person select{font-size:16px;background:#fff}
 .care-request-specs>.care-request-packaging{margin-top:18px;font-size:13px}
 .care-request-specs>.care-request-price{padding:16px;background:#edf3e9;border-radius:9px;margin-top:17px;font-size:14px}
+.care-estimate{margin-top:24px;padding:22px;background:#eff5ec;border:1px solid #bfd1be;border-radius:16px}
+.care-estimate h4{margin:0 0 8px;font-size:17px;font-weight:650;line-height:1.5}
+.care-estimate-intro{font-size:13px;line-height:1.8;color:var(--care-text)}
+.care-estimate-rows{display:grid;gap:10px;margin-top:18px}
+.care-estimate-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:14px;line-height:1.7}
+.care-estimate-row strong{text-align:right;font-weight:600;overflow-wrap:anywhere}
+.care-estimate-sum{display:grid;gap:5px;margin-top:18px;padding-top:17px;border-top:1px solid #c8d8c6}
+.care-estimate-sum>span{font-size:13px;font-weight:600}
+.care-estimate-sum>strong{font-size:clamp(23px,3vw,32px);line-height:1.35;font-weight:700;letter-spacing:-.035em;overflow-wrap:anywhere}
+.care-estimate-status{font-size:13px;line-height:1.8;margin-top:9px;color:var(--care-text)}
+.care-estimate-payment{margin-top:18px;padding:17px 16px;border:1px solid #c8d8c6;border-radius:12px;background:#ffffffb8;min-width:0}
+.care-estimate-payment h5{margin:0 0 13px;font-size:15px;font-weight:650;line-height:1.6}
+.care-estimate-payment dl{display:grid;gap:11px;margin:0}
+.care-estimate-payment dl>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:baseline;gap:8px 13px;min-width:0}
+.care-estimate-payment dt{min-width:0;font-size:13px;line-height:1.7;color:var(--care-text)}
+.care-estimate-payment dd{min-width:0;margin:0;text-align:right}
+.care-estimate-payment dd>strong{display:block;font-size:18px;font-weight:650;line-height:1.55;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.care-estimate-payment-policy{margin-top:14px;padding-top:12px;border-top:1px solid #dce5d9;font-size:12px;line-height:1.85;color:var(--care-text)}
+.care-estimate-scope,.care-estimate-deposit{font-size:13px;line-height:1.85;margin-top:12px;color:var(--care-text)}
+.care-estimate-deposit{font-weight:600;margin-top:6px}
+.care-estimate-note,.care-estimate-date{font-size:12px;line-height:1.85;color:var(--care-muted);margin-top:10px}
+.care-estimate-date{margin-top:7px}
+.care-estimate[data-state=complete]{border-color:#87a98b}
+@media(max-width:400px){.care-estimate{padding:18px 15px}.care-estimate-row{align-items:flex-start;flex-wrap:wrap;gap:3px 12px}.care-estimate-row>strong{margin-left:auto}.care-estimate-sum>strong{font-size:27px}}
+@media(max-width:400px){.care-estimate-payment{padding:15px 12px}.care-estimate-payment dl{gap:14px}.care-estimate-payment dl>div{grid-template-columns:1fr;gap:3px}.care-estimate-payment dd{text-align:left}.care-estimate-payment dd>strong{font-size:21px}.care-estimate-payment-policy{font-size:12px}}
 .care-request-preview{margin-top:28px}
 .care-request-preview>label{display:block;font-size:16px;font-weight:650;margin-bottom:10px}
 .care-request-preview textarea{width:100%;resize:vertical;min-height:210px;padding:16px;border:1px solid #b9cbbd;border-radius:10px;font-size:16px;line-height:1.8;color:var(--care-ink);background:#fbfcfa;font-family:inherit}
@@ -271,4 +296,81 @@ body{-webkit-font-smoothing:antialiased}
  .care-request .care-form-panel{padding:23px 17px}
  .care-inquiry .care-form-grid{grid-template-columns:1fr}
  .care-inquiry .care-field-wide{grid-column:auto}
+}
+
+/* Service delivery, trip timing and institution handoff use the existing Care theme. */
+.care-services{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.care-service{padding:26px 22px}
+.care-service h3{font-size:19px;line-height:1.5}
+.care-service p{font-size:14px;line-height:1.9}
+.care-steps{grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;margin-bottom:0}
+.care-steps h3{font-size:18px;line-height:1.5}
+.care-steps p{font-size:13px;line-height:1.9}
+.care-section-intro{font-size:16px;color:var(--care-text);line-height:1.95;margin-top:17px;max-width:850px}
+.care-delivery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 36px}
+.care-delivery-grid>article{min-width:0;display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 14px;border-top:1px solid var(--care-line);padding-top:22px}
+.care-detail-number{grid-row:1/3;font-size:13px;color:#7b947f;line-height:1.8;padding-top:3px;font-variant-numeric:tabular-nums}
+.care-delivery-grid h3{font-size:19px;line-height:1.5;margin:0 0 10px;font-weight:600}
+.care-delivery-grid p{grid-column:2;font-size:14px;line-height:1.95;color:var(--care-text)}
+.care-faq{border-top:1px solid var(--care-line)}
+.care-faq-list>details,.care-other-pharmacy{border-bottom:1px solid var(--care-line)}
+.care-faq-list summary,.care-other-pharmacy>summary{display:flex;justify-content:space-between;align-items:center;gap:22px;min-height:68px;padding:17px 0;list-style:none;cursor:pointer;font-size:17px;line-height:1.6;font-weight:550}
+.care-faq-list summary::-webkit-details-marker,.care-other-pharmacy>summary::-webkit-details-marker,.care-optional-date>summary::-webkit-details-marker{display:none}
+.care-faq-list summary>span,.care-other-pharmacy>summary>span{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border:1px solid #d8e0d5;border-radius:50%;font-size:18px;font-weight:400;color:var(--care-green)}
+.care-faq-list details[open] summary>span,.care-other-pharmacy[open]>summary>span{transform:rotate(45deg)}
+.care-faq-list details>p,.care-other-pharmacy>div{padding:0 48px 23px 0;max-width:900px;font-size:14px;line-height:1.95;color:var(--care-text)}
+.care-other-pharmacy{margin-top:18px;border:1px solid var(--care-line);border-radius:18px;padding-inline:22px;background:#fafbf8}
+.care-other-pharmacy>summary{font-size:15px;min-height:60px}
+.care-other-pharmacy .care-text-link{margin-top:10px}
+.care-faq .care-section-heading{margin-bottom:16px}
+.care-intake{margin-block:28px;padding:22px;border:1px solid var(--care-line);border-radius:18px;background:#fafbf8}
+.care-intake h3{font-size:18px;font-weight:600;line-height:1.6;margin-top:9px}
+.care-intake dl{display:grid;gap:18px;margin:20px 0 0}
+.care-intake dt{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;line-height:1.6;margin-bottom:7px}
+.care-intake dt>span{font-size:12px;color:#7b947f;font-weight:500}
+.care-intake dd{margin:0;font-size:13px;line-height:1.9;color:var(--care-text)}
+.care-trip-note{margin-top:-8px}
+.care-request .care-trip-note>.care-field-help{margin-top:0}
+.care-request .care-trip-note .care-date-check{font-size:13px;min-height:44px;align-items:center;margin-top:6px}
+.care-optional-date{border-top:1px solid var(--care-line)}
+.care-optional-date>summary{min-height:48px;display:flex;align-items:center;gap:10px;padding-block:12px;cursor:pointer;list-style:none;font-size:13px;line-height:1.7;color:var(--care-muted)}
+.care-optional-date>summary::before{content:'＋';color:var(--care-green);font-size:17px}
+.care-optional-date[open]>summary::before{content:'−'}
+.care-optional-date>.care-field{padding:10px 0}
+.care-privacy-document{max-width:760px;padding-block:46px 60px}
+.care-privacy-document h1{font-size:clamp(30px,4vw,42px);line-height:1.35;font-weight:650;letter-spacing:-.035em;margin-top:24px}
+.care-privacy-document>.care-lead{margin-block:24px;max-width:none}
+.care-privacy-document>.care-eyebrow{margin-bottom:24px}
+.care-privacy-document section.care-section{padding-block:24px;border-top:1px solid var(--care-line)}
+.care-privacy-document .care-section h2{font-size:20px;line-height:1.5;margin-bottom:12px}
+.care-privacy-document .care-section p{font-size:14px;line-height:1.95;color:var(--care-text)}
+.care-privacy-document nav{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:24px}
+@media(max-width:1020px){
+ .care-services{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ .care-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:25px}
+ .care-delivery-grid{gap:25px}
+}
+@media(max-width:760px){
+ .care-services{grid-template-columns:1fr;gap:0}
+ .care-service{border:0;border-radius:0;background:#fff;border-top:1px solid var(--care-line);padding:22px 0;grid-template-columns:28px minmax(0,1fr);gap:0 15px}
+ .care-service .care-icon{width:27px;height:27px;margin-top:2px}
+ .care-service h3{font-size:19px;margin:0 0 9px}
+ .care-service p{font-size:14px;line-height:1.9}
+ .care-steps{grid-template-columns:1fr;gap:21px}
+ .care-steps h3{font-size:18px}
+ .care-steps p{font-size:14px;line-height:1.9}
+ .care-section-intro{font-size:14px;line-height:1.9}
+ .care-delivery-grid{grid-template-columns:1fr;gap:23px}
+ .care-delivery-grid>article{padding-top:20px;gap:0 11px}
+ .care-delivery-grid h3{font-size:18px}
+ .care-faq-list summary{font-size:16px;gap:15px;padding-block:18px}
+ .care-faq-list details>p,.care-other-pharmacy>div{padding-right:0;font-size:14px;line-height:1.9}
+ .care-other-pharmacy{padding-inline:18px}
+ .care-other-pharmacy>summary{font-size:14px;gap:14px}
+ .care-intake{padding:21px;margin-bottom:23px}
+ .care-intake h3{font-size:18px}
+ .care-intake dl{gap:15px}
+ .care-privacy-document{padding-block:30px 42px}
+ .care-privacy-document h1{font-size:30px}
+ .care-privacy-document .care-section h2{font-size:19px}
 }

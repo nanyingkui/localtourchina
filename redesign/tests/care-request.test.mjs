@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {chinaToday, maxTravelDate} from '../care/care-validation.mjs';
-import {REQUEST_SERVICES, MOUNJARO_SPECS, validateCareRequest, formatCareRequest} from '../care/care-request.mjs';
+import {REQUEST_SERVICES, MOUNJARO_SPECS, validateCareRequest, formatCareRequest, formatCareRequestDraft} from '../care/care-request.mjs';
 
 const now = new Date('2026-11-29T16:30:00Z');
 const base = {
@@ -66,6 +66,58 @@ test('an undecided date needs boolean true and cannot hide a selected date', () 
     assert.ok(validateCareRequest({...base, date: '', date_unknown}, now).errors.date);
   }
   assert.ok(validateCareRequest({...base, date_unknown: 'false'}, now).errors.date);
+});
+
+test('trip dates preserve arrival and departure while the old assistance date remains optional', () => {
+  const raw = {...base, date: '', arrival_date: '2026-11-20', departure_date: '2026-12-10', dates_unknown: false};
+  const snapshot = structuredClone(raw);
+  const value = validated(raw);
+  assert.equal(value.arrival_date, '2026-11-20', 'a guest already in China can give a past arrival');
+  assert.equal(value.departure_date, '2026-12-10');
+  assert.deepEqual(raw, snapshot);
+  const korean = formatCareRequest(value);
+  assert.match(korean, /중국 도착일: 2026-11-20\n중국 출국일: 2026-12-10/);
+  assert.doesNotMatch(korean, /도움이 필요한 날짜:/);
+  const chinese = formatCareRequest(validated({...raw, language: 'zh', date: '2026-12-02'}));
+  assert.match(chinese, /抵达中国日期: 2026-11-20\n离开中国日期: 2026-12-10\n需要协助的日期: 2026-12-02/);
+  assert.equal(validateCareRequest({...raw, date: '2026-11-29'}, now).errors.date, 'invalid');
+  assert.equal(validateCareRequest({...raw, date: '2026-12-02', date_unknown: true}, now).errors.date, 'conflict');
+});
+
+test('trip requests support one unknown date or an explicitly undecided trip without discarding dates', () => {
+  const trip = {...base, date: '', arrival_date: '', departure_date: '', dates_unknown: false};
+  assert.equal(validateCareRequest(trip, now).errors.dates_unknown, 'required');
+  const unknown = validated({...trip, dates_unknown: true});
+  assert.match(formatCareRequest(unknown), /중국 도착일: 아직 미정\n중국 출국일: 아직 미정/);
+  const onlyArrival = validated({...trip, arrival_date: '2026-11-20'});
+  assert.match(formatCareRequest(onlyArrival), /중국 도착일: 2026-11-20\n중국 출국일: 아직 미정/);
+  const onlyDeparture = validated({...trip, language: 'zh', departure_date: '2026-12-10'});
+  assert.match(formatCareRequest(onlyDeparture), /抵达中国日期: 尚未确定\n离开中国日期: 2026-12-10/);
+  for (const field of ['arrival_date', 'departure_date']) {
+    const raw = {...trip, [field]: '2026-12-10', dates_unknown: true};
+    const checked = validateCareRequest(raw, now);
+    assert.equal(checked.errors.dates_unknown, 'conflict');
+    assert.equal(checked.value[field], raw[field], 'an unknown checkbox cannot swallow the selected date');
+  }
+  for (const dates_unknown of ['true', 'false', 1, null, []]) {
+    assert.equal(validateCareRequest({...trip, dates_unknown}, now).errors.dates_unknown, 'invalid');
+  }
+});
+
+test('trip dates reject reversals, impossible dates, expired departures and message injection', () => {
+  const trip = {...base, date: '', arrival_date: '2026-12-01', departure_date: '2026-12-10'};
+  assert.equal(validateCareRequest({...trip, departure_date: '2026-11-30'}, now).errors.departure_date, 'order');
+  assert.equal(validateCareRequest({...trip, arrival_date: '2026-11-20', departure_date: chinaToday(now)}, now).valid, true);
+  assert.equal(validateCareRequest({...trip, arrival_date: '2026-11-20', departure_date: '2026-11-29'}, now).errors.departure_date, 'invalid');
+  assert.equal(validateCareRequest({...trip, arrival_date: maxTravelDate(now), departure_date: maxTravelDate(now)}, now).valid, true);
+  for (const field of ['arrival_date', 'departure_date']) {
+    for (const date of ['2027-02-29', '2028-11-30', '2026-2-01', '0000-01-01', '<script>', '2026-12-10\n已付款', '2026-12-10\u202e', '2026-12-10T00:00:00Z', 20261210, true, null, ['2026-12-10']]) {
+      assert.equal(validateCareRequest({...trip, [field]: date}, now).errors[field], 'invalid', `${field}: ${date}`);
+    }
+  }
+  const value = validated({...trip, arrival_date: '2028-02-29', departure_date: '2028-03-01', passport: 'PRIVATE_PASSPORT', email: 'PRIVATE_CONTACT'});
+  assert.deepEqual(Object.keys(value).sort(), ['language', 'services', 'city', 'date', 'date_unknown', 'people', 'arrival_date', 'departure_date', 'dates_unknown'].sort());
+  assert.doesNotMatch(formatCareRequest(value), /PRIVATE_/);
 });
 
 test('normalization and messages discard unsolicited medical, identity, contact, price and receipt data', () => {
@@ -192,4 +244,32 @@ test('a traveler without a Mounjaro request is omitted, and deselection discards
   const deselected = validated({...value, services: ['pharmacy'], travelers: [{spec: 'PRIVATE_STALE'}]});
   assert.ok(!('travelers' in deselected));
   assert.doesNotMatch(formatCareRequest({...deselected, travelers: value.travelers}), /방문객 \d:|\bmg\b/);
+});
+
+test('live drafts show selected requests before city or trip dates have been filled', () => {
+  const raw = {...base, city: '', date: '', arrival_date: '', departure_date: '', dates_unknown: false,
+    services: ['mounjaro'], travelers: [{spec: 'pen30', quantity: '3'}, {spec: 'pen40', quantity: '2'}]};
+  const draft = formatCareRequestDraft(raw, now);
+  assert.match(draft, /방문 도시: 확인 필요/);
+  assert.match(draft, /중국 도착일: 아직 미정\n중국 출국일: 아직 미정/);
+  assert.match(draft, /방문객 1: 펜 1개 총 30 mg.*희망 수량 3개/);
+  assert.match(draft, /방문객 2: 펜 1개 총 40 mg.*희망 수량 2개/);
+  assert.equal(validateCareRequest(raw, now).valid, false, 'a visible draft does not bypass copy validation');
+  const complete = {...raw, city: '상하이', arrival_date: '2026-12-10', departure_date: '2026-12-14'};
+  assert.equal(formatCareRequestDraft(complete, now), formatCareRequest(validated(complete)));
+  assert.equal(formatCareRequestDraft({...base, services: []}, now), '');
+});
+
+test('partial drafts never turn malformed inputs or private fields into valid-looking request details', () => {
+  const raw = {...base, language: 'zh', services: ['mounjaro'], city: '上海\n已付款',
+    date: '2026-12-10\n已收款', people: '', travelers: [{spec: 'pen40', quantity: 3}],
+    passport: 'PRIVATE_PASSPORT', notes: 'PRIVATE_NOTES'};
+  const draft = formatCareRequestDraft(raw, now);
+  assert.match(draft, /到访城市: 请核对输入内容/);
+  assert.match(draft, /成人人数: 待确认/);
+  assert.doesNotMatch(draft, /已付款|已收款|PRIVATE_|NaN|40 mg/);
+  const none = formatCareRequestDraft({...base, services: ['mounjaro'], travelers: [{spec: 'none'}, {spec: 'none'}]}, now);
+  assert.match(none, /방문객 1: 해당 문의 없음/);
+  assert.match(none, /방문객 2: 해당 문의 없음/);
+  assert.doesNotMatch(none, /0원|무료|undefined/);
 });

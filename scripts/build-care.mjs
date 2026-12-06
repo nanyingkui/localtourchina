@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {renderCarePage,CARE_KAKAO_URL} from '../redesign/care/render.mjs';
+import {renderCarePrivacy} from '../redesign/care/privacy.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const source=path.join(root,'redesign/care');
@@ -16,16 +17,21 @@ function emit(relative,contents){
  }
  manifest.add(relative);
 }
-const assets=['care.css','care-form.mjs','care-validation.mjs','care-request.mjs','care-handoff.mjs','care-chat-handoff.mjs'];
-const sourceFor=name=>name==='care-chat-handoff.mjs'?path.join(root,'redesign/src/chat-handoff.mjs'):path.join(source,name);
+const assets=['care.css','care-form.mjs','care-validation.mjs','care-request.mjs','care-handoff.mjs','care-chat-handoff.mjs','care-pricing.mjs'];
+const sourceFor=name=>name==='care-chat-handoff.mjs'?path.join(root,'redesign/src/chat-handoff.mjs'):name==='care-pricing.mjs'?path.join(root,'redesign/public/assets/care-pricing.mjs'):path.join(source,name);
 const hash=crypto.createHash('sha256');
-for(const name of ['render.mjs',...assets])hash.update(fs.readFileSync(sourceFor(name)));
+for(const name of ['render.mjs','privacy.mjs',...assets])hash.update(fs.readFileSync(sourceFor(name)));
 const version=hash.digest('hex').slice(0,12);
 for(const name of assets){
  let text=fs.readFileSync(sourceFor(name),'utf8');
+ text=text.replaceAll("'../public/assets/care-pricing.mjs'",`'./care-pricing.mjs?v=${version}'`);
  for(const dependency of assets.filter(file=>file.endsWith('.mjs')))text=text.replaceAll(`'./${dependency}'`,`'./${dependency}?v=${version}'`);
  emit('care/assets/'+name,text);
 }
+// The public estimate and existing staff quote share one source of customer
+// reference tiers. No supplier costs, margins or customer records are emitted.
+emit('assets/care-pricing.mjs',fs.readFileSync(sourceFor('care-pricing.mjs'),'utf8'));
+emit('assets/admin-care-quote.mjs',fs.readFileSync(path.join(root,'redesign/public/assets/admin-care-quote.mjs'),'utf8').replaceAll("'./care-pricing.mjs'",`'./care-pricing.mjs?v=${version}'`));
 for(const language of ['ko','zh']){
  const html=renderCarePage(language)
   .replaceAll('/care/assets/care.css"',`/care/assets/care.css?v=${version}"`)
@@ -36,6 +42,8 @@ for(const language of ['ko','zh']){
  const integrationCheck=html.replaceAll(`href="${CARE_KAKAO_URL}"`,'');
  if(/googletagmanager|google-analytics|kakao\.com|chatgpt|type="file"|\/signin-with-chatgpt|\/api\//i.test(integrationCheck))throw Error('Care contains an unsupported public integration');
  emit(language==='zh'?'care/zh/index.html':'care/index.html',html);
+ const privacy=renderCarePrivacy(language).replaceAll('/care/assets/care.css"',`/care/assets/care.css?v=${version}"`);
+ emit(language==='zh'?'care/zh/privacy/index.html':'care/privacy/index.html',privacy);
 }
 fs.writeFileSync(manifestPath,JSON.stringify([...manifest].sort(),null,2)+'\n');
-console.log(`Care public consultation: 2 languages; version ${version}; original inquiry ledger.`);
+console.log(`Care public consultation and privacy: 2 languages; version ${version}; original inquiry ledger.`);
