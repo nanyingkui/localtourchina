@@ -1,7 +1,7 @@
-import {validateCareRequest, formatCareRequest, formatCareRequestDraft} from './care-request.mjs?v=b312c89b868e';
-import {chinaToday, maxTravelDate} from './care-validation.mjs?v=b312c89b868e';
-import {copyChannelBrief, copyInquiryAndOpenChat} from './care-chat-handoff.mjs?v=b312c89b868e';
-import {evaluateCareEstimate, evaluateCarePayment, CARE_QUOTE_DATE, CARE_RESERVATION_PER_PERSON_KRW} from './care-pricing.mjs?v=b312c89b868e';
+import {validateCareRequest, formatCareRequest, formatCareRequestDraft} from './care-request.mjs?v=37df75cd9e0a';
+import {chinaToday, maxTravelDate} from './care-validation.mjs?v=37df75cd9e0a';
+import {copyChannelBrief, copyInquiryAndOpenChat} from './care-chat-handoff.mjs?v=37df75cd9e0a';
+import {evaluateCareEstimate, evaluateCarePayment, CARE_QUOTE_DATE, CARE_RESERVATION_PER_PERSON_KRW} from './care-pricing.mjs?v=37df75cd9e0a';
 
 const messages = {
  ko: {
@@ -259,10 +259,10 @@ export function bindCareHandoff(doc = document, {
   try {
    const result = openChat ? await copyAndOpen(snapshot) : {copied: await copyOnly(snapshot), opened: false};
    if (!result.copied) {
-    message(t.copyFailed, true); preview.focus(); preview.select();
+    message(t.copyFailed, true); { const disclosure = preview.closest?.('details'); if (disclosure) disclosure.open = true; preview.focus(); preview.select(); }
    } else message(openChat ? (result.opened ? t.opening : t.openFailed) : t.copied);
   } catch {
-   message(t.copyFailed, true); preview.focus(); preview.select();
+   message(t.copyFailed, true); { const disclosure = preview.closest?.('details'); if (disclosure) disclosure.open = true; preview.focus(); preview.select(); }
   } finally {
    controls.forEach((input, index) => { input.disabled = disabled[index]; });
    busy = false; form.removeAttribute('aria-busy');
@@ -283,4 +283,18 @@ export function bindCareHandoff(doc = document, {
  return {update};
 }
 
-if (typeof document !== 'undefined') bindCareHandoff();
+if (typeof document !== 'undefined') {
+ bindCareHandoff();
+ for (const link of document.querySelectorAll('a[href="#medicine-info"]')) {
+  link.addEventListener('click', () => {
+   const detail = document.getElementById('medicine-info');
+   if (detail) detail.open = true;
+  });
+ }
+ for (const link of document.querySelectorAll('[data-care-open-email]')) {
+  link.addEventListener('click', () => {
+   const section = document.querySelector('.care-email-fallback');
+   if (section) section.open = true;
+  });
+ }
+}

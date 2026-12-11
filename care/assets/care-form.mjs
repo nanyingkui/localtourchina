@@ -1,4 +1,4 @@
-import {validateCareInput,validReceipt,chinaToday,maxTravelDate} from './care-validation.mjs?v=b312c89b868e';
+import {validateCareInput,validReceipt,chinaToday,maxTravelDate} from './care-validation.mjs?v=37df75cd9e0a';
 
 const form=document.getElementById('care-inquiry-form');
 const language=document.documentElement.lang.startsWith('zh')?'zh':'ko';

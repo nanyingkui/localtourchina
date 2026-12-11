@@ -20,7 +20,7 @@ function emit(relative,contents){
 const assets=['care.css','care-form.mjs','care-validation.mjs','care-request.mjs','care-handoff.mjs','care-chat-handoff.mjs','care-pricing.mjs'];
 const sourceFor=name=>name==='care-chat-handoff.mjs'?path.join(root,'redesign/src/chat-handoff.mjs'):name==='care-pricing.mjs'?path.join(root,'redesign/public/assets/care-pricing.mjs'):path.join(source,name);
 const hash=crypto.createHash('sha256');
-for(const name of ['render.mjs','privacy.mjs',...assets])hash.update(fs.readFileSync(sourceFor(name)));
+for(const name of ['render.mjs','workflow.mjs','privacy.mjs',...assets])hash.update(fs.readFileSync(sourceFor(name)));
 const version=hash.digest('hex').slice(0,12);
 for(const name of assets){
  let text=fs.readFileSync(sourceFor(name),'utf8');

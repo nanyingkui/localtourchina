@@ -259,10 +259,10 @@ export function bindCareHandoff(doc = document, {
   try {
    const result = openChat ? await copyAndOpen(snapshot) : {copied: await copyOnly(snapshot), opened: false};
    if (!result.copied) {
-    message(t.copyFailed, true); preview.focus(); preview.select();
+    message(t.copyFailed, true); { const disclosure = preview.closest?.('details'); if (disclosure) disclosure.open = true; preview.focus(); preview.select(); }
    } else message(openChat ? (result.opened ? t.opening : t.openFailed) : t.copied);
   } catch {
-   message(t.copyFailed, true); preview.focus(); preview.select();
+   message(t.copyFailed, true); { const disclosure = preview.closest?.('details'); if (disclosure) disclosure.open = true; preview.focus(); preview.select(); }
   } finally {
    controls.forEach((input, index) => { input.disabled = disabled[index]; });
    busy = false; form.removeAttribute('aria-busy');
@@ -283,4 +283,18 @@ export function bindCareHandoff(doc = document, {
  return {update};
 }
 
-if (typeof document !== 'undefined') bindCareHandoff();
+if (typeof document !== 'undefined') {
+ bindCareHandoff();
+ for (const link of document.querySelectorAll('a[href="#medicine-info"]')) {
+  link.addEventListener('click', () => {
+   const detail = document.getElementById('medicine-info');
+   if (detail) detail.open = true;
+  });
+ }
+ for (const link of document.querySelectorAll('[data-care-open-email]')) {
+  link.addEventListener('click', () => {
+   const section = document.querySelector('.care-email-fallback');
+   if (section) section.open = true;
+  });
+ }
+}
