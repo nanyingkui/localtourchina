@@ -203,5 +203,15 @@
  addEventListener('popstate',syncReviewTitle);
  // The original script builds #review before deferred context loading on a reload.
  // Reuse its local review handler after updating wishes; this never submits an inquiry.
+ if(p && !customScope){
+  // Enter review only after the plan, party and price have been applied.
+  // A slow script load must never expose a generic, unpriced message.
+  if(location.hash==='#quote-review' && requestedValid && Number(requestedParty)>=2 &&
+     Number(requestedParty)<=10 && reviewQuote && form.checkValidity()){
+   history.replaceState(history.state,'',location.pathname+location.search+'#review');
+  }
+  const edit=document.querySelector('#edit-top');
+  if(edit)edit.textContent=t('날짜·인원·요청 수정','修改日期、人数和需求','Edit dates, guests & requests');
+ }
  if(location.hash==='#review')dispatchEvent(new PopStateEvent('popstate'));
 })();

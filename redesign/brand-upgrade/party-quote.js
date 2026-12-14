@@ -114,6 +114,13 @@
       }
       if(n!==4 || link.matches('[data-plan-inquiry],[data-home-planner-inquiry]') || new URLSearchParams(location.search).has('partySize')) url.searchParams.set('partySize', n);
       else url.searchParams.delete('partySize');
+      // A priced group can review the prepared enquiry immediately. Keep
+      // open-ended quotes and custom itineraries on the editable form.
+      if(link.matches('[data-plan-inquiry],[data-home-planner-inquiry]') &&
+         url.pathname.endsWith('/consultation.html') && url.searchParams.get('trip')==='custom' &&
+         !url.searchParams.has('route') && !url.searchParams.has('hotel')){
+        url.hash=n>=2 && n<=10 ? 'quote-review' : '';
+      }
       if(url.href!==link.href) link.href=url.pathname+url.search+url.hash;
     }
   }

@@ -1,0 +1,241 @@
+(() => {
+  const picker = document.querySelector('[data-party-size]');
+  const rates = document.querySelector('[data-party-rates]');
+  if (!picker || !rates) return;
+  const table = JSON.parse(rates.textContent);
+  const lang = document.documentElement.lang.split('-')[0];
+  const local = (ko, zh, en) => ({ko, zh, en})[lang];
+  const home = document.querySelector('[data-home-planner]');
+  const range = document.querySelector('[data-product-range]');
+  const homePlans = home ? JSON.parse(home.querySelector('[data-home-planner-data]').textContent).plans : null;
+  const fares = document.querySelector('[data-fare-picker]');
+  const initial = new URLSearchParams(location.search).get('partySize');
+  const valid = value => /^(?:[1-9]|10|11)$/.test(value);
+  const format = n => local((n/10000)+'만 원', (n/10000)+'万韩元', 'KRW '+n.toLocaleString('en-US'));
+  function update() {
+    const n = Number(picker.value);
+    const nights = home?.dataset.selectedNights || range?.querySelector('[data-plan-duration][aria-pressed=true]')?.dataset.planDuration || 4;
+    const selected = home?.dataset.selectedTier || range?.querySelector('[data-plan-tier][aria-pressed=true]')?.dataset.planTier || 'select';
+    const who = n === 11 ? local('11명 이상','11人及以上','11+ guests') : local(n+'명',n+'人',n+(n===1?' guest':' guests'));
+    const rooms = n===4 ? local('2인실 2개','2间双人房','2 twin/double rooms') : local('2인 1실 기준','按双人入住','Twin sharing');
+    const basis = who+' · '+rooms+' · '+local('일반 시즌 · 1인 요금','常规日期 · 每人价格','Regular dates · per person');
+    const enquire = local('인원별 견적 문의','按人数询价','Request a group quote');
+    function quote(tier, duration=nights) {
+      const unit = table[duration][tier][n];
+      if (!unit) return {short: enquire, total: who+' · '+enquire};
+      return {short: format(unit), total: who+' · '+local('일행 합계 ','整团合计 ','Group total ')+format(unit*n)};
+    }
+    for(const label of document.querySelectorAll('[data-duration-rate]')){
+      const duration=label.dataset.durationRate;
+      const price=quote(selected,duration);
+      const tierName={classic:'Classic',select:'Select',premium:'Premium'}[selected];
+      const amount=price.short===enquire ? enquire : local('1인 ','每人 ','Per person ')+price.short;
+      label.textContent=[tierName,who,amount].join(' · ');
+      const link=label.closest('a');
+      const url=new URL(link.href,location.href);
+      url.searchParams.set('tier',selected);
+      url.searchParams.set('partySize',n);
+      link.href=url.pathname+url.search+url.hash;
+    }
+    for (const el of document.querySelectorAll('[data-tier-price],[data-party-tier]')) {
+      el.textContent = quote(el.dataset.tierPrice || el.dataset.partyTier).short;
+    }
+    for(const link of document.querySelectorAll('[data-hotel-inquiry]')){
+      const url = new URL(link.href,location.href);
+      url.searchParams.set('planNights',nights);
+      url.searchParams.set('planTier',selected);
+      url.searchParams.set('partySize',n);
+      link.href=url.pathname+url.search;
+    }
+    for(const link of document.querySelectorAll('[data-classic-route]')){
+      const url = new URL(link.href,location.href);
+      url.searchParams.set('partySize',n);
+      link.href=url.pathname+url.search+url.hash;
+      const price = link.querySelector('[data-classic-route-price]');
+      const unit = table[price.dataset.classicRoutePrice].classic[n];
+      price.textContent = unit
+        ? who+' · '+local('1인 ','每人 ','Per person ')+format(unit)+' · '+local('합계 ','整团 ','Group ')+format(unit*n)
+        : who+' · '+enquire;
+    }
+    const selectedQuote = quote(selected);
+    if(fares){
+      fares.querySelectorAll('[data-group-count]').forEach(button=>{
+        button.setAttribute('aria-pressed',String(Number(button.dataset.groupCount)===n));
+      });
+      for(const button of fares.querySelectorAll('[data-fare-tier]')){
+        const {fareNights, fareTier, fareLabel}=button.dataset;
+        const value=table[fareNights][fareTier][n];
+        const price=value?format(value):local('문의','询价','Ask');
+        button.textContent=lang==='en' ? price.replace(/^KRW /,'') : price;
+        button.setAttribute('aria-label',fareLabel+' · '+who+' · '+price);
+        button.setAttribute('aria-pressed',String(fareNights===String(nights)&&fareTier===selected));
+      }
+      const choice=fares.querySelector('[data-fare-tier][aria-pressed="true"]');
+      const result=fares.querySelector('[data-fare-total]');
+      const feature=fares.querySelector('[data-fare-value]');
+      const row=table[nights];
+      const compare=selected==='select'?'classic':selected==='premium'?'select':null;
+      const extra=compare && row[selected][n] && row[compare][n] ? (row[selected][n]-row[compare][n])*n : 0;
+      const name=compare && fares.querySelector('[data-series="'+compare+'"]').textContent;
+      const count=Number(nights)-1;
+      const features={
+        classic:local('한국어 가이드 · 전용 차량 · VIP석 공연','韩语导游 · 独立用车 · VIP 演出','Korean-speaking guide · Private vehicle · VIP show'),
+        select:local('식사 '+count+'회 업그레이드 · 90분 마사지 1회','升级 '+count+' 餐 · 90 分钟按摩 1 次',count+' upgraded meals · One 90-minute massage'),
+        premium:local('포함 식사 모두 업그레이드 · 80분 마사지 2회','所含正餐全部升级 · 80 分钟按摩 2 次','All included main meals upgraded · Two 80-minute massages')
+      };
+      const difference=extra>0?local(name+'보다 일행 전체 '+format(extra)+' 추가','比'+name+'整团多 '+format(extra),format(extra)+' more than '+name+' for the group'):'';
+      feature.textContent=[difference,features[selected]].filter(Boolean).join(' · ');
+      const summary=choice.dataset.fareLabel+'\n'+selectedQuote.total;
+      if(result.textContent!==summary){
+        const title=document.createElement('span');
+        title.textContent=choice.dataset.fareLabel;
+        const totalLine=document.createElement('span');
+        totalLine.className='lt-total-line';
+        totalLine.textContent=selectedQuote.total;
+        result.replaceChildren(title,document.createTextNode('\n'),totalLine);
+        fares.querySelector('[data-copy-status]').textContent='';
+        fares.querySelector('[data-copy-fallback]').hidden=true;
+      }
+    }
+    document.querySelectorAll('[data-party-basis]').forEach(el => el.textContent=basis);
+    document.querySelectorAll('[data-party-total]').forEach(el => el.textContent=selectedQuote.total);
+    const homeRate = home?.querySelector('[data-home-planner-rate]');
+    if (homeRate) {
+      const plan = homePlans[nights+'-'+selected];
+      homeRate.textContent = [selectedQuote.total, plan.rateNote].filter(Boolean).join(' · ');
+    }
+    if(range) range.querySelector('[data-party-basis]').textContent = basis+' · '+selectedQuote.total.split(' · ').slice(1).join(' · ');
+    for (const link of document.querySelectorAll('[data-home-planner-detail],[data-home-planner-inquiry],[data-plan-inquiry],[data-series-search],.series-catalog>a,.pr-text-link,[data-private-service-link],[data-journey-language]')) {
+      const url = new URL(link.href, location.href);
+      if (!/(index|products|trips|zhangjiajie-select-4n5d|consultation)\.html$/.test(url.pathname) && !/\/$/.test(url.pathname)) continue;
+      if(home && link.hasAttribute('data-journey-language')){
+        url.searchParams.set('duration', nights);
+        url.searchParams.set('tier', selected);
+      }
+      if(n!==4 || link.matches('[data-plan-inquiry],[data-home-planner-inquiry]') || new URLSearchParams(location.search).has('partySize')) url.searchParams.set('partySize', n);
+      else url.searchParams.delete('partySize');
+      // A priced group can review the prepared enquiry immediately. Keep
+      // open-ended quotes and custom itineraries on the editable form.
+      if(link.matches('[data-plan-inquiry],[data-home-planner-inquiry]') &&
+         url.pathname.endsWith('/consultation.html') && url.searchParams.get('trip')==='custom' &&
+         !url.searchParams.has('route') && !url.searchParams.has('hotel')){
+        url.hash=n>=2 && n<=10 ? 'quote-review' : '';
+      }
+      if(url.href!==link.href) link.href=url.pathname+url.search+url.hash;
+    }
+  }
+  function restore() {
+    const value = new URLSearchParams(location.search).get('partySize');
+    picker.value = valid(value) ? value : '4';
+    if(home?.dataset.homePlannerReady==='true'){
+      const q=new URLSearchParams(location.search);
+      const duration=q.get('duration'), tier=q.get('tier');
+      const stay=['3','4','5'].includes(duration)?duration:'4';
+      const level=['classic','select','premium'].includes(tier)?tier:'select';
+      if(home.dataset.selectedNights!==stay||home.dataset.selectedTier!==level){
+        home.querySelector('[data-home-planner-nights][value="'+stay+'"]').checked=true;
+        const radio=home.querySelector('[data-home-planner-tier][value="'+level+'"]');
+        radio.checked=true;
+        radio.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+    }
+    update();
+  }
+  if(valid(initial)) picker.value=initial;
+  if(fares){
+    fares.addEventListener('click',event=>{
+      const choice=event.target.closest('button');
+      if(!choice || choice.hasAttribute('data-copy-plan'))return;
+      const {groupCount,fareNights,fareTier}=choice.dataset;
+      if(groupCount){
+        picker.value=groupCount;
+        picker.dispatchEvent(new Event('change',{bubbles:true}));
+      }else if(home){
+        home.querySelector('[data-home-planner-nights][value="'+fareNights+'"]').checked=true;
+        const radio=home.querySelector('[data-home-planner-tier][value="'+fareTier+'"]');
+        radio.checked=true;
+        radio.dispatchEvent(new Event('change',{bubbles:true}));
+      }else{
+        range.dispatchEvent(new CustomEvent('trip:choose',{detail:{nights:fareNights,tier:fareTier}}));
+      }
+      update();
+      // A choice reveals the next action even on narrow phones without a second tap.
+      const next=groupCount ? fares.querySelector('table') : (home||range).querySelector('.wl-planner-actions,.pr-bottom');
+      if(next && next.getBoundingClientRect().bottom > window.innerHeight-16){
+        next.scrollIntoView({block:'nearest',behavior:'instant'});
+      }
+    });
+    fares.querySelector('[data-copy-plan]').addEventListener('click',async()=>{
+      const choice=fares.querySelector('[data-fare-tier][aria-pressed="true"]');
+      const status=fares.querySelector('[data-copy-status]');
+      const fallback=fares.querySelector('[data-copy-fallback]');
+      const total=fares.querySelector('[data-fare-total]').textContent;
+      const trip=new URL((lang==='ko'?'/':'/'+lang+'/')+'trips.html',location.origin);
+      trip.searchParams.set('duration',choice.dataset.fareNights);
+      trip.searchParams.set('tier',choice.dataset.fareTier);
+      trip.searchParams.set('partySize',picker.value);
+      trip.hash='selected-plan';
+      const unit=table[choice.dataset.fareNights][choice.dataset.fareTier][picker.value];
+      const perPerson=unit?local('1인 ','每人 ','Per person ')+format(unit):'';
+      const message=[local('여행 예상 요금','参考团费','Estimated trip price'),total,perPerson,
+        fares.querySelector('[data-fare-value]').textContent,
+        fares.querySelector('.lt-fare-guidance span').textContent,
+        fares.querySelector('small.lt-fare-note').textContent,trip.href].filter(Boolean).join('\n');
+      let timer;
+      try{
+        await Promise.race([
+          navigator.clipboard.writeText(message),
+          new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('clipboard_timeout')),5000);})
+        ]);
+        if(total!==fares.querySelector('[data-fare-total]').textContent)return;
+        fallback.hidden=true;
+        status.textContent=local('요금과 일정 링크를 복사했어요.','已复制价格与行程链接。','Price and trip link copied.');
+      }catch{
+        if(total!==fares.querySelector('[data-fare-total]').textContent)return;
+        fallback.hidden=false;
+        fallback.value=message;
+        fallback.select();
+        status.textContent=local('아래 내용을 직접 복사해 주세요.','请手动复制下方内容。','Copy the text below.');
+      }finally{clearTimeout(timer);}
+    });
+    function activate(){
+      if(home && home.dataset.homePlannerReady!=='true')return;
+      restore();
+      if(range){
+        for(const section of range.querySelectorAll('.pr-duration-section[id],.pr-tier-section[id]')){
+          const anchor=document.createElement('span');
+          anchor.id=section.id;
+          section.removeAttribute('id');
+          fares.before(anchor);
+        }
+      }
+      (home||range).classList.add('lt-quick-fares');
+      fares.hidden=false;
+    }
+    if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',activate);
+    else activate();
+  }
+  picker.addEventListener('change', () => {
+    const url = new URL(location.href);
+    url.searchParams.set('partySize',picker.value);
+    history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+    update();
+  });
+  document.addEventListener('change', event => {
+    if(!home?.contains(event.target))return;
+    if(event.target.matches('[data-home-planner-tier],[data-home-planner-nights]')){
+      const url=new URL(location.href);
+      url.searchParams.set('duration',home.dataset.selectedNights);
+      url.searchParams.set('tier',home.dataset.selectedTier);
+      history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+    }
+    update();
+  });
+  range?.addEventListener('click', event => {
+    if(event.target.closest('[data-plan-duration],[data-plan-tier]')) update();
+  });
+  window.addEventListener('popstate',()=>queueMicrotask(restore));
+  window.addEventListener('pageshow',restore);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',update);
+  else { update(); document.addEventListener('DOMContentLoaded',update); }
+})();
