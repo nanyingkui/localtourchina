@@ -40,7 +40,7 @@
   enabled=false;
  });
  function sync(){
-  if(!enabled||document.hidden||!onScreen){
+  if(!enabled||document.hidden||!onScreen||document.querySelector(".lt-film-room[open]")){
    video.pause();
    return;
   }
@@ -62,15 +62,16 @@
   sync();
  });
  document.addEventListener('visibilitychange',sync);
+ document.querySelector('.lt-film-room')?.addEventListener('close',sync);
  window.addEventListener('pagehide',()=>video.pause());
  window.addEventListener('pageshow',sync);
  portrait.addEventListener('change',sync);
  reduce.addEventListener('change',()=>{enabled=!reduce.matches&&!dataSaver();sync()});
  if(window.IntersectionObserver){
   new IntersectionObserver(([entry])=>{
-   onScreen=entry.isIntersecting;
+   onScreen=entry.isIntersecting&&entry.intersectionRatio>=.05;
    sync();
-  },{threshold:0}).observe(stage);
+  },{threshold:.05}).observe(stage);
  }
  sync();
 })();

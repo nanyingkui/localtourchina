@@ -1,0 +1,109 @@
+/* Keep typography, links and the static first frame usable independently of playback. */
+body.ltc-wanderlog.ltc-calm main.ed-home.pr-home>.lt-opening{
+ position:relative;isolation:isolate;display:grid;place-items:center;width:100%;
+ min-height:max(432px,calc(100vh - var(--nav-size,76px)));
+ min-height:max(432px,calc(100svh - var(--nav-size,76px)));
+ margin:0!important;padding:76px 20px 92px!important;overflow:hidden;
+ background:var(--lt-color-ink);color:var(--lt-color-canvas);border:none;text-align:center;
+}
+body.ltc-wanderlog .lt-opening :is(picture,picture img,video),.lt-opening::after{
+ position:absolute!important;inset:0!important;display:block!important;object-fit:cover!important;
+ width:100%!important;height:100%!important;max-height:none!important;max-width:none!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ z-index:-3;pointer-events:none;
+}
+body.ltc-wanderlog .lt-opening video{z-index:-2;opacity:0;object-position:50% 50%;transition:opacity .24s ease}
+body.ltc-wanderlog .lt-opening[data-started] video{opacity:1}
+.lt-opening::after{
+ content:"";z-index:-1;
+ background:radial-gradient(ellipse 54% 50% at 50% 43%,rgb(5 18 22/.28),transparent),
+ linear-gradient(180deg,rgb(4 23 31/.17),rgb(5 23 29/.32) 36%,rgb(4 22 29/.14) 69%,rgb(4 18 23/.55));
+}
+.lt-opening-copy{width:100%;display:flex;flex-direction:column;align-items:center;max-width:100%;min-width:0;gap:0}
+body.ltc-wanderlog.ltc-calm .lt-opening-copy .lt-opening-brand{
+ display:flex;align-items:center;justify-content:center;gap:18px;font-size:clamp(12px,1.14vw,16px);
+ line-height:1.4;color:var(--lt-color-canvas)!important;font-weight:600;
+ letter-spacing:.32em;text-indent:.32em;text-shadow:0 1px 10px rgb(0 0 0/.48)
+}
+.lt-opening-brand::before,.lt-opening-brand::after{content:"";width:38px;height:1px;background:currentColor;opacity:.8}
+body.ltc-wanderlog.ltc-calm main.ed-home .lt-opening-copy h1#cloud-title{
+ color:var(--lt-color-canvas)!important;font-size:clamp(48px,5.9vw,96px)!important;
+ line-height:1.2!important;font-weight:600!important;letter-spacing:-.035em!important;
+ margin:clamp(14px,2.6vh,28px) 0 0!important;padding:0!important;text-align:center!important;
+ text-wrap:balance;word-break:keep-all;max-width:100%;text-shadow:0 2px 24px rgb(0 14 19/.38);
+}
+html[lang^=zh] body.ltc-wanderlog.ltc-calm main.ed-home .lt-opening-copy h1#cloud-title{letter-spacing:.11em!important;text-indent:.11em}
+html[lang=en] body.ltc-wanderlog.ltc-calm main.ed-home .lt-opening-copy h1#cloud-title{font-family:Georgia,"Times New Roman",serif!important;font-weight:400!important}
+body.ltc-wanderlog .lt-opening-copy nav[data-travel-mode]{
+ width:min(94%,498px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:16px;margin:clamp(60px,13vh,150px) 0 0;padding:0;
+}
+body.ltc-wanderlog.ltc-calm main.ed-home .lt-opening-copy nav a{
+ display:flex!important;align-items:center;justify-content:center;flex-direction:column;gap:5px;
+ min-height:80px;box-shadow:0 3px 14px rgb(2 16 20/.11);padding:12px 8px!important;
+ border:1px solid rgb(255 255 255/.82)!important;border-radius:var(--lt-radius-small)!important;
+ background:rgb(5 23 28/.45)!important;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+ color:var(--lt-color-canvas)!important;text-decoration:none!important;line-height:1.32!important;
+ transition:background .24s ease,transform .24s ease;
+}
+body.ltc-wanderlog.ltc-calm main.ed-home .lt-opening-copy nav a:first-child{
+ background:var(--lt-color-canvas)!important;color:var(--lt-color-ink)!important
+}
+body.ltc-wanderlog.ltc-calm .lt-opening-copy nav a :is(span,small){color:inherit!important;letter-spacing:-.02em;line-height:1.35;text-wrap:balance;word-break:keep-all}
+body.ltc-wanderlog.ltc-calm .lt-opening-copy nav a span{display:flex;align-items:center;gap:10px;font-size:20px!important;font-weight:690}
+body.ltc-wanderlog.ltc-calm .lt-opening-copy nav a small{font-size:14px!important;font-weight:500;opacity:.91}
+.lt-opening-copy nav a svg{flex:none;transition:transform .25s ease}
+.lt-opening-foot{
+ position:absolute;inset:auto max(36px,4vw) max(24px,env(safe-area-inset-bottom));display:flex;align-items:center;
+ justify-content:flex-start;gap:13px;color:var(--lt-color-canvas)
+}
+body.ltc-wanderlog.ltc-calm .lt-opening-foot :is(button,a,span){
+ background:none!important;border:none!important;color:var(--lt-color-canvas)!important;
+ box-shadow:none!important;text-decoration:none!important;text-shadow:0 1px 5px rgb(0 0 0/.42);
+ font-size:15px!important;letter-spacing:.02em;line-height:1.4;font-weight:540;
+ padding:0!important;margin:0!important;
+}
+body.ltc-wanderlog.ltc-calm .lt-opening-foot :is(button,a){display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px!important;min-width:44px!important;cursor:pointer}
+body.ltc-wanderlog.ltc-calm .lt-opening-foot a{margin-left:auto!important}
+.lt-opening [data-film-toggle][hidden],.lt-opening [data-playing] [data-film-play],.lt-opening button:not([data-playing]) [data-film-pause]{display:none!important}
+.lt-opening :is(a,button):focus-visible{outline:3px solid var(--lt-color-canvas)!important;outline-offset:5px!important}
+.lt-opening [data-film-time]{transition:stroke-dashoffset .24s linear}
+body.ltc-wanderlog.ltc-calm .lt-mode-intro h2#wl-home-title{font-size:clamp(23px,2.1vw,32px)!important;line-height:1.3!important;color:var(--lt-color-ink)!important;font-weight:720!important;margin:0!important;letter-spacing:-.035em}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ body.ltc-wanderlog.ltc-calm main.ed-home .lt-opening-copy nav a:hover{transform:translateY(-3px);background:rgb(4 20 26/.7)!important}
+ body.ltc-wanderlog.ltc-calm main.ed-home .lt-opening-copy nav a:first-child:hover{background:var(--lt-color-surface)!important}
+ .lt-opening-copy nav a:hover svg{transform:translateX(4px)}
+ body.ltc-wanderlog.ltc-calm .lt-opening-foot a:hover{text-decoration:underline!important}
+}
+@media(max-width:760px){
+ body.ltc-wanderlog.ltc-calm main.ed-home.pr-home>.lt-opening{padding-inline:16px!important}
+ body.ltc-wanderlog.ltc-calm main.ed-home .lt-opening-copy h1#cloud-title{font-size:clamp(32px,10.1vw,56px)!important}
+ body.ltc-wanderlog.ltc-calm .lt-opening-copy .lt-opening-brand{gap:12px;font-size:11px;letter-spacing:.28em}
+ .lt-opening-brand::before,.lt-opening-brand::after{width:24px}
+ body.ltc-wanderlog .lt-opening-copy nav[data-travel-mode]{width:min(100%,450px);gap:10px;margin-top:clamp(80px,17svh,150px)}
+ body.ltc-wanderlog.ltc-calm main.ed-home .lt-opening-copy nav a{min-height:74px;padding:10px 4px!important}
+ body.ltc-wanderlog.ltc-calm .lt-opening-copy nav a span{font-size:17px!important;gap:6px}
+ body.ltc-wanderlog.ltc-calm .lt-opening-copy nav a small{font-size:12px!important}
+ html[lang=en] body.ltc-wanderlog.ltc-calm .lt-opening-copy nav a span{font-size:clamp(13px,3.8vw,17px)!important}
+ html[lang=en] .lt-opening-copy nav a svg{display:none}
+ .lt-opening-foot{inset-inline:16px;bottom:max(15px,env(safe-area-inset-bottom));gap:8px}
+ body.ltc-wanderlog.ltc-calm .lt-opening-foot :is(a,span){font-size:13px!important}
+ body.ltc-wanderlog.ltc-calm .lt-opening-foot a{gap:6px}
+}
+@media(max-height:550px){
+ body.ltc-wanderlog.ltc-calm main.ed-home.pr-home>.lt-opening{min-height:max(285px,calc(100svh - var(--nav-size,76px)));padding-block:20px 65px!important}
+ body.ltc-wanderlog .lt-opening-copy nav[data-travel-mode]{margin-top:24px}
+ .lt-opening-foot{bottom:8px}
+ body.ltc-wanderlog.ltc-calm main.ed-home .lt-opening-copy h1#cloud-title{font-size:38px!important;margin-top:8px!important}
+}
+@media(prefers-reduced-motion:reduce){.lt-opening *{transition:none!important}}
+
+/* The home header scrolls away. Keep the full pricing area in the viewport. */
+html:has(.lt-opening){scroll-padding-top:0!important}
+body.ltc-wanderlog.ltc-calm #journeys.wl-home-top,body.ltc-wanderlog.ltc-calm #package-options{scroll-margin-top:0!important}
+body.ltc-wanderlog.ltc-calm .lt-opening-foot a+a{margin-left:var(--lt-space-3)!important}
+@media(max-width:540px){
+ .lt-opening-foot [data-shot-titles]{display:none!important}
+ html[lang^=zh] body.ltc-wanderlog.ltc-calm main.ed-home .lt-opening-copy h1#cloud-title{font-size:clamp(28px,9.2vw,48px)!important;letter-spacing:.055em!important;text-indent:.055em}
+ html[lang=en] body.ltc-wanderlog.ltc-calm main.ed-home .lt-opening-copy h1#cloud-title{font-size:clamp(30px,9vw,48px)!important}
+}

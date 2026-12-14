@@ -2,7 +2,7 @@ export const filmFiles=['wide','tall'].flatMap(view=>['mp4','webp'].map(ext=>'/a
 export function cloudFilm(lang){
  const t=(ko,zh,en)=>({ko,zh,en})[lang];
  const base=lang==='ko'?'/':'/'+lang+'/';
- const title=t('구름 위의 장가계','云上张家界','Zhangjiajie in the clouds');
+ const title=t('장가계, 우리답게','张家界，尽兴而游','Zhangjiajie, your way');
  const chapters=[t('구름 속 케이블카','索道穿云','Cableway'),t('사암 봉우리','峰林之间','Stone peaks'),t('안개에 잠긴 숲','雾中的山林','Mist forest')];
  const mode=(href,label,detail)=>`<a href="${href}"><span>${label}<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span><small>${detail}</small></a>`;
  return `<section class="lt-opening" data-opening aria-labelledby="cloud-title">
@@ -27,6 +27,7 @@ export function cloudFilm(lang){
     </svg>
    </button>
    <span aria-hidden="true" data-shot-titles="${chapters.join('|')}">${chapters[0]}</span>
+   <a href="#local-films"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m10 8 6 4-6 4z" fill="currentColor" stroke="none"/></svg>${t('여행 영상','体验短片','Trip films')}</a>
    <a href="${base}scenes.html"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.4"/><path d="m4 18 5-5 3 3 5-6 4 5"/></svg>${t('여행 사진 보기','旅行图集','Gallery')}</a>
   </div>
  </section>`;

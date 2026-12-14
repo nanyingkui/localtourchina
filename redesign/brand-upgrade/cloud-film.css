@@ -101,3 +101,9 @@ body.ltc-wanderlog.ltc-calm .lt-mode-intro h2#wl-home-title{font-size:clamp(23px
 /* The home header scrolls away. Keep the full pricing area in the viewport. */
 html:has(.lt-opening){scroll-padding-top:0!important}
 body.ltc-wanderlog.ltc-calm #journeys.wl-home-top,body.ltc-wanderlog.ltc-calm #package-options{scroll-margin-top:0!important}
+body.ltc-wanderlog.ltc-calm .lt-opening-foot a+a{margin-left:var(--lt-space-3)!important}
+@media(max-width:540px){
+ .lt-opening-foot [data-shot-titles]{display:none!important}
+ html[lang^=zh] body.ltc-wanderlog.ltc-calm main.ed-home .lt-opening-copy h1#cloud-title{font-size:clamp(28px,9.2vw,48px)!important;letter-spacing:.055em!important;text-indent:.055em}
+ html[lang=en] body.ltc-wanderlog.ltc-calm main.ed-home .lt-opening-copy h1#cloud-title{font-size:clamp(30px,9vw,48px)!important}
+}

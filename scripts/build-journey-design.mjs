@@ -1,3 +1,4 @@
+import {experienceFiles,localFilms} from '../redesign/brand-upgrade/local-films.mjs';
 import {filmFiles} from '../redesign/brand-upgrade/cloud-film.mjs';
 import {withFieldStrip,fieldFiles} from '../redesign/brand-upgrade/field-guide.mjs';
 import fs from 'node:fs';
@@ -32,7 +33,11 @@ const filmAssets=['cloud-film.js','cloud-film.css'].map(name=>[name,fs.readFileS
 const openingHash=crypto.createHash('sha256').update(filmAssets[0][1]).update(filmAssets[1][1]).digest('hex').slice(0,12);
 const openingBase='/assets/cloud-film/'+openingHash+'/';
 for(const [asset,body] of filmAssets)write(openingBase.slice(1)+asset,body);
-for(const url of [...fieldFiles,...filmFiles])write(url.slice(1),fs.readFileSync(path.join(root,'redesign/public',url.slice(1))));
+const experienceAssets=['local-films.js','local-films.css'].map(name=>[name,fs.readFileSync(path.join(source,name),'utf8')]);
+const experienceHash=crypto.createHash('sha256').update(experienceAssets[0][1]).update(experienceAssets[1][1]).digest('hex').slice(0,12);
+const experienceBase='/assets/local-films/'+experienceHash+'/';
+for(const [asset,body] of experienceAssets)write(experienceBase.slice(1)+asset,body);
+for(const url of [...fieldFiles,...filmFiles,...experienceFiles])write(url.slice(1),fs.readFileSync(path.join(root,'redesign/public',url.slice(1))));
 const pages=[];
 for(const name of [...manifest]){
  if(!name.endsWith('.html') || /^(?:assets|app\/preview)\//.test(name) || name==='admin.html')continue;
@@ -70,8 +75,14 @@ for(const name of [...manifest]){
  if(travel)html=html.replace('</head>','<script data-visitor-flow defer src="'+base+flowFile+'"></script></head>');
  html=html.replace('</head>','<link data-journey-design rel="stylesheet" href="'+base+'tokens.css"><link data-journey-design rel="stylesheet" href="'+base+'journey-design.css"></head>');
  html=html.replace(/<link data-field-style[^>]*>|<script data-field-script[^>]*><\/script>/g,'');
+ html=html.replace(/<link data-moments-style[^>]*>|<script data-moments-script[^>]*><\/script>/g,'');
  if(travel){
-  html=withFieldStrip(html,page,name.startsWith('en/')?'en':name.startsWith('zh/')?'zh':'ko');
+  const lang=name.startsWith('en/')?'en':name.startsWith('zh/')?'zh':'ko';
+  html=withFieldStrip(html,page,lang);
+  html=localFilms(html,lang,page);
+  if(html.includes('class="lt-local-films"')){
+   html=html.replace('</head>',`<link data-moments-style rel="stylesheet" href="${experienceBase}local-films.css"><script data-moments-script defer src="${experienceBase}local-films.js"></script></head>`);
+  }
   if(html.includes(' data-field>')||html.includes(' data-field ')){
    html=html.replace('</head>',`<link data-field-style rel="stylesheet" href="${photoBase}field-guide.css"><script data-field-script defer src="${photoBase}field-guide.js"></script></head>`);
   }
