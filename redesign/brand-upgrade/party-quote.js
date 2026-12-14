@@ -19,7 +19,7 @@
     const who = n === 11 ? local('11명 이상','11人及以上','11+ guests') : local(n+'명',n+'人',n+(n===1?' guest':' guests'));
     const rooms = n===4 ? local('2인실 2개','2间双人房','2 twin/double rooms') : local('2인 1실 기준','按双人入住','Twin sharing');
     const basis = who+' · '+rooms+' · '+local('일반 시즌 · 1인 요금','常规日期 · 每人价格','Regular dates · per person');
-    const enquire = local('인원별 견적 문의','按人数询价','Request a group quote');
+    const enquire = n===1 ? local('1인 단독 견적 문의','单人独立成团询价','Request a solo quote') : local('인원별 견적 문의','按人数询价','Request a group quote');
     function quote(tier, duration=nights) {
       const unit = table[duration][tier][n];
       if (!unit) return {short: enquire, total: who+' · '+enquire};
@@ -62,15 +62,28 @@
       fares.querySelectorAll('[data-group-count]').forEach(button=>{
         button.setAttribute('aria-pressed',String(Number(button.dataset.groupCount)===n));
       });
+      const custom=!table[nights][selected][n];
+      const help=fares.querySelector('.lt-quote-help');
+      const heading=fares.querySelector('[data-standard]');
+      heading.textContent=custom ? heading.dataset.custom : heading.dataset.standard;
+      for(const tier of fares.querySelectorAll('[data-series]'))tier.toggleAttribute('data-active',tier.dataset.series===selected);
+      help.hidden=!custom;
+      const prompt=custom ? local(who+' 여행은 별도 견적이에요. 일정과 구성을 골라 주세요.',who+'需要单独报价，请选择天数和档次。','For '+who+', choose a trip below to request a personal quote.') : '';
+      if(help.textContent!==prompt) help.textContent=prompt;
+      fares.querySelector('.lt-fare-guidance').hidden=custom;
       for(const button of fares.querySelectorAll('[data-fare-tier]')){
         const {fareNights, fareTier, fareLabel}=button.dataset;
         const value=table[fareNights][fareTier][n];
         const price=value?format(value):local('문의','询价','Ask');
-        button.textContent=lang==='en' ? price.replace(/^KRW /,'') : price;
+        button.textContent=value ? (lang==='en' ? price.replace(/^KRW /,'') : price)
+          : fares.querySelector('[data-series="'+fareTier+'"]').textContent;
         button.setAttribute('aria-label',fareLabel+' · '+who+' · '+price);
         button.setAttribute('aria-pressed',String(fareNights===String(nights)&&fareTier===selected));
       }
       const choice=fares.querySelector('[data-fare-tier][aria-pressed="true"]');
+      const scene=fares.querySelector('.lt-chosen-photo');
+      const photo='/assets/landscapes/'+choice.dataset.scene+'-192.webp';
+      if(scene.getAttribute('src')!==photo) scene.src=photo;
       const result=fares.querySelector('[data-fare-total]');
       const feature=fares.querySelector('[data-fare-value]');
       const row=table[nights];
@@ -97,14 +110,21 @@
         fares.querySelector('[data-copy-fallback]').hidden=true;
       }
     }
-    document.querySelectorAll('[data-party-basis]').forEach(el => el.textContent=basis);
-    document.querySelectorAll('[data-party-total]').forEach(el => el.textContent=selectedQuote.total);
+    document.querySelectorAll('[data-party-basis]').forEach(el => el.textContent=table[nights][selected][n] ? basis : who);
+    document.querySelectorAll('[data-party-total]').forEach(el => {
+      el.textContent=el.classList.contains('lt-route-total')&&!table[nights][selected][n] ? '' : selectedQuote.total;
+    });
     const homeRate = home?.querySelector('[data-home-planner-rate]');
     if (homeRate) {
       const plan = homePlans[nights+'-'+selected];
+      const partyNote = home.querySelector('[data-home-planner-party]');
+      if (partyNote && plan.partyNote) {
+        const note = local('단독 패키지 · 별도 견적','独立成团 · 单独报价','Private package · custom quote');
+        partyNote.textContent = table[nights][selected][n] ? plan.partyNote : [note,...plan.partyNote.split(' · ').slice(1)].join(' · ');
+      }
       homeRate.textContent = [selectedQuote.total, plan.rateNote].filter(Boolean).join(' · ');
     }
-    if(range) range.querySelector('[data-party-basis]').textContent = basis+' · '+selectedQuote.total.split(' · ').slice(1).join(' · ');
+    if(range) range.querySelector('[data-party-basis]').textContent = table[nights][selected][n] ? basis+' · '+selectedQuote.total.split(' · ').slice(1).join(' · ') : selectedQuote.total;
     for (const link of document.querySelectorAll('[data-home-planner-detail],[data-home-planner-inquiry],[data-plan-inquiry],[data-series-search],.series-catalog>a,.pr-text-link,[data-private-service-link],[data-journey-language]')) {
       const url = new URL(link.href, location.href);
       if (!/(index|products|trips|zhangjiajie-select-4n5d|consultation)\.html$/.test(url.pathname) && !/\/$/.test(url.pathname)) continue;
@@ -143,6 +163,18 @@
   }
   if(valid(initial)) picker.value=initial;
   if(fares){
+    // Arrow keys move within each set without silently changing a quote.
+    fares.addEventListener('keydown',event=>{
+      const current=event.target.closest('[data-group-count],[data-fare-tier]');
+      if(!current || event.altKey || event.metaKey || event.ctrlKey)return;
+      const group=current.hasAttribute('data-group-count');
+      const buttons=[...fares.querySelectorAll(group?'[data-group-count]':'[data-fare-tier]')];
+      const columns=group ? buttons.filter(b=>b.offsetTop===buttons[0].offsetTop).length : 3;
+      const offset={ArrowRight:1,ArrowLeft:-1,ArrowDown:columns,ArrowUp:-columns}[event.key];
+      if(!offset)return;
+      const target=buttons[buttons.indexOf(current)+offset];
+      if(target){event.preventDefault();target.focus();}
+    });
     fares.addEventListener('click',event=>{
       const choice=event.target.closest('button');
       if(!choice || choice.hasAttribute('data-copy-plan'))return;
@@ -161,6 +193,10 @@
       update();
       // A choice reveals the next action even on narrow phones without a second tap.
       const next=groupCount ? fares.querySelector('table') : (home||range).querySelector('.wl-planner-actions,.pr-bottom');
+      if(next && event.detail===0){
+        const focus=groupCount ? fares.querySelector('[data-fare-tier][aria-pressed="true"]') : next.querySelector('a');
+        focus?.focus({preventScroll:true});
+      }
       if(next && next.getBoundingClientRect().bottom > window.innerHeight-16){
         next.scrollIntoView({block:'nearest',behavior:'instant'});
       }
@@ -179,7 +215,7 @@
       const perPerson=unit?local('1인 ','每人 ','Per person ')+format(unit):'';
       const message=[local('여행 예상 요금','参考团费','Estimated trip price'),total,perPerson,
         fares.querySelector('[data-fare-value]').textContent,
-        fares.querySelector('.lt-fare-guidance span').textContent,
+        unit ? fares.querySelector('.lt-fare-guidance span').textContent : fares.querySelector('.lt-quote-help').textContent,
         fares.querySelector('small.lt-fare-note').textContent,trip.href].filter(Boolean).join('\n');
       let timer;
       try{

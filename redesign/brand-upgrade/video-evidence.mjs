@@ -97,7 +97,7 @@ function youtubeUrl(value, videoId, commentId) {
 }
 
 /** Render maintained public evidence only. No live counts, remote images or iframe requests. */
-export function renderVideoEvidence(lang = 'ko', {videos = [], reviews = [], assetBase = '/assets/notebook/'} = {}) {
+export function renderVideoEvidence(lang = 'ko', {videos = [], reviews = [], packageOnly=false, assetBase = '/assets/notebook/'} = {}) {
   lang = normalizeLanguage(lang);
   const t = copy[lang];
   const base = String(assetBase).replace(/\/$/, '') + '/';
@@ -120,7 +120,7 @@ export function renderVideoEvidence(lang = 'ko', {videos = [], reviews = [], ass
       <span class="ve-photo"><img src="${escapeHtml(base + 'photos/' + item.photo)}" alt="${escapeHtml(item.alt)}" width="${item.width}" height="${item.height}" loading="lazy" decoding="async"><span class="ve-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5.5 19 12 8 18.5Z" fill="currentColor"/></svg>YouTube</span></span>
       <div class="ve-copy"><h3>${item.title}</h3><span class="ve-description">${item.description}</span><span class="ve-watch-label">${t.watch}</span></div>
     </a>
-    <a class="ve-service" href="${item.paths[lang]}" data-ed-action="video_related_service">${item.service}</a>
+${packageOnly?'':`<a class="ve-service" href="${item.paths[lang]}" data-ed-action="video_related_service">${item.service}</a>`}
   </article>`).join('');
   const configuration = {lang, videos:selected.map(item => item.video), loading:t.loading, failed:t.failed};
   return `<section class="ed-shell ed-section ve-evidence" id="local-videos" data-video-evidence data-lang="${lang}" aria-labelledby="ve-title">

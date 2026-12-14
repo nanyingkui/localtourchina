@@ -53,12 +53,12 @@ const copy={
 };
 
 /** Existing inquiry pages and the existing session draft are the only handoff. */
-export function renderTravelerNeeds(lang='ko'){
+export function renderTravelerNeeds(lang='ko',{packageOnly=false}={}){
  const l=locale(lang),t=copy[l],base=l==='ko'?'/':`/${l}/`;
  // No topic is carried in a URL. Omitting trip=custom also keeps an existing
  // selected itinerary when a traveller merely adds a preference.
  const href=base+'consultation.html';
- const cards=t.needs.map(([id,title,detail,message])=>`<a class="ed-need" data-traveler-need="${id}" data-need-message="${esc(message)}" href="${href}" aria-label="${esc(`${title} · ${detail}`)}"><span class="ed-need-title">${esc(title)}</span></a>`).join('');
+ const cards=t.needs.filter(([id])=>!packageOnly||id!=='independent').map(([id,title,detail,message])=>`<a class="ed-need" data-traveler-need="${id}" data-need-message="${esc(message)}" href="${href}" aria-label="${esc(`${title} · ${detail}`)}"><span class="ed-need-title">${esc(title)}</span></a>`).join('');
  // Care is a real consultation intake; no condition or chosen medicine is
  // carried in its URL, local travel draft, or delegated click analytics.
  const careHref=l==='zh'?'/care/zh/':'/care/';

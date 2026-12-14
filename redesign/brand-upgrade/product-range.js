@@ -112,6 +112,7 @@
  const formatRate=value=>t(value/10000+'만 원',value/10000+'万韩元','KRW '+value.toLocaleString('en-US'));
  let reviewQuote='';
  function updateContext(partySize){
+  if(partySize && Number.isInteger(Number(partySize)))partySize=String(Number(partySize));
   const hasParty=Boolean(partySize);
   const partyLabel=partySize==='11+'?t('만 15세 이상 11명 이상','15岁及以上，11人及以上','11 or more guests aged 15+'):hasParty?t('만 15세 이상 '+partySize+'명','15岁及以上 '+partySize+'人',partySize+(partySize==='1'?' guest':' guests')+' aged 15+'):'';
   const unit=preferredHotel?null:p.price[partySize];
@@ -201,8 +202,7 @@
  }
  form.addEventListener('submit',syncReviewTitle);
  addEventListener('popstate',syncReviewTitle);
- // The original script builds #review before deferred context loading on a reload.
- // Reuse its local review handler after updating wishes; this never submits an inquiry.
+ // Build the review after restoring the form and applying its package context.
  if(p && !customScope){
   // Enter review only after the plan, party and price have been applied.
   // A slow script load must never expose a generic, unpriced message.

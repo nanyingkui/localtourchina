@@ -25,9 +25,13 @@
   if(filename==='travel-info.html'){
    const weather=document.createElement('details');weather.id='weather-information';weather.className='info-weather-disclosure';
    const summary=document.createElement('summary');summary.textContent={ko:'날씨와 관람 준비 · 10일 / 시간별',zh:'天气与观景准备 · 10天及分时预报',en:'Weather & sightseeing · 10 days / hourly'}[lang];
-   const content=document.createElement('div');weather.append(summary,content);document.querySelector('.page-purpose')?.after(weather);
+   const content=document.createElement('div');weather.append(summary,content);
+   const slot=document.querySelector('[data-forecast-slot]');
+   if(slot)slot.replaceWith(weather);
+   else document.querySelector('.prep-hero,main > .hero,.page-purpose')?.after(weather);
    let started=false;weather.addEventListener('toggle',()=>{if(!weather.open||started)return;started=true;const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/weather-widget.css?v=hub2';document.head.append(css);import('/assets/weather-widget.mjs').then(m=>m.mountWeatherWidget(content,{lang})).catch(()=>{started=false;content.textContent={ko:'날씨를 불러오지 못했어요. 잠시 후 다시 펼쳐 주세요.',zh:'天气暂时无法加载，请稍后重新展开。',en:'Weather could not load. Close and reopen to try again.'}[lang]});});
-   if(location.hash==='#weather-information'){weather.open=true;requestAnimationFrame(()=>weather.scrollIntoView({block:'start'}));}
+   const openForecast=()=>{if(location.hash==='#weather-information'){weather.open=true;requestAnimationFrame(()=>weather.scrollIntoView({block:'start'}));}};
+   window.addEventListener('hashchange',openForecast);openForecast();
   }
   const rail=document.querySelector('.brand-service-rail');
   if(rail){const icons=['mountain','ticket','transfer','guide','experience','help'];rail.querySelectorAll('a').forEach((a,i)=>{a.querySelector('svg')?.remove();const img=document.createElement('img');img.src='/assets/home-20261013/icons/'+icons[i]+'-v2.svg';if(i===5)img.src='/assets/home-20261013/icons/help.svg';img.alt='';img.width=48;img.height=48;a.prepend(img)});}

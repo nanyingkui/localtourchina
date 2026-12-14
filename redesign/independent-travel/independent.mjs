@@ -1,33 +1,34 @@
 import {esc} from '../brand-upgrade/home.mjs';
 import {cityCopy,renderCityCard} from './city.mjs';
+import {renderPreparationLinks} from '../brand-upgrade/services-hub.mjs';
 
 const copy = {
   ko: {
-    label:'자유여행 정보', title:'장가계 자유여행 정보', intro:'묵을 곳이나 가까운 관광지부터 골라보세요. 식당, 카페와 숙소를 지역별로 모았어요.',
+    title:'장가계 완전 자유여행', intro:'일정도 이동도 직접 정해 보세요. 머무는 곳이나 관광지를 고르면 근처 식당과 카페, 숙소를 지도에서 볼 수 있어요.',
     allAreas:'전체 지역', areas:{wulingyuan:'무릉원',city:'장가계 시내',scenic:'관광지 주변'},
     allTypes:'전체 보기', types:{food:'현지 맛집',coffee:'카페',hotel:'숙소'},
     areaLabel:'지역', typeLabel:'종류', results:'추천 장소', empty:'이 지역에 확인된 정보가 아직 없어요. 다른 지역을 골라보세요.', reset:'초기화',
     count:'곳', map:'지도에서 보기', source:'자세히 보기', example:'참고 사진',
     plannerTitle:'가고 싶은 곳을 정했나요?', plannerText:'추천 일정에서 시작해 장소를 더하거나 순서를 바꿔보세요.',
-    plannerAction:'내 일정 만들기', plannerJump:'일정 계획 도구', language:'언어 선택', legacy:'여행 준비 자료', home:'로투차 홈',
+    plannerAction:'내 일정 만들기', language:'언어 선택', legacy:'여행 준비 자료', home:'로투차 홈',
   },
   zh: {
-    label:'自由行资料', title:'张家界自由行资料', intro:'先选住的区域或要去的景区，再找附近的餐厅、咖啡店和住宿。',
+    title:'张家界全自由行攻略', intro:'自己排行程，自己走。按住宿区域或景区找附近的餐厅、咖啡店和酒店，再打开地图看位置。',
     allAreas:'全部区域', areas:{wulingyuan:'武陵源',city:'张家界市区',scenic:'景区周边'},
     allTypes:'全部类型', types:{food:'本地美食',coffee:'咖啡店',hotel:'酒店与住宿'},
     areaLabel:'区域', typeLabel:'类型', results:'吃喝住推荐', empty:'这一区域暂时没有这类已核对的资料。可以切换到其他区域。', reset:'清除筛选',
     count:'条资料', map:'地图定位', source:'查看详情', example:'参考照片',
     plannerTitle:'想去的地方选好了？', plannerText:'从推荐行程开始，把想去的地点加进去，再调整顺序。规划工具目前为韩文界面。',
-    plannerAction:'排我的行程', plannerJump:'行程规划器', language:'语言选择', legacy:'出发前的旅行资料', home:'罗途查首页',
+    plannerAction:'打开韩文规划器', language:'语言选择', legacy:'旅行资料库（以韩文为主）', home:'罗途查首页',
   },
   en: {
-    label:'Independent travel', title:'Zhangjiajie on your own', intro:'Pick where you’ll stay or what you’ll visit. Find local food, cafés and accommodation nearby.',
+    title:'Explore Zhangjiajie on your own', intro:'Plan your days and get around at your own pace. Pick an area to find restaurants, cafés and hotels on the map.',
     allAreas:'All areas', areas:{wulingyuan:'Wulingyuan',city:'Zhangjiajie city',scenic:'Near attractions'},
     allTypes:'All categories', types:{food:'Local food',coffee:'Cafés',hotel:'Accommodation'},
     areaLabel:'Area', typeLabel:'Category', results:'Places to eat, drink and stay', empty:'There are no verified entries for this area and category yet. Try another area.', reset:'Clear filters',
     count:'places', map:'Open map', source:'See details', example:'Reference photo',
     plannerTitle:'Ready to plan your days?', plannerText:'Start with a suggested route, then add stops and change their order. The planner interface is currently in Korean.',
-    plannerAction:'Plan my itinerary', plannerJump:'Itinerary planner', language:'Language', legacy:'Travel preparation library', home:'LocalTourChina home',
+    plannerAction:'Open planner (in Korean)', language:'Language', legacy:'Travel library (mainly in Korean)', home:'LocalTourChina home',
   },
 };
 
@@ -35,29 +36,16 @@ function pathFor(lang,file) {
   return (lang === 'ko' ? '/' : '/'+lang+'/')+file;
 }
 
-function independentNav(html,lang) {
-  const href=pathFor(lang,'independent-travel.html');
-  const link=`<a data-independent-nav href="${href}">${copy[lang].label}</a>`;
-  return html.replace(/<header class="home-header\b[^"]*"[^>]*>[\s\S]*?<\/header>/,header=>
-    header.replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/g,nav=>
-      nav.replace(/<a\b[^>]*data-independent-nav[^>]*>[\s\S]*?<\/a>/g,'')
-        .replace(/(<a\b[^>]*href="(?:\/[^/]+\/)?consultation\.html"[^>]*>)/,link+'$1')));
-}
-
+// Navigation and the independent-travel landing page are owned by the shared
+// shell. A repeated build must not add a guide promotion to the package home.
 export function addIndependentHome(html,lang,styleBase) {
-  const hub = pathFor(lang,'independent-travel.html');
-  const label = lang==='en'?'Independent travel guide':copy[lang].label;
-  const heroLink = `<a class="ed-text-link ed-independent-link" href="${hub}">${label}<span aria-hidden="true"> ↗</span></a>`;
   const style = `<link data-independent-style rel="stylesheet" href="${styleBase}independent.css">`;
-  const result = independentNav(html,lang)
-    .replace(/<link[^>]*data-independent-style[^>]*>/g,'')
+  return html
+    .replace(/<header class="home-header\b[^"]*"[^>]*>[\s\S]*?<\/header>/, header =>
+      header.replace(/<a\b[^>]*data-independent-nav\b[^>]*>[\s\S]*?<\/a>/g,''))
     .replace(/<a class="ed-text-link ed-independent-link"[^>]*>[\s\S]*?<\/a>/g,'')
-    .replace(/(<p class="ed-hero-foot">[^<]*<\/p>|<span data-independent-home-link><\/span>)/,'$1'+heroLink)
+    .replace(/<link\b[^>]*data-independent-style\b[^>]*>/g,'')
     .replace('</head>',style+'</head>');
-  if(!result.includes(heroLink) || (result.match(/data-independent-nav href/g)??[]).length!==2) {
-    throw Error('Missing home guide entry point for '+lang);
-  }
-  return result;
 }
 
 export function renderIndependent({lang,home,assetBase,editorialBase,styleBase,records,cover,city=false,hasCity=false}) {
@@ -68,8 +56,7 @@ export function renderIndependent({lang,home,assetBase,editorialBase,styleBase,r
   const file=city?'independent-city.html':'independent-travel.html';
   const page=prefix+file;
   const header=home.match(/<header class="home-header\b[^"]*"[^>]*>[\s\S]*?<\/header>/)?.[0]
-    .replaceAll('href="#services"',`href="${prefix}#services"`)
-    .replaceAll('data-independent-nav href','data-independent-nav aria-current="page" href')??'';
+    .replaceAll('href="#services"',`href="${prefix}#services"`)??'';
   const languages=Object.entries({ko:'한국어',zh:'中文',en:'English'}).map(([key,text])=>
     `<a href="${pathFor(key,file)}" hreflang="${key}"${key===lang?' aria-current="page"':''}>${text}</a>`).join('');
   const controls=(dimension,label,all,items)=>`<fieldset class="ind-filter"><legend>${label}</legend><div>
@@ -95,20 +82,21 @@ export function renderIndependent({lang,home,assetBase,editorialBase,styleBase,r
     </article>`;
   }).join('');
   const hero=cover?`<img class="ind-cover" src="${esc(cover.src)}" alt="${esc(cover.alt[lang])}" width="${cover.width}" height="${cover.height}" fetchpriority="high">`:'';
-  const planner='/travel-planner/'+(lang==='ko'?'':'?lang='+lang);
+  const planner='/travel-planner/?lang='+lang;
   return `<!doctype html><html lang="${lang==='zh'?'zh-CN':lang}" class="notebook-white">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t.title} | 로투차</title>
 <meta name="description" content="${esc(t.intro)}"><link rel="canonical" href="https://localtourchina.com${page}">
 ${['ko','zh','en'].map(locale=>`<link rel="alternate" hreflang="${locale}" href="https://localtourchina.com${pathFor(locale,file)}">`).join('')}
 <link rel="icon" href="/favicon.png" type="image/png"><link rel="stylesheet" href="${assetBase}home.css"><link rel="stylesheet" href="${assetBase}brand-standard.css"><link rel="stylesheet" href="${assetBase}release.css"><link rel="stylesheet" href="${assetBase}white-notebook.css"><link rel="stylesheet" href="${editorialBase}editorial.css"><link rel="stylesheet" href="${styleBase}independent.css"><link rel="stylesheet" href="/assets/contact-modal.css">
 <script defer src="${styleBase}independent.js"></script></head>
-<body class="nb-home nb-warm ed-public">
-<a href="#independent-results" class="skip">${t.results}</a>
+<body class="nb-home nb-warm ed-public ind-page">
+<a href="#ind-title" class="skip">${t.title}</a>
 ${header}
 <nav class="notebook-tools ind-languages" aria-label="${t.language}"><div class="notebook-languages">${languages}</div></nav>
-<main class="ed-shell ind-main">
-<section class="ind-hero"><div><h1>${t.title}</h1><p>${t.intro}</p>${city?`<a class="ind-plan-jump" href="${prefix}independent-travel.html">← ${c.back}</a>`:`${hasCity?`<a class="ind-plan-jump" href="${prefix}independent-city.html">${c.link} ↗</a>`:''}<a class="ind-plan-jump" href="#planner">${t.plannerJump}<span aria-hidden="true"> ↓</span></a>`}</div>${hero}</section>
-<section class="ind-list" aria-labelledby="independent-results" data-independent data-count-label="${t.count}">
+<section class="ed-shell ind-hero" aria-labelledby="ind-title"><div><h1 id="ind-title">${t.title}</h1><p>${t.intro}</p>${city?`<a class="ind-plan-jump" href="${prefix}independent-travel.html">← ${basic.title}</a>`:''}</div>${hero}</section>
+<main class="ed-shell ind-main" aria-labelledby="ind-title">
+${city||!hasCity?'':renderPreparationLinks(lang)}
+<section class="ind-list" aria-labelledby="independent-results" data-independent data-count-label="${t.count}" data-one-label="${lang==='en'?'place':t.count}">
   <div class="ind-controls">${city?'':controls('area',t.areaLabel,t.allAreas,t.areas)}${controls('category',t.typeLabel,t.allTypes,t.types)}</div>
   <div class="ind-section-heading"><h2 id="independent-results">${t.results}</h2><p data-ind-status role="status">${records.length} ${t.count}</p></div>
   <div class="ind-grid">${cards}</div>

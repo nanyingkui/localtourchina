@@ -84,7 +84,9 @@ for(const lang of languages){
  const old=sectionSpan(html,'all-trips');
  const compact=old?html.slice(old[0],old[1]):directory;
  html=html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/,renderHome(lang,{assetBase,directory:compact,archivePhotos,videos,videoReviews}));
- const description=words(lang,'장가계의 풍경을 우리 일행의 속도로. 한국어 현지 안내, 모든 숙박여행 비교, 실제 여행 이야기와 비용 확인까지.','比较张家界多日游、费用与包含项目，并咨询用车、门票和当地导游安排。','Compare Zhangjiajie multi-day itineraries, prices and inclusions, and ask about transport, tickets and local guides.');
+ const title=words(lang,'로투차 | 장가계 단독 패키지와 자유여행','LocalTour China | 张家界独立成团与自由行','LocalTour China | Zhangjiajie private packages and independent travel');
+ const description=words(lang,'다른 팀과 섞이지 않는 장가계 단독 패키지. 3박부터 5박까지 인원별 요금과 일정을 비교하세요. 직접 계획하는 자유여행도 선택할 수 있어요.','张家界独立成团，无需拼团。按人数比较三晚至五晚的套餐和行程，或进入自由行自己规划。','Compare private packages for three to five nights in Zhangjiajie by group size, or plan an independent trip with optional local help.');
+ html=html.replace(/<title>[^<]*<\/title>/,`<title>${esc(title)}</title>`);
  html=html.replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${esc(description)}">`);
  write(homePath,html);
 

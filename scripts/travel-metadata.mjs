@@ -4,6 +4,33 @@ import path from 'node:path';
 
 const origin='https://localtourchina.com';
 const escape=s=>s.replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+// The legacy service and reference templates share filenames. Products supply
+// their own translated paths (day-forest.html vs tours/forest.html, etc.).
+export function serviceAlternates(file) {
+ const page=file==='index.html'?'':file;
+ const locales=['food-map.html','flights.html'].includes(file)?['ko','zh-CN']:['ko','zh-CN','en'];
+ return locales.map(lang=>{
+  const prefix=lang==='ko'?'':lang.split('-')[0]+'/';
+  return `<link rel="alternate" hreflang="${lang}" href="${origin}/${prefix}${page}">`;
+ }).join('\n');
+}
+
+// Compatibility copies inherit the original document head. Keep their
+// redirect scripts and form handlers, without claiming a translated page.
+export function aliasMetadata(name,html) {
+ const page=name.replace(/^(zh|en)\//,'');
+ const redirect=/^(?:booking|multi-booking|sanya-catalog)\.html$/.test(page)
+   && /location\.replace\(["'][^"']*products\.html/i.test(html);
+ if(!redirect && !/^(?:legacy-flow|configure)\.html$/.test(page))return html;
+ return html.replace(/<head\b[^>]*>[\s\S]*?<\/head>/i,head=>{
+  head=head.replace(/<link\b(?=[^>]*\brel=["']alternate["'])(?=[^>]*\bhreflang=)[^>]*>/gi,'');
+  if(!redirect)return head;
+  const target=origin+'/'+name.replace(/[^/]+$/,'products.html');
+  return head.replace(/<link rel="canonical" href="[^"]+">/,`<link rel="canonical" href="${target}">`);
+ });
+}
+
 export function travelMetadata(root,dist){
  const files=JSON.parse(fs.readFileSync(path.join(root,'public-release-manifest.json'),'utf8'));
  const original=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
@@ -12,9 +39,12 @@ export function travelMetadata(root,dist){
  for(const name of files){
   if(!name.endsWith('.html')||/^(?:app|admin|care|assets|travel-planner)\//.test(name))continue;
   const page=name.replace(/^(zh|en)\//,'');
-  if(/^(?:404|admin|legacy-flow|configure|privacy|inquiry-status|consultation|service-consultation)\.html$/.test(page))continue;
+  if(/^(?:404|admin|privacy|inquiry-status|consultation|service-consultation)\.html$/.test(page))continue;
   const file=path.join(root,name);
-  let html=fs.readFileSync(file,'utf8');
+  const source=fs.readFileSync(file,'utf8');
+  let html=aliasMetadata(name,source);
+  if(html!==source)for(const parent of [root,dist])fs.writeFileSync(path.join(parent,name),html);
+  if(/^(?:legacy-flow|configure)\.html$/.test(page))continue;
   const url=origin+'/'+name;
   if(/http-equiv=["']refresh|<meta[^>]+noindex|location\.replace\(["'][^"']*products\.html/i.test(html))continue;
   const declared=html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
@@ -28,6 +58,9 @@ export function travelMetadata(root,dist){
    ||main.match(/<p(?: [^>]*)?>([^<>]{22,200})<\/p>/)?.[1];
   const tags=[];
   if(!declared) tags.push('<link rel="canonical" href="'+url+'">');
+  if(['travel-library.html','flights.html'].includes(page) && !/<link\b[^>]*\bhreflang=/i.test(html)){
+   tags.push(serviceAlternates(page));
+  }
   if(desc&&!html.includes('name="description"'))tags.push('<meta name="description" content="'+escape(desc)+'">');
   for(const [key,value] of Object.entries({title,description:desc,url,image:origin+'/assets/hero-jpg-1440.webp'})){
    if(value && !html.includes('property="og:'+key+'"'))tags.push('<meta property="og:'+key+'" content="'+escape(value)+'">');

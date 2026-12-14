@@ -15,7 +15,7 @@ if(!form.elements.party.validity.valid && location.hash==='#service-config'){
  form.elements.party.reportValidity();
 }
 const paint=()=>{box.innerHTML=S.priceHTML(state);document.querySelector('#service-bottom-price').textContent=S.valid(state)?(id==='guide'?'가이드 기본금액 ':'차량 전체 ')+(id==='guide'?S.won(state.quote.totalKRW):window.Notebook.transportMoney(state.quote)):'날짜·조건으로 요금 확인';};
-function saveFields(clear=true){for(const el of form.elements)if(el.name)state.fields[el.name]=el.value;if(clear){pending++;controller?.abort();state.quote=null;}S.save(state);paint();}
+function saveFields(clear=true){for(const el of form.elements)if(el.name)state.fields[el.name]=el.name==='party'?(S.partySize(el.value)??el.value):el.value;if(clear){pending++;controller?.abort();state.quote=null;}S.save(state);paint();}
 form.addEventListener('input',()=>saveFields());form.addEventListener('change',()=>saveFields());
 form.addEventListener('submit',async e=>{e.preventDefault();saveFields();const requestKey=S.key(state),epoch=++pending;
  if(id==='guide'){const n=Number(state.fields.party),days=Number(state.fields.days),hours=Number(state.fields.hours);if(n>12||!Number.isInteger(days)||!Number.isInteger(hours)){box.innerHTML='<div class="service-price"><b>이 조건은 별도 견적이에요.</b><p>13명 이상 또는 일정·시간 조정은 실제 요청을 확인한 뒤 계산합니다.</p></div>';return;}state.quote={key:requestKey,totalKRW:window.Notebook.data.catalog['local-guide'].pricing.standard_daily_krw*days,extraKRW:Math.max(0,hours-window.Notebook.data.catalog['local-guide'].pricing.included_hours)*window.Notebook.data.catalog['local-guide'].pricing.overtime_direct_krw*days};S.save(state);paint();return;}

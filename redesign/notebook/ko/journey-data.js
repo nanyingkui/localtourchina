@@ -43,7 +43,45 @@
   const concerns = ['부모님과 가요. 계단·걷는 양이 궁금해요.', '높은 곳이 부담스러워요.', '우리 인원의 현지 여행 총액이 궁금해요.', '호텔·객실을 먼저 보고 싶어요.'];
   const key = 'ltc-zjj-selection-preview-v1';
   const empty = () => ({ route: '', filter: 'all', moments: {}, concerns: [], fields: {} });
-  function read() { try { const s={...empty(), ...JSON.parse(sessionStorage.getItem(key) || '{}')};s.concerns=(s.concerns||[]).map(window.Notebook.translate);for(const k of Object.keys(s.moments||{}))s.moments[k]=s.moments[k].map(window.Notebook.translate);if(s.fields?.pace)s.fields.pace=window.Notebook.translate(s.fields.pace);return s; } catch { return empty(); } }
+  // The price picker has eleven choices. Only an explicit navigation changes
+  // drafts. Editing the number inside the current form keeps the whole family.
+  const partyChoice=value=>/^(?:[1-9]|10|11)$/.test(value);
+  const partyNumber=fields=>Number(window.NotebookFamily.partyInput(fields.party));
+  const contextKeys=['ltc-private-tour-preferences-v1','ltc-product-range-context-v1'];
+  function chooseParty(s,requested){
+    const count=partyNumber(s.fields);
+    const previous=Number.isInteger(count)&&count>0?String(Math.min(count,11)):s.draftParty;
+    if(partyChoice(previous)&&previous!==requested){
+      const drafts=s.partyDrafts||{};
+      const restored=drafts[requested];
+      const context={};
+      // Keep checked requests and any legacy generated note with their own form.
+      for(const k of contextKeys){
+        context[k]=sessionStorage.getItem(k);
+        if(restored?.context?.[k])sessionStorage.setItem(k,restored.context[k]);
+        else sessionStorage.removeItem(k);
+      }
+      drafts[previous]={fields:s.fields,concerns:s.concerns,context};
+      s.fields=restored?.fields||{};
+      s.concerns=restored?.concerns||[];
+      delete drafts[requested];
+      s.partyDrafts=drafts;
+    }
+    s.draftParty=requested;
+    // 11 means "11 or more". Only an actual typed count can complete it.
+    const exact=partyNumber(s.fields);
+    s.fields.party=requested==='11'?(Number.isInteger(exact)&&exact>=11?String(exact):''):requested;
+  }
+  function read(requestedParty) {
+    try {
+      const s={...empty(), ...JSON.parse(sessionStorage.getItem(key) || '{}')};
+      if(partyChoice(requestedParty))chooseParty(s,requestedParty);
+      s.concerns=(s.concerns||[]).map(window.Notebook.translate);
+      for(const k of Object.keys(s.moments||{}))s.moments[k]=s.moments[k].map(window.Notebook.translate);
+      if(s.fields?.pace)s.fields.pace=window.Notebook.translate(s.fields.pace);
+      return s;
+    } catch { return empty(); }
+  }
   function save(state) { try { sessionStorage.setItem(key, JSON.stringify(state)); } catch {} }
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const answers = (id) => [

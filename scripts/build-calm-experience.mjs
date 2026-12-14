@@ -7,8 +7,10 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {enhanceImageResolution,imageResolutionAssetPaths} from '../redesign/brand-upgrade/enhance-image-resolution.mjs';
+import {recordPhotoSource} from '../redesign/brand-upgrade/responsive-covers.mjs';
 import {enhanceJourneyNavigation} from '../redesign/brand-upgrade/journey-navigation.mjs';
-import {renderServicesHub,renderPreparationLinks} from '../redesign/brand-upgrade/services-hub.mjs';
+import {freeTravelMain} from '../redesign/brand-upgrade/travel-modes.mjs';
+import {renderServicesHub,renderPreparationLinks,serviceOptions} from '../redesign/brand-upgrade/services-hub.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const source=path.join(root,'redesign/brand-upgrade');
@@ -78,6 +80,8 @@ function localShopPhoto(html,lang){
  if(!html.includes('local-market-mobile'))return html;
  const shelf=t(lang,'현지 간식 가게의 진열대','当地零食店的货架','Shelves in a local snack shop');
  return html.replace(/<figure class="photo-tile video-tile">(?:(?!<\/figure>)[\s\S])*?local-market-preview\.mp4[\s\S]*?<\/figure>/g,'')
+  .replaceAll('사진 3장 · 영상 2개 · 간식과 마트','사진 3장 · 영상 1개 · 간식과 마트')
+  .replaceAll('3张照片 · 2段视频 · 小吃与超市','3张照片 · 1段视频 · 小吃与超市')
   .replace(/(<img\b[^>]*local-market-mobile[^>]*>)(<span>[^<]*<\/span>)?/g,(_,tag,label)=>tag.replace(/alt="[^"]*"/,'alt="'+shelf+'"')+(label?'<span>'+shelf+'</span>':''));
 }
 const recordPhotos=JSON.parse(read('redesign/brand-upgrade/record-photo-options.json'));
@@ -94,7 +98,7 @@ for(const [name,{digest,widths}] of Object.entries(recordPhotos)){
 const verifiedRecords=new Map();
 function addRecordPhotoSizes(html){
  return html.replace(/<img\b[^>]*>/gi,tag=>{
-  const src=tag.match(/\bsrc="(\/assets\/notebook\/[a-f0-9]+\/photos\/([a-z-]+\.png))"/);
+  const src=recordPhotoSource(tag);
   if(!src||!recordSets.has(src[2]))return tag;
   if(!verifiedRecords.has(src[1])){
    const digest=crypto.createHash('sha256').update(fs.readFileSync(path.join(root,src[1].slice(1)))).digest('hex');
@@ -120,7 +124,7 @@ function seriesCatalog(html, lang) {
   const href = local(lang, `trips.html?duration=4&tier=${tier}#selected-plan`);
   return `<a href="${href}" data-series-search="${tier} ${plan.tierLabel} ${plan.title} ${plan.durationLabel}"><span class="series-shot">${tierImage(tier,4,lang,'(max-width:560px) 104px, 340px')}</span><strong>${plan.tierLabel}</strong><small class="series-story">${plan.summary}</small><span data-party-tier="${tier}">${plan.display.short}</span></a>`;
  }).join('');
- const band = `<section class="series-catalog" data-series-catalog><h2>${w('장가계 숙박 단독여행', '张家界多日包团', 'Zhangjiajie private trips')}</h2>${partyPicker(lang)}<p>${getPlan(lang,4,'classic').durationLabel} · <span data-party-basis>${getPlan(lang,4,'classic').display.basis}</span></p><nav>${cards}</nav><p>${w('세 구성 모두 같은 호텔의 기본 객실 기준입니다.', '三档均按同一酒店的基础房型计价。', 'All three tiers include standard rooms at the same hotel.')} ${hotelPolicy[lang]}</p><a href="${local(lang,'trips.html#all-trips')}">${w('3박·4박·5박 일정 비교','比较3晚、4晚与5晚行程','Compare 3, 4 and 5 nights')} →</a>${tripAlternatives(lang)}</section>`;
+ const band = `<section class="series-catalog" data-series-catalog><h2>${w('장가계 단독 패키지', '张家界独立成团 Package', 'Private Zhangjiajie packages')}</h2>${partyPicker(lang)}<p>${getPlan(lang,4,'classic').durationLabel} · <span data-party-basis>${getPlan(lang,4,'classic').display.basis}</span></p><nav>${cards}</nav><p>${w('세 구성 모두 같은 호텔의 기본 객실 기준입니다.', '三档均按同一酒店的基础房型计价。', 'All three tiers include standard rooms at the same hotel.')} ${hotelPolicy[lang]}</p><a href="${local(lang,'trips.html#all-trips')}">${w('3박·4박·5박 일정 비교','比较3晚、4晚与5晚行程','Compare 3, 4 and 5 nights')} →</a>${tripAlternatives(lang)}</section>`;
  html = html.replace(/<aside class="ed-catalog-guide">[\s\S]*?<\/aside>/, band);
  // Each original product keeps its URL, price and booking action.
  return html.replace(/(<section class="jd-catalog-subgroup" id="(package-regular|package-trekking)"[^>]*>)([\s\S]*?)<\/section>/g, (all, start, id, body) => {
@@ -131,18 +135,23 @@ function seriesCatalog(html, lang) {
   return `${start}${body.slice(0,split)}<details data-route-group><summary>${label}</summary>${body.slice(split)}</details></section>`;
  });
 }
-function hubDocument(lang,dayToursOnly){
+function hubDocument(lang,file){
+ const dayToursOnly=file==='day-tours.html';
+ const free=file==='free-travel.html';
  const home=read((lang==='ko'?'':lang+'/')+'index.html');
  const selectionStyle=home.match(/<link[^>]+href="([^\"]+\/my-selections\/[^\"]+\/style\.css)"[^>]*>/)?.[1];
  const selectionScript=home.match(/<script[^>]+data-ltc-selections[^>]*><\/script>/)?.[0]||'';
  const logo=home.match(/\/assets\/notebook\/[a-f0-9]+\/brand\/rotucha-orange-hat-master\.png/)?.[0]||'/assets/brand/localtourchina-header.webp';
  const license=home.match(/<section\b[^>]*class="ltc-license"[^>]*>[\s\S]*?<\/section>/)?.[0]||'';
- const file=dayToursOnly?'day-tours.html':'services.html';
- const title=t(lang,dayToursOnly?'하루·1박 투어':'필요한 서비스',dayToursOnly?'一日与短线旅行':'按需选择服务',dayToursOnly?'Day and overnight tours':'Travel services');
+ const title=free?t(lang,'장가계 자유여행','张家界自由行','Independent travel in Zhangjiajie'):
+  dayToursOnly?t(lang,'하루·1박 투어','一日与短线旅行','Day and overnight tours'):
+  t(lang,'부분 자유여행 · 필요한 서비스','部分自由行 · 按需选择服务','Independent travel with local help');
+ const description=free?t(lang,'직접 여행을 준비하거나 하루 투어, 가이드, 차량 등 필요한 부분만 맡겨 보세요.','自己查攻略、排路线，或只委托一日游、导游、接送等部分服务。','Plan your own route or arrange a day tour, a local guide or a transfer.'):
+  t(lang,'필요한 투어·가이드·차량·입장권을 고르고 상세 일정과 이용 조건을 확인하세요.','按需选择短线旅行、导游、用车和门票，查看具体行程与使用条件。','Choose tours, guides, transport and tickets, and review itineraries and conditions.');
  const alternates=['ko','zh','en'].map(l=>`<link rel="alternate" hreflang="${l}" href="https://localtourchina.com${local(l,file)}">`).join('');
- return `<!doctype html><html lang="${lang==='zh'?'zh-CN':lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | 로투차 LocalTour China</title><meta name="description" content="${t(lang,'필요한 투어·가이드·차량·입장권을 고르고 상세 일정과 이용 조건을 확인하세요.','按需选择短线旅行、导游、用车和门票，查看具体行程与使用条件。','Choose tours, guides, transport and tickets, and review itineraries and conditions.')}"><link rel="canonical" href="https://localtourchina.com${local(lang,file)}">${alternates}<link rel="icon" type="image/png" href="${logo}">${selectionStyle?`<link rel="stylesheet" href="${selectionStyle}">`:''}<link rel="stylesheet" href="/assets/contact-modal.css"></head><body><header class="home-header"><a href="${local(lang,'index.html')}"><img src="${logo}" alt="로투차 LOCALTOUR CHINA" width="48" height="48"></a></header>${renderServicesHub(lang,{dayToursOnly})}${license}${selectionScript}<script src="/assets/contact-gate.js"></script></body></html>`;
+ return `<!doctype html><html lang="${lang==='zh'?'zh-CN':lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | 로투차 LocalTour China</title><meta name="description" content="${description}">${free?'<meta property="og:image" content="https://localtourchina.com/assets/landscapes/falls-1600.webp">':''}<link rel="canonical" href="https://localtourchina.com${local(lang,file)}">${alternates}<link rel="icon" type="image/png" href="${logo}">${selectionStyle?`<link rel="stylesheet" href="${selectionStyle}">`:''}<link rel="stylesheet" href="/assets/contact-modal.css"></head><body><header class="home-header"><a href="${local(lang,'index.html')}"><img src="${logo}" alt="로투차 LOCALTOUR CHINA" width="48" height="48"></a></header>${free?freeTravelMain(lang,serviceOptions(lang)):renderServicesHub(lang,{dayToursOnly})}${license}${selectionScript}<script src="/assets/contact-gate.js"></script></body></html>`;
 }
-for(const lang of ['ko','zh','en'])for(const day of [false,true])write((lang==='ko'?'':lang+'/')+(day?'day-tours.html':'services.html'),hubDocument(lang,day));
+for(const lang of ['ko','zh','en'])for(const file of ['free-travel.html','services.html','day-tours.html'])write((lang==='ko'?'':lang+'/')+file,hubDocument(lang,file));
 const homeShell=read('index.html');
 const sharedSelectionScript=homeShell.match(/<script[^>]+data-ltc-selections[^>]*><\/script>/)?.[0]||'';
 const sharedSelectionStyle=homeShell.match(/<link[^>]+href="[^\"]+\/my-selections\/[^\"]+\/style\.css"[^>]*>/)?.[0]||'';
@@ -228,4 +237,4 @@ for(const parent of [root,dist]){
  fs.writeFileSync(file,html);
 }
 fs.writeFileSync(path.join(root,'public-release-manifest.json'),JSON.stringify([...manifest].sort(),null,2)+'\n');
-console.log(JSON.stringify({calmAssets:base,publicPages:count,serviceHubs:6,pricingChanged:false,customerWrites:false}));
+console.log(JSON.stringify({calmAssets:base,publicPages:count,serviceHubs:6,freeTravelHubs:3,pricingChanged:false,customerWrites:false}));

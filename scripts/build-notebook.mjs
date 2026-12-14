@@ -21,6 +21,7 @@ const scriptBase='/assets/notebook/'+sum.digest('hex').slice(0,12)+'/';
 const sharedMedia='/assets/notebook/405f1da552c8/';
 const sourceAssets=path.join(source,'assets');
 const sameAssets=!preview && fs.readdirSync(sourceAssets,{recursive:true}).every(name=>{
+ if(name==='family-rule.js')return true; // Script content has its own versioned URL below.
  const file=path.join(sourceAssets,name), live=path.join(root,sharedMedia,name);
  return fs.statSync(file).isDirectory() || (fs.existsSync(live)&&fs.readFileSync(file).equals(fs.readFileSync(live)));
 });
@@ -29,6 +30,7 @@ const added=new Set(),missing=new Map();
 function emit(name,bytes){if(preview)write(path.join(preview,name),bytes);else{write(path.join(root,name),bytes);write(path.join(dist,name),bytes);}added.add(name);}
 function tree(from,rel){for(const e of fs.readdirSync(from,{withFileTypes:true})){const p=path.join(from,e.name),dest=rel+e.name;if(e.isDirectory())tree(p,dest+'/');else emit(dest,fs.readFileSync(p));}}
 if(!sameAssets)tree(sourceAssets,base.slice(1));
+else emit(scriptBase.slice(1)+'family-rule.js',fs.readFileSync(path.join(sourceAssets,'family-rule.js')));
 emit('favicon.ico',fs.readFileSync(path.join(source,'brand-icons/favicon.ico')));
 emit('favicon.png',fs.readFileSync(path.join(source,'brand-icons/orange-hat-48.png')));
 emit('apple-touch-icon.png',fs.readFileSync(path.join(source,'brand-icons/orange-hat-180.png')));
@@ -55,7 +57,7 @@ for(const lang of ['ko','zh','en']){
  for(const file of scripts){let s=jsTranslate(read(path.join(source,'ko',file)),lang,file);if(lang==='en'&&file==='journeys.js')s=s.replace('<li><b>${i+1}</b>','<li><b>Day ${i+1}</b>');parse(s,{ecmaVersion:'latest'});emit(scriptBase.slice(1)+lang+'/'+file,s);}
  for(const file of pages){let s=htmlTranslate(read(path.join(source,'ko',file)).replace('<!-- MULTIDAY_DIRECTORY -->',tripDirectory),lang,file).replace('<html lang="ko"','<html data-notebook-release="14" lang="'+(lang==='zh'?'zh-CN':lang)+'"');
  s=s.replace(/href="([\w-]+\.css)(?:\?[^"<>]*)?"/g,(_,f)=>'href="'+base+f+'"').replace(/src="([\w-]+\.js)(?:\?[^"<>]*)?"/g,(_,f)=>'src="'+scriptBase+lang+'/'+f+'"');
- s=s.replace(/<script\b/,`<script src="${scriptBase}data.js"></script><script src="${scriptBase}${lang}/translations.js"></script><script src="${scriptBase}notebook-runtime.js"></script><script src="${scriptBase}dated34.js"></script><script src="${base}family-rule.js"></script><script`);
+ s=s.replace(/<script\b/,`<script src="${scriptBase}data.js"></script><script src="${scriptBase}${lang}/translations.js"></script><script src="${scriptBase}notebook-runtime.js"></script><script src="${scriptBase}dated34.js"></script><script src="${scriptBase}family-rule.js"></script><script`);
  if(file==='trips.html')s=s.replace(/(<p class="preview-foot">)[^<]*(<\/p>)/,'$1'+({ko:'로투차 · 여행 선택',zh:'罗途查 · 选择旅行',en:'LocalTourChina · Choose your trip'}[lang])+'$2');
  const canonical='https://localtourchina.com/'+prefix+file;
  s=s.replace('</head>',`<link rel="canonical" href="${canonical}">${['ko','zh','en'].map(l=>`<link rel="alternate" hreflang="${l}" href="https://localtourchina.com/${l==='ko'?'':l+'/'}${file}">`).join('')}<link rel="stylesheet" href="${base}release.css">${ledgerCSS}${ledgerJS}<link rel="stylesheet" href="/assets/contact-modal.css"></head>`);

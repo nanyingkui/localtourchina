@@ -33,6 +33,11 @@ for(const name of [...manifest]){
  const travel=html.includes('ltc-calm');
  const theme=travel?'ltc-wanderlog':'lt-support';
  if(!html.includes('</head>'))html=html.replace(/<(main|header|div|section|h1)\b/i,'</head><body><$1');
+ // Keep the forecast outside the hidden legacy product sections.
+ if(page==='travel-info.html'&&!html.includes('id="weather-information"')){
+  const lead=name.startsWith('en/')?/(<main\b[^>]*>\s*<section class="hero"[^>]*>[\s\S]*?<\/section>)/:/(<header class="prep-hero">[\s\S]*?<\/header>)/;
+  html=html.replace(lead,'$1<div data-forecast-slot id="weather-information"></div>');
+ }
  if(page==='consultation.html'){
   html=html.replace(/<script\b[^>]*src="[^"]*\/brand-personality\.js"[^>]*><\/script>/g,'');
   // Remove decorative duplicate headings; keep the real form labels and headings.

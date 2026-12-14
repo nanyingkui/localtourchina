@@ -1,7 +1,7 @@
 (()=>{
 const S=window.Services,requested=new URLSearchParams(location.search).get('service'),id=S.records[requested]?requested:'airport';let state=S.read(id);
 // A saved, incomplete party must be corrected before showing a quote.
-if(!/^(?:[1-9]\d?|100)$/.test(String(state.fields?.party))){
+if(S.partySize(state.fields?.party)===null){
  location.replace(S.records[id].page+'#service-config');
  return;
 }

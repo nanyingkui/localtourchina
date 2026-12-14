@@ -6,6 +6,11 @@
  const all=(selector,parent=document)=>[...parent.querySelectorAll(selector)];
  const main=one('main');
  if(!main)return;
+ // Old bookmarks should still land on individual services in their own language.
+ if(main.matches('.ed-home') && ['#services','#home-services-title'].includes(location.hash)){
+   location.replace('free-travel.html#services');
+   return;
+ }
  one('#review-step #review-heading br')?.replaceWith(lang==='zh'?'':' ');
  function fold(element,title){
    if(!element)return;
@@ -37,6 +42,17 @@
  const series=one('.jd-catalog .series-catalog');
  if(series){
    fold(series,t('숙박 단독여행 요금 비교','多日包团价格对比','Compare private trip prices'));
+ }
+ // Older shared links point into the folded three-night itinerary.
+ const recommended=one('#recommended-title',main);
+ if(recommended?.closest('.wl-duration-guide')){
+  const reveal=()=>{
+   if(location.hash!=='#recommended-title')return;
+   recommended.closest('.wl-duration-guide').open=true;
+   recommended.scrollIntoView({block:'start'});
+  };
+  window.addEventListener('hashchange',reveal);
+  reveal();
  }
  const stage=one('.prep-stage-picker');
  const prep=one('.prep-hero');
@@ -144,4 +160,70 @@
  else window.addEventListener('load',groupVideos,{once:true});
  window.addEventListener('hashchange',reveal);
  reveal();
+})();
+
+// Only the active slide receives image URLs. No timer and no link to quote state.
+(()=>{
+ const gallery=document.querySelector('dialog.lt-album');
+ const open=document.querySelector('[data-open-scenes]');
+ if(!gallery?.showModal || !open)return;
+ const slides=JSON.parse(gallery.querySelector('[data-scenes]').textContent);
+ if(matchMedia('(orientation: portrait)').matches)slides.sort((a,b)=>Number(a.width>1000)-Number(b.width>1000));
+ const frame=gallery.querySelector('img'), error=gallery.querySelector('.lt-album-stage span');
+ let current=0, touch=null;
+ function move(delta){
+  current=(current+delta+slides.length)%slides.length;
+  const {name,width,caption}=slides[current];
+  const path='/assets/landscapes/'+name;
+  error.hidden=true;
+  frame.hidden=false;
+  frame.alt=caption;
+  frame.sizes=width>1000?'min(100vw, 1200px)':'min(100vw, 52vh)';
+  frame.srcset=path+'-720.webp 720w, '+path+'-'+width+'.webp '+width+'w';
+  frame.src=path+'-720.webp';
+  gallery.querySelector('strong').textContent=caption;
+  gallery.querySelector('small').textContent=(current+1)+' / '+slides.length;
+ }
+ frame.addEventListener('error',()=>{frame.hidden=true;error.hidden=false;});
+ open.hidden=false;
+ open.addEventListener('click',()=>{move(0);gallery.showModal();});
+ gallery.querySelector('[data-scenes-next]').addEventListener('click',()=>move(1));
+ gallery.querySelector('[data-scenes-prev]').addEventListener('click',()=>move(-1));
+ gallery.querySelector('[data-scenes-close]').addEventListener('click',()=>gallery.close());
+ gallery.addEventListener('click',e=>{if(e.target===gallery)gallery.close();});
+ gallery.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+   e.preventDefault();
+   move(e.key==='ArrowRight'?1:-1);
+  }
+ });
+ frame.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null;},{passive:true});
+ frame.addEventListener('touchcancel',()=>{touch=null;});
+ frame.addEventListener('touchend',e=>{
+  if(!touch)return;
+  const dx=e.changedTouches[0].clientX-touch.clientX, dy=e.changedTouches[0].clientY-touch.clientY;
+  touch=null;
+  if(Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)*1.4)move(dx<0?1:-1);
+ },{passive:true});
+})();
+
+(()=>{
+ const cinema=document.querySelector('dialog.lt-cinema');
+ const open=document.querySelector('[data-open-film]');
+ if(!cinema?.showModal || !open)return;
+ const film=cinema.querySelector('video');
+ open.hidden=false;
+ open.addEventListener('click',()=>{
+  cinema.showModal();
+  const requested=matchMedia('(orientation: portrait)').matches ? film.dataset.portrait : film.dataset.source;
+  if(film.getAttribute('src')!==requested||film.error){
+   cinema.querySelector('p').hidden=true;
+   film.src=requested;
+  }
+  film.play().catch(()=>{}); // Native controls remain available in low-power mode.
+ });
+ film.addEventListener('error',()=>{cinema.querySelector('p').hidden=false;});
+ cinema.querySelector('[data-scenes-close]').addEventListener('click',()=>cinema.close());
+ cinema.addEventListener('click',e=>{if(e.target===cinema)cinema.close();});
+ cinema.addEventListener('close',()=>film.pause());
 })();

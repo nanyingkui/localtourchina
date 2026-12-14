@@ -3,6 +3,7 @@ import path from 'node:path';
 
 async function atomicWrite(file,data){const tmp=file+'.notebook-tmp';await fs.writeFile(tmp,data);await fs.rename(tmp,file);}
 
+const landscapeAsset = /^assets\/landscapes\/(?:[a-z]+-(?:192|720|940|941|1600)\.webp|icons\/(?:[a-z-]+\.svg|LICENSE)|film(?:-tall)?\.mp4)$/;
 const selectionAsset = /^assets\/my-selections\/[a-f0-9]{12}\/[\w-]+\.(?:mjs|js|css)$/;
 const bundledAsset = /^assets\/index-[\w-]+\.(?:js|css)$/;
 const noContactGate = /^(?:care\/.*|404\.html|admin\.html|travel-planner\/index\.html|(?:zh\/|en\/)?travel-safety\.html)$/;
@@ -32,7 +33,7 @@ export async function finalizePublicRelease(root, dist) {
       if (entry.isDirectory()) { await scan(file); continue; }
       const name = path.relative(dist, file).split(path.sep).join('/');
       // Extend the curated allowlist only for known frontend build outputs.
-      if (selectionAsset.test(name) || bundledAsset.test(name)) files.add(name);
+      if (selectionAsset.test(name) || bundledAsset.test(name) || landscapeAsset.test(name)) files.add(name);
     }
   }
   await scan(path.join(dist, 'assets'));

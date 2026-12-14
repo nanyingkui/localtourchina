@@ -1,5 +1,5 @@
 from pathlib import Path
-import json, re, shutil
+import json, re, shutil, subprocess
 root=Path(__file__).resolve().parent.parent
 out=root/'_site';out.mkdir(exist_ok=True)
 files=json.loads((root/'public-release-manifest.json').read_text())
@@ -56,4 +56,6 @@ for name in files:
         document = document[:offset] + analytics + document[offset:]
     dest.write_bytes(document)
 
+# Strip camera locations from the staged copies, preserving the originals.
+subprocess.run(['node', str(root / 'scripts/package-photo-metadata.mjs')], check=True)
 print('Packaged', len(files), 'public files')

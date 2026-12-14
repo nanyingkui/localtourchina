@@ -1,3 +1,4 @@
+import {scenicRoute} from './landscapes.mjs';
 import {DURATION_IDS,TIER_IDS,getPlan} from './product-range-data.mjs';
 
 const text = {
@@ -21,17 +22,18 @@ export function farePicker(lang){
  const rows=DURATION_IDS.map((n,i)=>{
   const cells=TIER_IDS.map(tier=>{
    const p=getPlan(lang,n,tier);
-   return `<td><button type="button" data-fare-nights="${n}" data-fare-tier="${tier}" aria-pressed="${n===4&&tier==='select'}" data-fare-label="${p.title}">${p.display.short}</button></td>`;
+   return `<td><button type="button" data-scene="${scenicRoute[n]}" data-fare-nights="${n}" data-fare-tier="${tier}" aria-pressed="${n===4&&tier==='select'}" data-fare-label="${p.title}">${p.display.short}</button></td>`;
   }).join('');
-  return `<tr><th scope="row">${c.days[i]}<small>${c.route[i]}</small></th>${cells}</tr>`;
+  return `<tr><th scope="row"><span class="lt-day-scene"><img alt="" loading="lazy" width="52" height="46" src="/assets/landscapes/${scenicRoute[n]}-192.webp"><span>${c.days[i]}<small>${c.route[i]}</small></span></span></th>${cells}</tr>`;
  }).join('');
  return `<div class="lt-fares" data-fare-picker hidden>
   <div class="lt-size-heading"><strong>${c.people}</strong> <small>${c.age}</small></div>
   <div class="lt-group" role="group" aria-label="${c.people} · ${c.age}">${sizes}</div>
-  <table aria-label="${c.price}"><thead><tr><th scope="col">${c.rate}</th>${headings}</tr></thead><tbody>${rows}</tbody></table>
+  <p class="lt-quote-help" role="status" hidden></p>
+  <table aria-label="${c.price}"><thead><tr><th scope="col" data-standard="${c.rate}" data-custom="${{ko:'일정 선택',zh:'选择行程',en:'Choose'}[lang]}">${c.rate}</th>${headings}</tr></thead><tbody>${rows}</tbody></table>
   <p class="lt-fare-guidance">${c.choose} <span>${c.intro}</span></p>
-  <div class="lt-result"><strong class="lt-fare-total" data-fare-total aria-live="polite"></strong>
-   <button type="button" data-copy-plan>${{ko:'요금·일정 복사',zh:'复制价格和行程',en:'Copy trip & price'}[lang]}</button>
+  <div class="lt-result"><img class="lt-chosen-photo" alt="" width="76" height="76" decoding="async"><strong class="lt-fare-total" data-fare-total aria-live="polite"></strong>
+   <button type="button" data-copy-plan><span>${{ko:'요금·일정 복사',zh:'复制价格和行程',en:'Copy trip & price'}[lang]}</span></button>
   </div>
   <small class="lt-fare-value" data-fare-value></small>
   <span class="lt-fare-note" data-copy-status role="status"></span>

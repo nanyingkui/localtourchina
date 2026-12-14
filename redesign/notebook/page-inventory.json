@@ -108,6 +108,10 @@
     "kind": "travel"
   },
   {
+    "path": "en/free-travel.html",
+    "kind": "travel"
+  },
+  {
     "path": "en/independent-city.html",
     "kind": "travel"
   },
@@ -320,6 +324,10 @@
     "kind": "read"
   },
   {
+    "path": "free-travel.html",
+    "kind": "travel"
+  },
+  {
     "path": "independent-city.html",
     "kind": "travel"
   },
@@ -530,6 +538,10 @@
   {
     "path": "zh/food-map.html",
     "kind": "read"
+  },
+  {
+    "path": "zh/free-travel.html",
+    "kind": "travel"
   },
   {
     "path": "zh/independent-city.html",

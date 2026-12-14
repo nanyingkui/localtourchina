@@ -1,9 +1,11 @@
 (() => {
   const {routes, concerns, answers, read, save, escape: esc} = window.Journey;
   const catalog = window.ProductCatalog;
-  let state = read();
   const page = document.body.dataset.page;
   const query = new URLSearchParams(location.search);
+  const packageContext = page==='consultation' && query.get('trip')==='custom' &&
+    ['3','4','5'].includes(query.get('planNights')) && ['classic','select','premium'].includes(query.get('planTier'));
+  let state = read(packageContext?query.get('partySize'):null);
   if (query.get('view') === 'full') document.body.classList.add('full-view');
   const $ = selector => document.querySelector(selector);
   const route = () => routes[state.route];
@@ -102,7 +104,8 @@
     function copy(){return clipboard.copy('복사했어요. 카카오톡에서 붙여넣고 보내주세요.','복사할 내용을 선택했어요. 기기의 복사 기능으로 복사한 뒤 카카오톡을 열어주세요.');}
     $('#copy-message').addEventListener('click',copy);
     $('#copy-open').addEventListener('click',async()=>{if(await copy())window.Notebook.openContact();});
-    arrivalNote();renderMoments();syncPrice();if(location.hash==='#review')showReview(false);
+    // The deferred price script opens package reviews once it has applied the quote.
+    arrivalNote();renderMoments();syncPrice();if(location.hash==='#review'&&!packageContext)showReview(false);
     window.addEventListener('resize',()=>{if(!$('#review-step').hidden)fitMessage();});
     document.fonts.ready.then(()=>{if(!$('#review-step').hidden)fitMessage();});
   }

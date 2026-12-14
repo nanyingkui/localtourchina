@@ -1,3 +1,4 @@
+import { serviceAlternates } from './travel-metadata.mjs';
 import { isVerifiedFoodImage, renderFoodPhoto } from './food-images.mjs';
 import { formatEnglishPrice, englishPricingNote, onlineSupportInquiry } from '../redesign/src/english-pricing.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -290,6 +291,14 @@ const pages = [
   }
 ];
 
+// Keep the old service header usable on its own, before the combined
+// navigation is added. English has a travel guide, but no restaurant map.
+function englishServiceLink(page, prefix = '') {
+  if (page.file === 'food-map.html') return '';
+  const target = page.service === 'booking' ? 'multi-booking.html' : page.file;
+  return `<a lang="en" href="${prefix}en/${target}" data-en-link>EN</a>`;
+}
+
 for (const page of pages) {
   let html = template.replaceAll('{{YOUTUBE_REVIEW_CARDS}}',youtubeReviewCards).replaceAll('{{YOUTUBE_REVIEW_COUNT}}',String(youtubeReviews.length)).replaceAll('{{RESTAURANT_CARDS}}', restaurantCards).replaceAll('{{RESTAURANT_COUNT}}', String(restaurants.length)).replaceAll('{{REVIEW_CARDS}}', reviewCards.join('\n')).replaceAll('{{RELATED_REVIEW_CARDS}}', relatedReviewCards.join('\n')).replaceAll('{{REVIEW_COUNT}}', String(reviewCards.length)).replaceAll('{{FEATURED_REVIEW_CARDS}}', reviewCards.slice(0, 2).join('\n'))
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${page.title}</title>`)
@@ -301,10 +310,9 @@ for (const page of pages) {
   html = page.service === 'daytour' ? html.replace('{{SANYA_ADDITIONAL_PRODUCTS}}', () => sanyaAdditionalCards) : withoutSanyaPrivate(html);
   const activePattern = new RegExp(`(<a class="service-tab)([^"]*" data-service="${page.service}")`);
   html = html.replace(activePattern, '$1 active$2');
-  html = html.replace('href="en/index.html" data-en-link', `href="en/${page.service==='booking'?'multi-booking.html':page.service==='food'?'travel-info.html':page.service==='reviews'?'reviews.html':page.file}" data-en-link`);
+  html = html.replace('<a lang="en" href="en/index.html" data-en-link>EN</a>', englishServiceLink(page));
   html = html.replace('href="zh/index.html" data-zh-link', `href="zh/${page.file}" data-zh-link`);
-  html = html.replace('</head>', `  <link rel="alternate" hreflang="ko" href="https://localtourchina.com/${page.file === 'index.html' ? '' : page.file}">\n  <link rel="alternate" hreflang="en" href="https://localtourchina.com/en/${['reviews','booking','food'].includes(page.service) || page.file === 'index.html' ? '' : page.file}">\n  <link rel="alternate" hreflang="zh-CN" href="https://localtourchina.com/zh/${page.file === 'index.html' ? '' : page.file}">\n</head>`);
-  if (page.service === 'reviews') html = html.replace(/  <link rel="alternate" hreflang="en"[^>]*>\n/, '');
+  html = html.replace('</head>', serviceAlternates(page.file) + '</head>');
   html = `<!-- Generated from src/site-template.html. Run: npm run build -->\n${html}`;
   await writeFile(path.join(root, page.file), withImageDimensions(html.replace(/<(section|div)\b[^>]*class="[^"]*\bservice-panel\b[^"]*"[^>]*>/g, tag => { const id=tag.match(/id="service-([^"]+)"/)?.[1]; return tag.replace(/\s+hidden\b/g, "").replace(/>$/, id===page.service ? ">" : " hidden>"); })));
 }
@@ -324,7 +332,7 @@ const enDir=path.join(root,'en');await mkdir(enDir,{recursive:true});
 const navHtml=current=>englishPages.map(p=>`<a class="${p.service===current?'active':''}" href="${p.file}">${p.nav}</a>`).join('');
 const featureImage=page=>{const image=`<img src="${page.image}" alt="${escapeHtml(page.imageAlt||page.heading)}" loading="lazy"${page.imageCaption?' style="height:auto;min-height:0;display:block"':''}>`;return page.imageCaption?`<figure style="margin:0;min-width:0">${image}<figcaption class="note">${escapeHtml(page.imageCaption)}</figcaption></figure>`:image;};
 const featureHtml=page=>`<section class="overview card"><div><span class="eyebrow">WHAT TO EXPECT</span><h2>${page.service==='company'?'Verified contact details':'Local support, clearly explained'}</h2><div class="feature-list">${page.features.map(([a,b])=>`<div><strong>${a}</strong><span>${b}</span></div>`).join('')}</div></div>${featureImage(page)}</section>`;
-for(const page of englishPages){const koPath=`../${page.file}`,canonical=`https://localtourchina.com/en/${page.file==='index.html'?'':page.file}`,koUrl=`https://localtourchina.com/${page.file==='index.html'?'':page.file}`;const html=englishTemplate.replace('<head>',`<head>${englishAnalyticsHead}`).replace('</body>',`${englishAnalyticsEvents}</body>`).replaceAll('{{TITLE}}',page.title).replaceAll('{{DESCRIPTION}}',page.description).replaceAll('{{CANONICAL}}',canonical).replaceAll('{{KO_URL}}',koUrl).replaceAll('{{KO_PATH}}',koPath).replaceAll('{{ZH_PATH}}',`../zh/${page.file}`).replaceAll('{{NAV}}',navHtml(page.service)).replaceAll('{{IMAGE}}',page.image).replaceAll('{{EYEBROW}}',page.eyebrow).replaceAll('{{HEADING}}',page.heading).replaceAll('{{INTRO}}',page.intro).replaceAll('{{CONTENT}}',featureHtml(page)+(page.service==='vehicle'?'<section class="card" aria-labelledby="vehicleFurongTitle"><h2 id="vehicleFurongTitle">Need a Furong Town transfer too?</h2><p>Airport transfers, daily vehicle hire and Furong transfers are separate products. Choose shared or private, one way or round trip, in the existing Furong product. Its fare is not included in your vehicle quote.</p><p>A partner operator provides the transfer; the vehicle and driver may differ. Maximum 8 passengers; contact us for groups of 9 or more.</p><a class="button secondary" data-furong-transfer-link href="index.html?view=furong">View Furong shared / private fares →</a></section>':'')).replaceAll('{{SERVICE_JSON}}',JSON.stringify(page.nav)).replaceAll('{{SERVICE_SLUG}}',page.service);await writeFile(path.join(enDir,page.file),`<!-- Generated from src/english-template.html. Run: npm run build -->\n${html}`)}
+for(const page of englishPages){const koPath=`../${page.file}`,canonical=`https://localtourchina.com/en/${page.file==='index.html'?'':page.file}`;const html=englishTemplate.replace('<head>',`<head>${englishAnalyticsHead}`).replace('</body>',`${englishAnalyticsEvents}</body>`).replaceAll('{{TITLE}}',page.title).replaceAll('{{DESCRIPTION}}',page.description).replaceAll('{{CANONICAL}}',canonical).replaceAll('{{SERVICE_ALTERNATES}}',serviceAlternates(page.file)).replaceAll('{{KO_PATH}}',koPath).replaceAll('{{ZH_PATH}}',`../zh/${page.file}`).replaceAll('{{NAV}}',navHtml(page.service)).replaceAll('{{IMAGE}}',page.image).replaceAll('{{EYEBROW}}',page.eyebrow).replaceAll('{{HEADING}}',page.heading).replaceAll('{{INTRO}}',page.intro).replaceAll('{{CONTENT}}',featureHtml(page)+(page.service==='vehicle'?'<section class="card" aria-labelledby="vehicleFurongTitle"><h2 id="vehicleFurongTitle">Need a Furong Town transfer too?</h2><p>Airport transfers, daily vehicle hire and Furong transfers are separate products. Choose shared or private, one way or round trip, in the existing Furong product. Its fare is not included in your vehicle quote.</p><p>A partner operator provides the transfer; the vehicle and driver may differ. Maximum 8 passengers; contact us for groups of 9 or more.</p><a class="button secondary" data-furong-transfer-link href="index.html?view=furong">View Furong shared / private fares →</a></section>':'')).replaceAll('{{SERVICE_JSON}}',JSON.stringify(page.nav)).replaceAll('{{SERVICE_SLUG}}',page.service);await writeFile(path.join(enDir,page.file),`<!-- Generated from src/english-template.html. Run: npm run build -->\n${html}`)}
 
 const onlineEnglishTemplate = await readFile(path.join(root, 'src/english-online-guide-template.html'), 'utf8');
 await writeFile(path.join(enDir, 'online-guide.html'), '<!-- Generated from src/english-online-guide-template.html. Run: npm run build -->\n' + onlineEnglishTemplate.replaceAll('{{ONLINE_SUPPORT_PRICE}}', formatEnglishPrice(50000)).replaceAll('{{ONLINE_SUPPORT_INQUIRY}}', escapeHtml(onlineSupportInquiry())).replaceAll('{{ENGLISH_PRICING_NOTE}}', escapeHtml(englishPricingNote)));
@@ -343,14 +351,14 @@ for(const page of zhPages){
     .replace(/service-tab active/g,'service-tab');
   const activePattern=new RegExp(`(<a class="service-tab)([^"]*" data-service="${page.service}")`);
   html=html.replace(activePattern,'$1 active$2');
-  html=html.replace(/<span class="language-switch"[\s\S]*?<\/span>/,`<span class="language-switch" aria-label="语言选择"><a lang="ko" href="../${page.file}">KO</a><a lang="en" href="../en/${page.service==='booking'?'multi-booking.html':page.service==='food'?'travel-info.html':englishPages.some(item=>item.file===page.file)?page.file:'index.html'}">EN</a><a class="active" lang="zh-CN" aria-current="page">中文</a></span>`);
+  html=html.replace(/<span class="language-switch"[\s\S]*?<\/span>/,`<span class="language-switch" aria-label="语言选择"><a lang="ko" href="../${page.file}">KO</a>${englishServiceLink(page,'../')}<a class="active" lang="zh-CN" aria-current="page">中文</a></span>`);
   html=html.replace(/<div class="service-nav" id="main-navigation"[\s\S]*?<\/div><span class="language-switch"/,`<div class="service-nav" id="main-navigation" aria-label="主要菜单"><a class="service-tab online-nav${page.service==='onlineguide'?' active':''}" data-service="onlineguide" href="online-guide.html">在线支持</a><a class="service-tab${page.service==='booking'?' active':''}" data-service="booking" href="booking.html">旅行预订</a><a class="service-tab${page.service==='info'?' active':''}" data-service="info" href="travel-info.html">旅行准备</a><a class="service-tab${page.service==='food'?' active':''}" data-service="food" href="food-map.html">美食·地图</a><a class="service-tab${page.service==='reviews'?' active':''}" data-service="reviews" href="reviews.html">旅行评价</a><a class="nav-contact" href="#business-info">微信咨询 ↗</a></div><span class="language-switch"`);
   html=html.replaceAll('assets/','../assets/');
   html=html.replace(/<section class="service-panel" id="service-info"[\s\S]*?(?=<section class="service-panel" id="service-food")/,zhTravelInfo+'\n');
   html=zhTranslate(withoutSanyaPrivate(html)).replaceAll('咨询内容이 복사되었습니다.','咨询内容已复制。');
   if(page.service==='home')html=html.replace('</head>','<style>.review-preview{display:none}</style></head>');
   if(page.service==='reviews')html=html.replace('</head>','<style>.youtube-reviews{display:none}</style></head>');
-  html=html.replace('</head>',`  <link rel="alternate" hreflang="ko" href="https://localtourchina.com/${page.file==='index.html'?'':page.file}">\n  <link rel="alternate" hreflang="en" href="https://localtourchina.com/en/${['reviews','booking','food'].includes(page.service)||page.file==='index.html'?'':page.file}">\n  <link rel="alternate" hreflang="zh-CN" href="https://localtourchina.com/zh/${page.file==='index.html'?'':page.file}">\n</head>`);
+  html=html.replace('</head>',serviceAlternates(page.file)+'</head>');
   html=`<!-- Generated from src/site-template.html with Chinese translations. Run: npm run build -->\n${html}`;
   await writeFile(path.join(zhDir,page.file),withImageDimensions(html.replace(/<(section|div)\b[^>]*class="[^"]*\bservice-panel\b[^"]*"[^>]*>/g, tag => { const id=tag.match(/id="service-([^"]+)"/)?.[1]; return tag.replace(/\s+hidden\b/g, "").replace(/>$/, id===page.service ? ">" : " hidden>"); })));
 }

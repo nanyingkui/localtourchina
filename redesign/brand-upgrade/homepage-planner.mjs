@@ -113,8 +113,8 @@ export function renderHomepagePlanner(language = 'ko', routePhotos = '') {
         <div class="wl-planner-options wl-planner-tiers">${tierOptions}</div>
       </fieldset>
       <div class="wl-planner-actions">
-        <a class="wl-planner-primary" data-home-planner-detail href="${escape(selected.detailHref)}">${escape(copy.detail)}<span aria-hidden="true"> →</span></a>
-        <a class="wl-planner-secondary" data-home-planner-inquiry href="${escape(selected.inquiryHref)}">${escape(copy.consult)}</a>
+        <a class="wl-planner-secondary" data-home-planner-detail href="${escape(selected.detailHref)}">${escape(copy.detail)}<span aria-hidden="true"> →</span></a>
+        <a class="wl-planner-primary" data-home-planner-inquiry href="${escape(selected.inquiryHref)}">${escape(copy.consult)}</a>
       </div>
       <div class="wl-planner-summary" data-home-planner-summary>
         <h2 id="${id}-selection" data-home-planner-name>${escape(selected.name)}</h2>
@@ -125,10 +125,10 @@ export function renderHomepagePlanner(language = 'ko', routePhotos = '') {
       <div class="wl-planner-conditions"><p class="wl-planner-party" data-home-planner-party>${escape(selected.partyNote)}</p><p data-home-planner-rate>${escape(selected.rateNote)}</p></div>
     </div>
     <section class="wl-planner-preview" aria-labelledby="${id}-preview">
+      ${routePhotos}
       <div class="wl-planner-preview-heading"><h3 id="${id}-preview">${escape(copy.preview)}</h3><span data-home-planner-duration>${escape(selected.duration)}</span></div>
       <ol class="wl-planner-timeline" data-home-planner-days>${selected.itinerary.map(dayMarkup).join('')}</ol>
       <p class="wl-planner-flight-note" data-home-planner-flight>${escape(selected.flightBasis)}</p>
-      ${routePhotos}
     </section>
   </div>
   <span class="wl-planner-status" role="status" aria-live="polite" aria-atomic="true" data-home-planner-status></span>

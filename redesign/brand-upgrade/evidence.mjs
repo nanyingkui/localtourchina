@@ -229,13 +229,13 @@ export function renderBooking(lang = 'ko') {
   return `<section class="ed-booking ed-section" id="before-booking" aria-labelledby="ed-booking-title">${heading(text.eyebrow, text.title, text.intro).replace('<h2>', '<h2 id="ed-booking-title">')}<div class="ed-booking-layout"><div class="ed-booking-process"><ol class="ed-booking-steps">${text.steps.map(([title, body]) => `<li><h3>${esc(title)}</h3><p>${esc(body)}</p></li>`).join('')}</ol><a class="ed-button" href="${localPath(lang, 'consultation.html')}?trip=custom">${esc(text.action)}</a></div><div class="ed-confirmation-sample"><p class="ed-sample-label">${esc(text.sampleLabel)}</p><details class="ed-confirmation-details"><summary>${esc(text.sampleTitle)}</summary><dl>${text.fields.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl><p class="ed-section-note">${esc(text.note)}</p></details></div></div></section>`;
 }
 
-export function renderTeam(lang = 'ko', {assetBase} = {}) {
+export function renderTeam(lang = 'ko', {assetBase,packageOnly=false} = {}) {
   const text = copy[locale(lang)].team;
   const guide = localPath(lang, lang === 'ko' ? 'korean-guide.html' : 'local-guide.html');
   return `<section class="ed-team ed-section" id="people" aria-labelledby="ed-team-title">
     <div class="ed-section-head"><h2 id="ed-team-title">${esc(text.title)}</h2></div>
     <div class="ed-team-layout">
-      <div class="ed-team-copy"><p>${esc(text.body)}</p><p>${esc(text.guideBody)}</p><a class="ed-text-link" href="${guide}">${esc(text.action)}</a></div>
+      <div class="ed-team-copy"><p>${esc(text.body)}</p><p>${esc(text.guideBody)}</p>${packageOnly?'':`<a class="ed-text-link" href="${guide}">${esc(text.action)}</a>`}</div>
       <figure class="ed-team-photo"><img src="${esc(asset(assetBase, 'golden-whip-owner-real.webp'))}" alt="${esc(text.imageAlt)}" width="1672" height="1115" loading="lazy" decoding="async"></figure>
     </div>
   </section>`;

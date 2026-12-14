@@ -1,7 +1,12 @@
 import {IMAGE_RESOLUTION_FAMILIES} from './image-resolution-data.mjs';
 import {RESPONSIVE_MEDIA} from './media-responsive.mjs';
+import {responsiveCovers} from './responsive-covers.mjs';
 
-const families=[...IMAGE_RESOLUTION_FAMILIES,...Object.entries(RESPONSIVE_MEDIA).map(([id,image])=>({...image,aliases:['/assets/visual-stories/20261130-rich/'+id+'.jpg',image.src,...image.variants.map(v=>v.src)]}))];
+// These legacy restaurant photos include identifiable people. Exclude
+// the entire size family so a later build cannot republish a preview.
+const withheld=/\/(?:kakasu\/(?:contact-sheet|kakasu-(?:02|05|06|08|09|10|12|14))|zhangjiajie-liulongzi-main-2)(?:-|\.)/;
+const families=[...IMAGE_RESOLUTION_FAMILIES.filter(image=>!withheld.test(image.src)),...Object.entries(RESPONSIVE_MEDIA).map(([id,image])=>({...image,aliases:['/assets/visual-stories/20261130-rich/'+id+'.jpg',image.src,...image.variants.map(v=>v.src)]}))];
+families.push(...responsiveCovers);
 const byPath=new Map();
 for(const image of families)for(const url of [...(image.aliases||[]),image.src,...image.variants.map(v=>v.src)])byPath.set(url,image);
 export const imageResolutionAssetPaths=[...new Set(families.flatMap(image=>[image.src,...image.variants.map(v=>v.src)]))];
@@ -22,7 +27,10 @@ export function enhanceImageResolution(html,pageName='index.html'){
   const image=lookup(attr(tag,'src'),pageName);if(!image)return tag;
   let revised=setAttr(tag,'src',image.src);
   revised=setAttr(revised,'srcset',image.variants.map(v=>v.src+' '+v.width+'w').join(', '));
-  revised=setAttr(revised,'sizes',sizesFor(tag,source.slice(Math.max(0,offset-300),offset)));
+  const before=source.slice(Math.max(0,offset-300),offset);
+  const card=image.sizes && /store-card-image[^<>]*>\s*$/.test(before);
+  const sizes=card?'(max-width: 720px) 90vw, 440px':image.sizes && (attr(tag,'sizes')||image.sizes);
+  revised=setAttr(revised,'sizes',sizes||sizesFor(tag,before));
   revised=setAttr(revised,'width',image.width);revised=setAttr(revised,'height',image.height);
   return revised;
  });

@@ -38,7 +38,8 @@ for(const lang of ['ko','zh','en']){
   assert.ok(html.includes(`href="${expectedContact}"`),'direct contact remains available');
   assert.ok(html.includes('id="journeys"'));
   for(const nights of [3,4,5]) assert.ok(html.includes(`trips.html?duration=${nights}&amp;tier=select#range`),'duration has a direct configuration entry');
-  assert.ok(html.indexOf('id="journeys"')<html.indexOf('id="services"'),'trip selection precedes service catalogue');
+  assert.ok(html.includes(`href="/${prefix}free-travel.html"`),'independent travel has its own landing page');
+  assert.doesNotMatch(html,/data-traveler-need="independent"|class="hm-service-link"/);
   assert.ok(html.includes(`href="/${prefix}products.html"`),'legacy catalogue remains reachable');
   for(const id of ['service-standards','people','real-stories','before-booking'])assert.equal([...html.matchAll(new RegExp(`id="${id}"`,'g'))].length,1,id+' appears once');
   const main=html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];

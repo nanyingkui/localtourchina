@@ -7,6 +7,28 @@
   const empty = list.querySelector('[data-ind-empty]');
   const selection = {area:'all',category:'all'};
 
+  // Region and category are public directory filters. Restore only values
+  // offered on this page; a city guide has no area selector.
+  const query = new URLSearchParams(location.search);
+  for (const {dataset:{indFilter,value}} of buttons) {
+    if (query.get(indFilter) === value) selection[indFilter] = value;
+  }
+  function withFilters(href) {
+    const url = new URL(href, location.href);
+    for (const [name, value] of Object.entries(selection)) {
+      if (value === 'all') url.searchParams.delete(name);
+      else url.searchParams.set(name, value);
+    }
+    return url.pathname + url.search + url.hash;
+  }
+  function rememberSelection() {
+    try { history.replaceState(history.state, '', withFilters(location.href)); }
+    catch { return; } // The local filter still works if history is disabled.
+    for (const link of document.querySelectorAll('a[data-journey-language]')) {
+      link.href = withFilters(link.href);
+    }
+  }
+
   // Amap owns its restaurant photographs. Keep a listing usable when a
   // particular image URL expires; the restaurant's address and map link stay visible.
   function removeUnavailablePhoto(image) {
@@ -44,7 +66,8 @@
     for (const button of buttons) {
       button.setAttribute('aria-pressed', String(selection[button.dataset.indFilter] === button.dataset.value));
     }
-    status.textContent = count+' '+list.dataset.countLabel;
+    const label = count === 1 ? list.dataset.oneLabel : list.dataset.countLabel;
+    status.textContent = count + (document.documentElement.lang === 'en' ? ' ' : '') + label;
     empty.hidden = count !== 0;
   }
 
@@ -52,11 +75,14 @@
     button.addEventListener('click', () => {
       selection[button.dataset.indFilter] = button.dataset.value;
       render();
+      rememberSelection();
     });
   }
   list.querySelector('[data-ind-reset]').addEventListener('click', () => {
     selection.area = selection.category = 'all';
     render();
+    rememberSelection();
     buttons[0].focus();
   });
+  render();
 })();
