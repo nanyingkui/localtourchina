@@ -160,6 +160,10 @@
     "kind": "read"
   },
   {
+    "path": "en/scenes.html",
+    "kind": "travel"
+  },
+  {
     "path": "en/service-consultation.html",
     "kind": "inquiry"
   },
@@ -432,6 +436,10 @@
     "kind": "travel"
   },
   {
+    "path": "scenes.html",
+    "kind": "travel"
+  },
+  {
     "path": "service-consultation.html",
     "kind": "inquiry"
   },
@@ -590,6 +598,10 @@
   {
     "path": "zh/reviews.html",
     "kind": "read"
+  },
+  {
+    "path": "zh/scenes.html",
+    "kind": "travel"
   },
   {
     "path": "zh/service-consultation.html",

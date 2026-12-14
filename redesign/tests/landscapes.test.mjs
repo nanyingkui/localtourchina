@@ -1,3 +1,4 @@
+import records from '../brand-upgrade/field-photos.json' with {type:'json'};
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -22,9 +23,21 @@ for(const lang of ['ko','zh','en']){
   assert.doesNotMatch(dialog,/\sautoplay\b|<(?:video|img)\b[^>]*\ssrc(?:set)?=/);
   assert.match(dialog,/preload="none"/);
   const slides=JSON.parse(dialog.match(/data-scenes>([^<]+)</)[1]);
-  assert.equal(new Set(slides.map(s=>s.name)).size,12);
+  assert.equal(new Set(slides.map(s=>s.name)).size,12+records.length);
   assert.ok(slides.some(s=>s.width<1000)&&slides.some(s=>s.width>1000));
-  for(const s of slides){
+  const original=slides.filter(s=>!s.srcset);
+  assert.equal(original.length,12);
+  assert.equal(slides.length,12+records.length);
+  for(const s of slides.filter(s=>s.srcset)){
+   const photo=records.find(p=>p.key===s.name);
+   assert.ok(photo);
+   assert.equal(s.caption,photo.caption[lang]);
+   assert.equal(s.portrait,photo.height>photo.width);
+   const urls=s.srcset.split(', ').map(candidate=>candidate.split(' ')[0]);
+   assert.equal(urls.length,3);
+   for(const url of urls)asset(url);
+  }
+  for(const s of original){
    assert.ok(s.caption.length>4);
    for(const w of [720,s.width])asset('/assets/landscapes/'+s.name+'-'+w+'.webp');
   }

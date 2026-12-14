@@ -1,3 +1,5 @@
+import {filmFiles} from '../redesign/brand-upgrade/cloud-film.mjs';
+import {withFieldStrip,fieldFiles} from '../redesign/brand-upgrade/field-guide.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -22,6 +24,15 @@ write(base.slice(1)+'homepage-planner.js',js);
 const flow=fs.readFileSync(path.join(source,'visitor-flow.js'),'utf8');
 const flowFile='visitor-flow-'+crypto.createHash('sha256').update(flow).digest('hex').slice(0,12)+'.js';
 write(base.slice(1)+flowFile,flow);
+const guideAssets=['field-guide.js','field-guide.css'].map(name=>[name,fs.readFileSync(path.join(source,name),'utf8')]);
+const guideHash=crypto.createHash('sha256').update(guideAssets[0][1]).update(guideAssets[1][1]).digest('hex').slice(0,12);
+const photoBase='/assets/field-guide/'+guideHash+'/';
+for(const [asset,body] of guideAssets)write(photoBase.slice(1)+asset,body);
+const filmAssets=['cloud-film.js','cloud-film.css'].map(name=>[name,fs.readFileSync(path.join(source,name),'utf8')]);
+const openingHash=crypto.createHash('sha256').update(filmAssets[0][1]).update(filmAssets[1][1]).digest('hex').slice(0,12);
+const openingBase='/assets/cloud-film/'+openingHash+'/';
+for(const [asset,body] of filmAssets)write(openingBase.slice(1)+asset,body);
+for(const url of [...fieldFiles,...filmFiles])write(url.slice(1),fs.readFileSync(path.join(root,'redesign/public',url.slice(1))));
 const pages=[];
 for(const name of [...manifest]){
  if(!name.endsWith('.html') || /^(?:assets|app\/preview)\//.test(name) || name==='admin.html')continue;
@@ -58,6 +69,15 @@ for(const name of [...manifest]){
  });
  if(travel)html=html.replace('</head>','<script data-visitor-flow defer src="'+base+flowFile+'"></script></head>');
  html=html.replace('</head>','<link data-journey-design rel="stylesheet" href="'+base+'tokens.css"><link data-journey-design rel="stylesheet" href="'+base+'journey-design.css"></head>');
+ html=html.replace(/<link data-field-style[^>]*>|<script data-field-script[^>]*><\/script>/g,'');
+ if(travel){
+  html=withFieldStrip(html,page,name.startsWith('en/')?'en':name.startsWith('zh/')?'zh':'ko');
+  if(html.includes(' data-field>')||html.includes(' data-field ')){
+   html=html.replace('</head>',`<link data-field-style rel="stylesheet" href="${photoBase}field-guide.css"><script data-field-script defer src="${photoBase}field-guide.js"></script></head>`);
+  }
+ }
+ html=html.replace(/<link data-opening-style[^>]*>|<script data-opening-script[^>]*><\/script>/g,'');
+ if(html.includes(' data-opening '))html=html.replace('</head>',`<link data-opening-style rel="stylesheet" href="${openingBase}cloud-film.css"><script data-opening-script defer src="${openingBase}cloud-film.js"></script></head>`);
  if(page==='index.html')html=html.replace('</body>','<script data-home-planner-runtime defer src="'+base+'homepage-planner.js"></script></body>');
  write(name,page==='trips.html'||page==='zhangjiajie-select-4n5d.html'?html.replace(/^[ \t]+$/gm,''):html);
 }

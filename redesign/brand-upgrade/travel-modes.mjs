@@ -1,14 +1,15 @@
+import {fieldImage} from './field-guide.mjs';
 import {wideLandscape} from './landscapes.mjs';
 
 const prefix=lang=>lang==='ko'?'/':'/'+lang+'/';
 export function travelModes(lang,active){
  const t=(ko,zh,en)=>({ko,zh,en})[lang];
- const heroAlt=t('구름 사이로 보이는 장가계 산','云雾中的张家界山景','Zhangjiajie mountains in the mist');
- const heroImage=`<picture><source media="(max-width:760px)" srcset="/assets/hero-jpg-320.webp 320w, /assets/hero-jpg-640.webp 640w, /assets/hero-jpg-960.webp 960w, /assets/hero-jpg-1440.webp 1440w, /assets/hero-jpg-1920.webp 1920w" sizes="(max-width:480px) 370px, 470px" width="1920" height="982"><img src="/assets/hero-jpg-2478.webp" srcset="/assets/hero-jpg-960.webp 960w, /assets/hero-jpg-1440.webp 1440w, /assets/hero-jpg-1920.webp 1920w, /assets/hero-jpg-2478.webp 2478w" sizes="(min-width:1244px) 690px, 58vw" alt="${heroAlt}" width="2478" height="1268" fetchpriority="high" loading="eager" decoding="async"></picture>`;
  const packageActive=active==='package';
+ const sizes=primary=>'(max-width:760px) 340px, '+(primary?'(min-width:1244px) 700px, 58vw':'(min-width:1244px) 470px, 42vw');
+ const heroImage=fieldImage('F01',lang,sizes(packageActive),true);
  const modes=[
   ['package','index.html','PACKAGE',t('단독 패키지','独立成团','Private packages'),t('일정부터 숙소까지 한 번에','选一套完整行程','A trip just for you'),heroImage],
-  ['free','free-travel.html','INDEPENDENT',t('자유여행','自由行','Independent travel'),t('직접 짜고 필요한 것만 예약','自己规划，按需委托','Plan it your way'),wideLandscape('falls',lang,packageActive?'(min-width:1244px) 470px, 48vw':'(min-width:1244px) 690px, 58vw',true)]
+  ['free','free-travel.html','INDEPENDENT',t('자유여행','自由行','Independent travel'),t('직접 짜고 필요한 것만 예약','自己规划，按需委托','Plan it your way'),fieldImage('W03',lang,sizes(!packageActive),true)]
  ];
  return `<nav class="lt-modes" data-travel-mode="${active}" aria-label="${t('여행 방식','旅行方式','Travel style')}">
  ${modes.map(([id,file,tag,name,detail,photo])=>{

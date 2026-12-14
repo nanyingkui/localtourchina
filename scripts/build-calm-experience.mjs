@@ -1,3 +1,4 @@
+import {fieldGallery,fieldSource} from '../redesign/brand-upgrade/field-guide.mjs';
 import {sceneImage,tierImage} from '../redesign/brand-upgrade/product-scenes.mjs';
 import {getPlan, hotelPolicy, TIER_IDS} from '../redesign/brand-upgrade/product-range-data.mjs';
 import {tripAlternatives} from '../redesign/brand-upgrade/trip-alternatives.mjs';
@@ -115,7 +116,7 @@ const t=(lang,ko,zh,en)=>({ko,zh,en})[lang];
 const local=(lang,file)=>(lang==='ko'?'/':'/'+lang+'/')+file;
 const protectedPage=name=>/^(?:admin(?:[.-]|\/)|app\/|care\/|shop\/|travel-planner\/|server\/|assets\/)/.test(name)||/(?:^|\/)(?:account|login|auth|status|inquiry-status|configure|legacy-flow|order-status|receipt|quote)(?:[.-]|\/)/.test(name)||/(?:^|\/)care(?:\/|\.html)/.test(name);
 function footer(lang){return `<!-- calm-footer:start --><footer class="calm-global-footer"><div><a class="calm-footer-brand" href="${local(lang,'index.html')}">로투차 <span>LOCALTOUR CHINA</span></a><p>${t(lang,'한 팀 한 팀의 여행을, 세심하게.','每一组旅行，都认真照顾。','Thoughtful care for every group.')}</p></div><nav aria-label="${t(lang,'사이트 안내','网站信息','Site information')}">${[
- ['company.html',t(lang,'로투차 소개','关于我们','About')],['reviews.html',t(lang,'여행 이야기','旅行反馈','Travel stories')],['products.html',t(lang,'전체 상품·검색','全部产品与搜索','All products and search')],['travel-care.html',t(lang,'여행 도움','旅行协助','Travel help')],['travel-safety.html',t(lang,'안전·예약 안내','安全与预订说明','Safety and booking')],['privacy.html',t(lang,'개인정보 안내','隐私说明','Privacy')],
+ ['scenes.html',t(lang,'여행 사진','旅行图集','Travel gallery')],['company.html',t(lang,'로투차 소개','关于我们','About')],['reviews.html',t(lang,'여행 이야기','旅行反馈','Travel stories')],['products.html',t(lang,'전체 상품·검색','全部产品与搜索','All products and search')],['travel-care.html',t(lang,'여행 도움','旅行协助','Travel help')],['travel-safety.html',t(lang,'안전·예약 안내','安全与预订说明','Safety and booking')],['privacy.html',t(lang,'개인정보 안내','隐私说明','Privacy')],
  ].map(([file,label])=>`<a href="${local(lang,file)}">${label}</a>`).join('')}<a data-sensitive-inquiry href="${lang==='zh'?'/care/zh/':'/care/'}">Local Tour Care</a><a href="https://www.youtube.com/@Lctch/videos" target="_blank" rel="noopener">YouTube ↗</a><a href="https://cafe.naver.com/lotocha" target="_blank" rel="noopener">Naver Cafe ↗</a></nav></footer><!-- calm-footer:end -->`;}
 function seriesCatalog(html, lang) {
  const w = (ko, zh, en) => t(lang, ko, zh, en);
@@ -138,20 +139,21 @@ function seriesCatalog(html, lang) {
 function hubDocument(lang,file){
  const dayToursOnly=file==='day-tours.html';
  const free=file==='free-travel.html';
+ const gallery=file==='scenes.html';
  const home=read((lang==='ko'?'':lang+'/')+'index.html');
  const selectionStyle=home.match(/<link[^>]+href="([^\"]+\/my-selections\/[^\"]+\/style\.css)"[^>]*>/)?.[1];
  const selectionScript=home.match(/<script[^>]+data-ltc-selections[^>]*><\/script>/)?.[0]||'';
  const logo=home.match(/\/assets\/notebook\/[a-f0-9]+\/brand\/rotucha-orange-hat-master\.png/)?.[0]||'/assets/brand/localtourchina-header.webp';
  const license=home.match(/<section\b[^>]*class="ltc-license"[^>]*>[\s\S]*?<\/section>/)?.[0]||'';
- const title=free?t(lang,'장가계 자유여행','张家界自由行','Independent travel in Zhangjiajie'):
+ const title=gallery?t(lang,'중국 여행 풍경 사진','中国旅行图集','China travel gallery'):free?t(lang,'장가계 자유여행','张家界自由行','Independent travel in Zhangjiajie'):
   dayToursOnly?t(lang,'하루·1박 투어','一日与短线旅行','Day and overnight tours'):
   t(lang,'부분 자유여행 · 필요한 서비스','部分自由行 · 按需选择服务','Independent travel with local help');
- const description=free?t(lang,'직접 여행을 준비하거나 하루 투어, 가이드, 차량 등 필요한 부분만 맡겨 보세요.','自己查攻略、排路线，或只委托一日游、导游、接送等部分服务。','Plan your own route or arrange a day tour, a local guide or a transfer.'):
+ const description=gallery?t(lang,'장가계의 봉우리, 부용진과 봉황고성의 골목, 싼야의 바다를 사진으로 둘러보세요.','从张家界的峰林、湘西古镇到三亚海岸，按主题查看沿途风光与地方风味。','Explore the peaks of Zhangjiajie, the lanes of western Hunan and the Sanya coast in pictures.'):free?t(lang,'직접 여행을 준비하거나 하루 투어, 가이드, 차량 등 필요한 부분만 맡겨 보세요.','自己查攻略、排路线，或只委托一日游、导游、接送等部分服务。','Plan your own route or arrange a day tour, a local guide or a transfer.'):
   t(lang,'필요한 투어·가이드·차량·입장권을 고르고 상세 일정과 이용 조건을 확인하세요.','按需选择短线旅行、导游、用车和门票，查看具体行程与使用条件。','Choose tours, guides, transport and tickets, and review itineraries and conditions.');
  const alternates=['ko','zh','en'].map(l=>`<link rel="alternate" hreflang="${l}" href="https://localtourchina.com${local(l,file)}">`).join('');
- return `<!doctype html><html lang="${lang==='zh'?'zh-CN':lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | 로투차 LocalTour China</title><meta name="description" content="${description}">${free?'<meta property="og:image" content="https://localtourchina.com/assets/landscapes/falls-1600.webp">':''}<link rel="canonical" href="https://localtourchina.com${local(lang,file)}">${alternates}<link rel="icon" type="image/png" href="${logo}">${selectionStyle?`<link rel="stylesheet" href="${selectionStyle}">`:''}<link rel="stylesheet" href="/assets/contact-modal.css"></head><body><header class="home-header"><a href="${local(lang,'index.html')}"><img src="${logo}" alt="로투차 LOCALTOUR CHINA" width="48" height="48"></a></header>${free?freeTravelMain(lang,serviceOptions(lang)):renderServicesHub(lang,{dayToursOnly})}${license}${selectionScript}<script src="/assets/contact-gate.js"></script></body></html>`;
+ return `<!doctype html><html lang="${lang==='zh'?'zh-CN':lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | 로투차 LocalTour China</title><meta name="description" content="${description}">${free||gallery?'<meta property="og:image" content="https://localtourchina.com'+fieldSource(free?'W03':'F01').full+'">':''}<link rel="canonical" href="https://localtourchina.com${local(lang,file)}">${alternates}<link rel="icon" type="image/png" href="${logo}">${selectionStyle?`<link rel="stylesheet" href="${selectionStyle}">`:''}<link rel="stylesheet" href="/assets/contact-modal.css"></head><body><header class="home-header"><a href="${local(lang,'index.html')}"><img src="${logo}" alt="로투차 LOCALTOUR CHINA" width="48" height="48"></a></header>${gallery?fieldGallery(lang):free?freeTravelMain(lang,serviceOptions(lang)):renderServicesHub(lang,{dayToursOnly})}${license}${selectionScript}<script src="/assets/contact-gate.js"></script></body></html>`;
 }
-for(const lang of ['ko','zh','en'])for(const file of ['free-travel.html','services.html','day-tours.html'])write((lang==='ko'?'':lang+'/')+file,hubDocument(lang,file));
+for(const lang of ['ko','zh','en'])for(const file of ['free-travel.html','services.html','day-tours.html','scenes.html'])write((lang==='ko'?'':lang+'/')+file,hubDocument(lang,file));
 const homeShell=read('index.html');
 const sharedSelectionScript=homeShell.match(/<script[^>]+data-ltc-selections[^>]*><\/script>/)?.[0]||'';
 const sharedSelectionStyle=homeShell.match(/<link[^>]+href="[^\"]+\/my-selections\/[^\"]+\/style\.css"[^>]*>/)?.[0]||'';

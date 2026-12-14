@@ -1,5 +1,5 @@
 import {routeScenery,galleryMarkup} from './landscapes.mjs';
-import {travelModes} from './travel-modes.mjs';
+import {cloudFilm} from './cloud-film.mjs';
 import {getPlan} from './product-range-data.mjs';
 import {renderStandards,renderTeam,renderEvidence,renderBooking} from './evidence.mjs';
 import {renderVideoEvidence} from './video-evidence.mjs';
@@ -56,10 +56,10 @@ export function renderHome(lang,{assetBase,directory,archivePhotos={},videos=[],
   .replace(/<p class="ve-intro">[\s\S]*?<\/p>/,`<p class="ve-intro">${t('동선·공항·현지 생활, 현장에서 기록한 영상입니다.','景区路线、机场会合和当地生活，来自现场记录。','Routes, arrivals and local life, recorded on location.')}</p>`)
   .replace(/(<aside class="ve-review"[\s\S]*?<\/aside>)/,`<details class="hm-video-note"><summary>${t('영상으로 로투차를 알게 된 여행자의 이야기','从视频认识我们的旅行者，怎么说','A traveller who found us through our videos')}</summary>$1</details>`);
  return `<main class="ed-home pr-home">
+  ${cloudFilm(lang)}
   <section class="ed-shell wl-home-top" id="journeys" aria-labelledby="wl-home-title">
-   ${travelModes(lang,'package')}
    <div class="lt-mode-intro" id="package-options">
-    <div><h1 id="wl-home-title">${t('우리끼리 떠나는 장가계','张家界，专属你们的行程','Zhangjiajie, just for your party')}</h1>
+    <div><h2 id="wl-home-title">${t('우리끼리 떠나는 장가계','张家界，专属你们的行程','Zhangjiajie, just for your party')}</h2>
     <p>${t('다른 팀과 합류하지 않아요. 혼자 떠나도 일정과 숙소, 차량을 상담할 수 있어요.','无需拼团。选好行程，我们安排住宿和用车。单人也可询价。','Choose your itinerary. We arrange hotels and transport without combining groups. Solo quotes are welcome.')}</p></div>
     <div class="lt-panorama lt-compact-media">${galleryMarkup(lang)}${heroContact}</div>
    </div>

@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {renderHome} from '../brand-upgrade/home.mjs';
+import {freeTravelMain} from '../brand-upgrade/travel-modes.mjs';
 import {enhanceImageResolution, imageResolutionAssetPaths} from '../brand-upgrade/enhance-image-resolution.mjs';
 import {recordPhotoSource, responsiveCovers} from '../brand-upgrade/responsive-covers.mjs';
 
+const notebook = '/assets/notebook/405f1da552c8/';
 const root = new URL('../../', import.meta.url);
 const read = path => readFileSync(new URL(path, root));
 const digest = data => createHash('sha256').update(data).digest('hex');
-const notebook = '/assets/notebook/405f1da552c8/';
 
 // Simple lossy WebP files carry dimensions directly in the VP8 keyframe.
 function webp(src) {
@@ -18,20 +18,21 @@ function webp(src) {
   return {width: bytes.readUInt16LE(26) & 0x3fff, height: bytes.readUInt16LE(28) & 0x3fff, bytes: bytes.length};
 }
 
-test('package cover uses its cropped mobile slot and the original landscape in every language', () => {
+test('package and independent covers use distinct responsive scenes in every language', () => {
   for (const lang of ['ko', 'zh', 'en']) {
-    const html = enhanceImageResolution(renderHome(lang, {assetBase: notebook}));
-    const cover = html.match(/<picture\b[^>]*>(?:(?!<\/picture>)[\s\S])*?hero-jpg-2478\.webp[\s\S]*?<\/picture>/)?.[0];
-    assert.ok(cover, lang);
-    assert.doesNotMatch(cover, /mist\.webp/);
-    assert.match(cover, /<source[^>]+sizes="\(max-width:480px\) 370px, 470px"/);
-    assert.match(cover, /<img[^>]+690px[^>]+alt="[^"]+"[^>]+fetchpriority="high"[^>]+loading="eager"/);
-    const candidates = [...cover.matchAll(/(\/assets\/hero-jpg-\d+\.webp) (\d+)w/g)];
-    assert.ok(candidates.some(([, , width]) => width === '640'));
-    for (const [, src, width] of candidates) {
-      const image = webp(src);
-      assert.equal(image.width, +width);
-      assert.ok(image.width / image.height > 1.9, src);
+    const html = enhanceImageResolution(freeTravelMain(lang, []));
+    const covers = html.match(/<img\b[^>]*\/assets\/travel-scenes\/[^>]+fetchpriority="high"[^>]*>/g) || [];
+    assert.equal(covers.length, 2, lang);
+    for (const [i, cover] of covers.entries()) {
+      assert.ok(cover.includes('/travel-scenes/'+['f01-', 'w03-'][i]));
+      assert.match(cover, /sizes="\(max-width:760px\) 340px,[^"]+" alt="[^"]+" loading="eager"/);
+      const candidates = [...cover.matchAll(/(\/assets\/travel-scenes\/[\w-]+\.webp) (\d+)w/g)];
+      assert.deepEqual(candidates.map(([, , width]) => +width), [480, 840, 1536]);
+      for (const [, src, width] of candidates) {
+        const image = webp(src);
+        assert.equal(image.width, +width);
+        assert.equal(image.width * 2, image.height * 3);
+      }
     }
   }
 });

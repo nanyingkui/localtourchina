@@ -1,3 +1,4 @@
+import {fieldSlides} from './field-guide.mjs';
 import {responsiveCovers} from './responsive-covers.mjs';
 // Scenery is browsed independently of package selection. Gallery images are fetched on demand.
 const views = [
@@ -35,7 +36,7 @@ export function routeScenery(nights,lang,sizes){
 }
 export function galleryMarkup(lang){
  const t=(ko,zh,en)=>({ko,zh,en})[lang];
- const items=views.map(([id])=>scenicPhoto(id,lang));
+ const items=[...fieldSlides(lang),...views.map(([id])=>scenicPhoto(id,lang))];
  return `<div class="lt-scene-tools">
  <button type="button" class="lt-film-trigger" data-open-film aria-haspopup="dialog" aria-label="${t('풍경 영상 보기','播放风景短片','Play scenic film')}" hidden>0:12</button>
  <button type="button" class="lt-album-trigger" data-open-scenes aria-haspopup="dialog" hidden><span>${t('풍경 보기','看风景','Gallery')}</span> ${items.length}</button>

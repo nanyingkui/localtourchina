@@ -1,0 +1,610 @@
+[
+  {
+    "id": "F01",
+    "caption": {
+      "ko": "해 뜨는 봉우리와 운해",
+      "zh": "峰林破晓",
+      "en": "Sunrise above the cloud sea"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "f01-2c81a1ed52",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "F02",
+    "caption": {
+      "ko": "물에 비친 바위 절벽",
+      "zh": "溪水中的倒影",
+      "en": "Cliffs reflected in a mountain stream"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "f02-6ee16ab90b",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "F03",
+    "caption": {
+      "ko": "봉우리 사이를 지나는 케이블카",
+      "zh": "峰林间的缆车",
+      "en": "A cable car among the pillars"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "f03-2cd6abe9d0",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "F04",
+    "caption": {
+      "ko": "단풍 사이로 난 돌계단",
+      "zh": "秋林中的石阶",
+      "en": "Stone steps through autumn foliage"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "f04-744ab6ea37",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "F05",
+    "caption": {
+      "ko": "아래에서 올려다본 바위 기둥",
+      "zh": "仰望砂岩峰柱",
+      "en": "Looking up a sandstone tower"
+    },
+    "width": 1024,
+    "height": 1536,
+    "key": "f05-fc462c618a",
+    "sizes": [
+      480,
+      840,
+      1024
+    ]
+  },
+  {
+    "id": "F06",
+    "caption": {
+      "ko": "솔잎에 맺힌 빗방울",
+      "zh": "松针上的雨珠",
+      "en": "Rain on pine needles"
+    },
+    "width": 1024,
+    "height": 1536,
+    "key": "f06-bff876ecde",
+    "sizes": [
+      480,
+      840,
+      1024
+    ]
+  },
+  {
+    "id": "T01",
+    "caption": {
+      "ko": "산허리를 감아 도는 길",
+      "zh": "盘山公路的弯道",
+      "en": "Hairpin bends on the mountain road"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "t01-6601542cd4",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "T02",
+    "caption": {
+      "ko": "절벽을 따라 걷는 길",
+      "zh": "悬崖边的栈道",
+      "en": "A path along the cliff"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "t02-89a9b82cbe",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "T03",
+    "caption": {
+      "ko": "안개 사이로 보이는 천문동",
+      "zh": "云雾里的天门洞",
+      "en": "Tianmen Cave in the mist"
+    },
+    "width": 1024,
+    "height": 1536,
+    "key": "t03-dbac54c77e",
+    "sizes": [
+      480,
+      840,
+      1024
+    ]
+  },
+  {
+    "id": "T04",
+    "caption": {
+      "ko": "겨울 아침의 상고대",
+      "zh": "冬晨的雾凇",
+      "en": "Winter rime on the ridge"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "t04-806836a9a3",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "C01",
+    "caption": {
+      "ko": "협곡을 가로지르는 다리",
+      "zh": "横跨峡谷的吊桥",
+      "en": "A suspension bridge across the gorge"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "c01-0d50402868",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "C02",
+    "caption": {
+      "ko": "동굴 호수에 비친 종유석",
+      "zh": "溶洞里的钟乳石",
+      "en": "Stalactites above a cave pool"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "c02-464cc5bbfa",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "C03",
+    "caption": {
+      "ko": "깊은 협곡 사이로 흐르는 물",
+      "zh": "峡谷深处的碧水",
+      "en": "Green water in a narrow gorge"
+    },
+    "width": 1024,
+    "height": 1536,
+    "key": "c03-05d81c87cd",
+    "sizes": [
+      480,
+      840,
+      1024
+    ]
+  },
+  {
+    "id": "C04",
+    "caption": {
+      "ko": "절벽 아래로 흘러내리는 폭포",
+      "zh": "岩壁下的瀑布",
+      "en": "A waterfall below the cliffs"
+    },
+    "width": 1024,
+    "height": 1536,
+    "key": "c04-85330f19b0",
+    "sizes": [
+      480,
+      840,
+      1024
+    ]
+  },
+  {
+    "id": "W01",
+    "caption": {
+      "ko": "부용진 폭포 뒤의 바윗길",
+      "zh": "芙蓉镇瀑布后的岩廊",
+      "en": "Behind the waterfall in Furong"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "w01-fbd4de521f",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "W02",
+    "caption": {
+      "ko": "비 갠 뒤의 돌계단",
+      "zh": "雨后的青石阶",
+      "en": "Old stone steps after rain"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "w02-88880e8e63",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "W03",
+    "caption": {
+      "ko": "저녁 불빛이 켜진 부용진 목조 가옥",
+      "zh": "芙蓉镇木楼的暮灯",
+      "en": "Evening lamps in Furong"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "w03-ddbfaca423",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "W04",
+    "caption": {
+      "ko": "타강 위의 나룻배",
+      "zh": "沱江上的木船",
+      "en": "A wooden boat on the Tuo River"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "w04-6a1eec310f",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "W05",
+    "caption": {
+      "ko": "봉황고성의 징검다리",
+      "zh": "凤凰古城的跳岩",
+      "en": "Stepping stones in Fenghuang"
+    },
+    "width": 1024,
+    "height": 1536,
+    "key": "w05-a07259e836",
+    "sizes": [
+      480,
+      840,
+      1024
+    ]
+  },
+  {
+    "id": "W06",
+    "caption": {
+      "ko": "샹시의 쪽빛 염색 천",
+      "zh": "湘西蓝染花布",
+      "en": "Indigo cloth in western Hunan"
+    },
+    "width": 1024,
+    "height": 1536,
+    "key": "w06-a3b2cdfc32",
+    "sizes": [
+      480,
+      840,
+      1024
+    ]
+  },
+  {
+    "id": "D01",
+    "caption": {
+      "ko": "아침을 여는 쌀국수 한 그릇",
+      "zh": "清晨的一碗米粉",
+      "en": "A bowl of rice noodles at daybreak"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "d01-daafc15c39",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "D02",
+    "caption": {
+      "ko": "화덕에서 훈연하는 샹시식 돼지고기",
+      "zh": "火塘边的湘西腊肉",
+      "en": "Smoked pork by the hearth"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "d02-26212e10b8",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "D03",
+    "caption": {
+      "ko": "보글보글 끓는 장가계식 전골",
+      "zh": "热气腾腾的三下锅",
+      "en": "Sanxiaguo, a Zhangjiajie hotpot"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "d03-bb06a1d985",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "D04",
+    "caption": {
+      "ko": "산비탈에 펼쳐진 차밭",
+      "zh": "山间的茶园",
+      "en": "Terraced tea fields"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "d04-dcc20fd935",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "D05",
+    "caption": {
+      "ko": "창가에서 마시는 차 한 잔",
+      "zh": "窗边的一杯茶",
+      "en": "Tea by the window"
+    },
+    "width": 1024,
+    "height": 1536,
+    "key": "d05-1e37b9b5e6",
+    "sizes": [
+      480,
+      840,
+      1024
+    ]
+  },
+  {
+    "id": "D06",
+    "caption": {
+      "ko": "숯불에 구운 찹쌀떡",
+      "zh": "炭火烤糍粑",
+      "en": "Sticky rice cakes over charcoal"
+    },
+    "width": 1024,
+    "height": 1536,
+    "key": "d06-075b3a7289",
+    "sizes": [
+      480,
+      840,
+      1024
+    ]
+  },
+  {
+    "id": "J01",
+    "caption": {
+      "ko": "떠나기 전 짐 꾸리기",
+      "zh": "出发前整理行装",
+      "en": "Packing for the trip"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "j01-2eac2c82e2",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "J02",
+    "caption": {
+      "ko": "숲길 트레킹 배낭",
+      "zh": "森林徒步的背包",
+      "en": "A daypack on a forest trail"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "j02-7949ad50b5",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "J03",
+    "caption": {
+      "ko": "공항에서 짐을 찾은 뒤",
+      "zh": "抵达机场后的行李",
+      "en": "Luggage on arrival"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "j03-0bbe7b2ed0",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "J04",
+    "caption": {
+      "ko": "고속열차 차창 밖 들판",
+      "zh": "高铁窗外的田野",
+      "en": "Farmland beyond a train window"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "j04-c04a31af8b",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "J05",
+    "caption": {
+      "ko": "비 오는 날의 준비물",
+      "zh": "雨天出行装备",
+      "en": "Essentials for a rainy day"
+    },
+    "width": 1024,
+    "height": 1536,
+    "key": "j05-46a96b62f8",
+    "sizes": [
+      480,
+      840,
+      1024
+    ]
+  },
+  {
+    "id": "J06",
+    "caption": {
+      "ko": "시장에서 만난 투자족 직물",
+      "zh": "市集里的土家织锦",
+      "en": "Tujia textiles at the market"
+    },
+    "width": 1024,
+    "height": 1536,
+    "key": "j06-4035e66b33",
+    "sizes": [
+      480,
+      840,
+      1024
+    ]
+  },
+  {
+    "id": "H01",
+    "caption": {
+      "ko": "하늘에서 본 싼야의 얕은 바다",
+      "zh": "俯瞰三亚浅海",
+      "en": "Shallows off the Sanya coast"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "h01-4f7ff24122",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "H02",
+    "caption": {
+      "ko": "해 질 무렵의 바닷가 바위",
+      "zh": "落日下的海岸礁石",
+      "en": "Shoreline rocks at sunset"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "h02-93713b28d6",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "H03",
+    "caption": {
+      "ko": "야자수 그늘과 모래사장",
+      "zh": "椰林与沙滩",
+      "en": "Palms along the beach"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "h03-e76c7bde9c",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "H04",
+    "caption": {
+      "ko": "열대우림 속 시냇물",
+      "zh": "热带雨林溪流",
+      "en": "A stream in the tropical rainforest"
+    },
+    "width": 1536,
+    "height": 1024,
+    "key": "h04-a819dbba4b",
+    "sizes": [
+      480,
+      840,
+      1536
+    ]
+  },
+  {
+    "id": "H05",
+    "caption": {
+      "ko": "모래사장 위의 스노클링 장비",
+      "zh": "沙滩上的浮潜装备",
+      "en": "Snorkelling gear on the sand"
+    },
+    "width": 1024,
+    "height": 1536,
+    "key": "h05-c63e1a37bf",
+    "sizes": [
+      480,
+      840,
+      1024
+    ]
+  },
+  {
+    "id": "H06",
+    "caption": {
+      "ko": "바닷가의 부겐빌레아",
+      "zh": "海边的三角梅",
+      "en": "Bougainvillea by the sea"
+    },
+    "width": 1024,
+    "height": 1536,
+    "key": "h06-32d18a46fa",
+    "sizes": [
+      480,
+      840,
+      1024
+    ]
+  }
+]

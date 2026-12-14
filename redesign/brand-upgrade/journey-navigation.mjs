@@ -24,6 +24,7 @@ function journeyTrail(name) {
  if(excluded(name))return [];
  if(!p||p==='index.html')return ['packages'];
  if(p==='free-travel.html')return ['free'];
+ if(p==='scenes.html')return ['scenes'];
  if(p==='reviews.html')return ['stories'];
  if(/^(?:products|booking|multi-booking|sanya-catalog)\.html$/.test(p))return ['catalog'];
  if(/^(?:company|privacy)\.html$/.test(p))return ['about'];

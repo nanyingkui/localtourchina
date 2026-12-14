@@ -168,7 +168,8 @@
  const open=document.querySelector('[data-open-scenes]');
  if(!gallery?.showModal || !open)return;
  const slides=JSON.parse(gallery.querySelector('[data-scenes]').textContent);
- if(matchMedia('(orientation: portrait)').matches)slides.sort((a,b)=>Number(a.width>1000)-Number(b.width>1000));
+ const tall=item=>item.portrait??(item.width<1000);
+ if(matchMedia('(orientation: portrait)').matches)slides.sort((a,b)=>Number(tall(b))-Number(tall(a)));
  const frame=gallery.querySelector('img'), error=gallery.querySelector('.lt-album-stage span');
  let current=0, touch=null;
  function move(delta){
@@ -178,9 +179,9 @@
   error.hidden=true;
   frame.hidden=false;
   frame.alt=caption;
-  frame.sizes=width>1000?'min(100vw, 1200px)':'min(100vw, 52vh)';
-  frame.srcset=path+'-720.webp 720w, '+path+'-'+width+'.webp '+width+'w';
-  frame.src=path+'-720.webp';
+  frame.sizes=tall(slides[current])?'min(100vw, 62vh)':'min(100vw, 1400px)';
+  frame.srcset=slides[current].srcset || path+'-720.webp 720w, '+path+'-'+width+'.webp '+width+'w';
+  frame.src=slides[current].src || path+'-720.webp';
   gallery.querySelector('strong').textContent=caption;
   gallery.querySelector('small').textContent=(current+1)+' / '+slides.length;
  }
