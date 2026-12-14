@@ -6,6 +6,10 @@ from catalog_registry import records
 from product_view import itinerary,CATALOG
 from route_clarity import route_highlights, cost_list, package_fees
 BASE=Path(__file__).resolve().parent
+INTROS=json.loads((BASE/'product-intros.json').read_text())
+def product_intro(record,lang):
+ return escape(INTROS[record['id']][lang])
+
 ASSET='/assets/my-selections/20261113journey/'
 def w(lang,ko,zh,en):return {'ko':ko,'zh':zh,'en':en}[lang]
 def public_catalog():
@@ -89,12 +93,35 @@ def product_content(record,lang):
  html=re.sub(r'<a\b[^>]*href="https://pf.kakao.com/[^\"]*"[^>]*>.*?</a>','',html,flags=re.S)
  return html
 
+def card_rate(record, lang):
+ p=record['pricing']
+ if p.get('unit')=='guide-day':
+  amount='₩'+format(p['standard_daily_krw'],',')
+  hours=p['included_hours']
+  label=w(lang,f'한국어 가이드 1명 · {hours}시간 {amount}',f'1位韩语导游 · {hours}小时 {amount}',f'One Korean-speaking guide · {amount} for {hours} hours')
+ elif p.get('unit')=='group' and record['id']=='online-guide':
+  amount='₩'+format(p['price'],',')
+  days=p['max_days']
+  label=w(lang,f'한 팀 {amount} · 최대 {days}일',f'每团 {amount} · 最长{days}天',f'{amount} per group · up to {days} days')
+ elif p.get('policy')=='transport_server':
+  label=w(lang,'날짜·인원·구간 선택 후 요금 확인','选择日期、人数和路线查看价格','Choose dates, group size and route for a price')
+ elif p.get('policy')=='dated_package':
+  label=w(lang,'숙박일·호텔 선택 후 요금 확인','选择入住日期和酒店查看价格','Choose stay dates and hotel for a price')
+ elif record['id']=='tickets':
+  label=w(lang,'관광지·권종·연령별 요금 보기','查看各景区、票种与年龄对应价格','View prices by attraction, ticket and age')
+ elif p.get('requires_manual_review') or record['id']=='private-tour':
+  label=w(lang,'일정과 포함 사항에 따라 개별 견적','按具体行程与包含项目报价','Quoted for your itinerary and inclusions')
+ else:
+  label=w(lang,'상세에서 조건별 요금 확인','查看详情，按出行条件显示价格','View prices for your travel conditions')
+ return '<p class="store-service-rate" data-catalog-rate>'+escape(label)+'</p>'
+
+
 def card(record,lang,detail=False):
  local=record['locales'][lang];d=record['discovery'];path=product_path(record,lang);img=image_path(record)
  picture=f'<a class="store-card-image" href="{path}" tabindex="-1" aria-hidden="true"><img src="{img}" alt="" loading="lazy"></a>' if img else ''
  more='<details class="card-details"><summary>'+w(lang,'일정·포함·불포함','行程、包含与不包含','Itinerary, inclusions & exclusions')+'</summary><div class="card-record">'+re.sub(r'<(/?)h([23])>',lambda m:'<'+m[1]+'h'+str(int(m[2])+1)+'>',product_content(record,lang))+'</div></details>' if detail else ''
  search=' '.join([record['id'],d.get('keywords','')]+[v['title'] for v in record['locales'].values()]+list(d['summary'].values()))
- return f'<article class="store-card" data-search="{escape(search)}" data-product-card="{record["id"]}">{picture}<div class="store-card-body"><p class="store-eyebrow">{escape(d["summary"][lang])}</p><h3><a href="{path}">{escape(local["title"])}</a></h3>{route_highlights(record,lang)}<div class="store-card-actions"><a href="{path}" class="store-text-link">'+w(lang,'상세 일정','查看详情','View details')+' <span aria-hidden="true">↗</span></a>'+action(record,lang)+'</div>'+more+'<p role="status" data-choice-feedback></p></div></article>'
+ return f'<article class="store-card" data-search="{escape(search)}" data-product-card="{record["id"]}">{picture}<div class="store-card-body"><p class="store-eyebrow">{escape(d["summary"][lang])}</p><h3><a href="{path}">{escape(local["title"])}</a></h3><p class="trip-story-intro">{product_intro(record,lang)}</p>{card_rate(record,lang)}<div class="store-card-actions"><a href="{path}" class="store-text-link">'+w(lang,'상세 일정','查看详情','View details')+' <span aria-hidden="true">↗</span></a>'+action(record,lang)+'</div>'+more+'<p role="status" data-choice-feedback></p></div></article>'
 
 def homepage(lang,catalog):
  from home_editorial import render_home

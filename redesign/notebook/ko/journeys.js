@@ -90,15 +90,16 @@
       lines.push('일정·호텔·포함 항목과 항공권을 제외한 1인 금액 및 일행 총액을 안내해 주세요.');
       return lines.map((line,i)=>(i===1||line.startsWith('꼭 갖고')||line.startsWith('궁금한')||line.startsWith('추가 요청')||line.startsWith('확인한 ')||line.startsWith('기본요금 적용')||i===lines.length-1?'\n':'')+line).join('\n');
     }
+    const clipboard=window.Notebook.reviewClipboard($('#inquiry-message'),$('#copy-status'),$('#chat-fallback'));
     function fitMessage(){const field=$('#inquiry-message');field.style.height='auto';field.style.height=(field.scrollHeight+8)+'px';}
-    function showReview(scroll=true){if(!form.reportValidity())return;saveFields();$('#inquiry-message').value=message();$('#copy-status').textContent='';$('#edit-step').hidden=true;$('#review-step').hidden=false;fitMessage();if(scroll){$('#review-heading').focus({preventScroll:true});$('#review-step').scrollIntoView({block:'start'});}}
+    function showReview(scroll=true){if(!form.reportValidity())return;saveFields();$('#inquiry-message').value=message();clipboard.reset();$('#edit-step').hidden=true;$('#review-step').hidden=false;fitMessage();if(scroll){$('#review-heading').focus({preventScroll:true});$('#review-step').scrollIntoView({block:'start'});}}
     form.addEventListener('input',saveFields);form.addEventListener('change',saveFields);
     form.addEventListener('submit',event=>{event.preventDefault();if(!form.reportValidity())return;history.pushState({journeyReview:true},'',location.pathname+location.search+'#review');showReview();});
-    function edit(scroll=true){$('#review-step').hidden=true;$('#edit-step').hidden=false;if(scroll){form.elements.dates.focus({preventScroll:true});$('#top').scrollIntoView({block:'start'});}}
+    function edit(scroll=true){clipboard.reset();$('#review-step').hidden=true;$('#edit-step').hidden=false;if(scroll){form.elements.dates.focus({preventScroll:true});$('#top').scrollIntoView({block:'start'});}}
     function goEdit(){if(location.hash==='#review'&&history.state?.journeyReview){history.back();}else{history.replaceState(null,'',location.pathname+location.search);edit();}}
     $('#edit-message').addEventListener('click',goEdit);$('#edit-top').addEventListener('click',goEdit);
     window.addEventListener('popstate',()=>{if(location.hash==='#review')showReview();else edit();});
-    async function copy(){try{if(!await window.Notebook.copyInquiry($('#inquiry-message').value))throw new Error('clipboard_unavailable');$('#copy-status').textContent='복사했어요. 카카오톡에서 붙여넣고 보내주세요.';return true;}catch{$('#inquiry-message').focus();$('#inquiry-message').select();$('#copy-status').textContent='복사할 내용을 선택했어요. 기기의 복사 기능으로 복사한 뒤 카카오톡을 열어주세요.';return false;}finally{$('#chat-fallback').hidden=false;}}
+    function copy(){return clipboard.copy('복사했어요. 카카오톡에서 붙여넣고 보내주세요.','복사할 내용을 선택했어요. 기기의 복사 기능으로 복사한 뒤 카카오톡을 열어주세요.');}
     $('#copy-message').addEventListener('click',copy);
     $('#copy-open').addEventListener('click',async()=>{if(await copy())window.Notebook.openContact();});
     arrivalNote();renderMoments();syncPrice();if(location.hash==='#review')showReview(false);

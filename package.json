@@ -4,8 +4,9 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build-redesign.mjs",
-    "check": "node redesign/scripts/check-release.mjs",
+    "check": "node redesign/scripts/check-release.mjs && node scripts/check-design-system.mjs",
     "build:legacy": "node scripts/build-pages.mjs",
-    "test": "node --test redesign/tests/*.test.mjs"
+    "test": "node --test redesign/tests/*.test.mjs",
+    "check:design": "node scripts/check-design-system.mjs"
   }
 }

@@ -837,13 +837,14 @@
       intro.append(back);panel.prepend(intro);panel.append(apply);
     });
   }
-  function openService(name,navigate=true){
+  function openService(name,navigate=true,align=true){
     const withinCombo=comboContext&&(name==='combo'||Object.hasOwn(comboServices,name));
     if(navigate&&!withinCombo&&name!==initialService){location.href=servicePages[name]||'index.html';return}
     if(withinCombo){if(comboServices[name])$('#'+comboServices[name].checkbox).checked=true;renderCombo();}
     $$('.service-panel').forEach(el=>el.hidden=el.id!==`service-${name}`);
     $$('.service-tab').forEach(el=>el.classList.toggle('active',el.dataset.service===(['private','ticket','daytour','guide','vehicle','combo'].includes(name)?'booking':name)));
     $$('.quick-switch [data-open-service]').forEach(el=>el.classList.toggle('active',el.dataset.openService===name));
+    if(!align)return;
     if(name==='home')scrollTo({top:0,behavior:window.LTCInterface.scrollBehavior()});else requestAnimationFrame(()=>document.getElementById(`service-${name}`)?.scrollIntoView({behavior:window.LTCInterface.scrollBehavior(),block:'start'}));
   }
   $$('.service-tab').forEach(el=>el.addEventListener('click',event=>{event.preventDefault();openService(el.dataset.service)}));
@@ -1051,8 +1052,8 @@
   const localDate=s=>{const d=new Date(s+'T00:00:00');return isNaN(d)?null:d},daysBetween=(a,b)=>{const x=localDate(a),y=localDate(b);return x&&y?Math.round((y-x)/86400000)+1:0};
   const priorityItems=()=>$$('[data-private-attraction]').map(x=>({key:x.dataset.privateAttraction,level:x.value})).filter(x=>x.level!=='none');
   const attractionNames={forestEast:['국가삼림공원 동문 A/B','森林公园东门A/B'],forestSouth:['국가삼림공원 남문','森林公园南门'],tianmen:['천문산','天门山'],cave:['황룡동','黄龙洞'],canyon:['대협곡·유리다리','大峡谷・玻璃桥'],furong:['부용진','芙蓉镇'],fenghuang:['봉황고성','凤凰古城'],baofeng:['보봉호','宝峰湖'],fox:['천문호선 공연','天门狐仙表演'],charm:['매력상서 공연','魅力湘西表演'],towerPhoto:['72기루 외부 촬영','七十二奇楼外部拍照'],towerInside:['72기루 내부 관람','七十二奇楼入场'],shopping:['현지 자유 쇼핑','当地自由购物']};
-  function startCustomPrivate(){
-    selectedPreset='';$('#privateNextAttractions').textContent='다음 · 가고 싶은 곳 선택';$('#privateModeChooser').hidden=false;$('#privateModeReset').hidden=true;$('#selectedTemplateNote').hidden=true;$('#service-private').dataset.browse='false';showPrivateStage(1);
+  function startCustomPrivate(align=true){
+    selectedPreset='';$('#privateNextAttractions').textContent='다음 · 가고 싶은 곳 선택';$('#privateModeChooser').hidden=false;$('#privateModeReset').hidden=true;$('#selectedTemplateNote').hidden=true;$('#service-private').dataset.browse='false';showPrivateStage(1,align);
   }
   function buildPrivatePlan(){
     const n=daysBetween(val('#privateStart'),val('#privateEnd')),pace=privateRadio('privatePace')||'balanced',mobility=val('#privateMobility'),items=priorityItems(),must=items.filter(x=>x.level==='must').map(x=>x.key),wish=items.filter(x=>x.level==='wish').map(x=>x.key),chosen=[...must,...wish],arrivalHalf=!!val('#privateArrival')&&val('#privateArrival')<='13:00',departureHalf=!!val('#privateDeparture')&&val('#privateDeparture')>='14:30',phoenixPossible=!!val('#privateDeparture')&&val('#privateDeparture')>='18:00',travelConflict=chosen.includes('furong')&&chosen.includes('fenghuang');
@@ -1112,13 +1113,13 @@
     $('#privateCopy').disabled=false;$('#privateCopy').textContent='맞춤 일정 복사';
   }
   const privateStageLabels=['','여행 기본 정보','가고 싶은 곳','객실과 식사','추천 일정 확인','상담 정보'];
-  function showPrivateStage(stage){
+  function showPrivateStage(stage,align=true){
     $('#service-private').dataset.browse='false';
     $('#service-private').dataset.stage=stage;
     $$('[data-private-stage]').forEach(el=>el.hidden=Number(el.dataset.privateStage)!==stage);
     $$('#privateProgress span').forEach((el,i)=>el.classList.toggle('active',i<stage));
     $('#privateProgressText').textContent=`${stage} / 5 · ${privateStageLabels[stage]}`;
-    const target=$(`[data-private-stage="${stage}"]`);if(target){target.classList.remove('stage-enter');void target.offsetWidth;target.classList.add('stage-enter')}if(target&&!$('#service-private').hidden)target.scrollIntoView({behavior:window.LTCInterface.scrollBehavior(),block:'start'});
+    const target=$(`[data-private-stage="${stage}"]`);if(target){target.classList.remove('stage-enter');void target.offsetWidth;target.classList.add('stage-enter')}if(align&&target&&!$('#service-private').hidden)target.scrollIntoView({behavior:window.LTCInterface.scrollBehavior(),block:'start'});
   }
   function renderPrivateCapacity(){
     const n=daysBetween(val('#privateStart'),val('#privateEnd')),box=$('#privateCapacity'),next=$('#privateNextAttractions');
@@ -1144,7 +1145,7 @@
   $('#dayCopy').addEventListener('click',()=>{if($('#service-daytour').dataset.ready==='true'){copyText($('#dayInquiry').value,$('#dayCopy'));return}const people=$$('.day-count').reduce((sum,input)=>sum+(parseInt(input.value,10)||0),0),sanya=tours[tourId].sanya,missing=!$('#dayDate').value?$('#dayDate'):!people||sanya&&people<2?$('.day-count'):!sanya&&!$('#dayPickupPlace').value.trim()?$('#dayPickupPlace'):$('#dayDropoffPlace');$$('#service-daytour .invalid').forEach(x=>x.classList.remove('invalid'));missing.classList.add('invalid');$('#dayFormHint').textContent=!$('#dayDate').value?'먼저 여행 날짜를 입력해 주세요.':!people||sanya&&people<2?`먼저 여행 인원을 ${sanya?'2명':'1명'} 이상 선택해 주세요.`:!$('#dayPickupPlace').value.trim()?'먼저 픽업 장소를 입력해 주세요.':'먼저 샌딩 장소를 입력해 주세요.';missing.scrollIntoView({behavior:window.LTCInterface.scrollBehavior(),block:'center'});setTimeout(()=>missing.focus(),350)});$('#guideCopy').addEventListener('click',()=>copyText($('#guideInquiry').value,$('#guideCopy')));$('#vehicleCopy').addEventListener('click',()=>copyText($('#vehicleInquiry').value,$('#vehicleCopy')));$('#comboCopy').addEventListener('click',()=>{if($('#comboTicket').checked&&$('#copyBtn').dataset.ready!=='true'){openService('ticket',false);$('#copyBtn').click();return}copyText($('#comboInquiry').value,$('#comboCopy'))});
   $$('[data-copy-contact]').forEach(button=>button.addEventListener('click',()=>copyText(button.dataset.copyContact,button)));
   document.addEventListener('input',()=>queueMicrotask(renderCombo));document.addEventListener('change',()=>queueMicrotask(renderCombo));
-  renderTourPicker();renderTourForm();renderGuideQuote();renderVehicle();renderCombo();renderPrivatePlan();renderPrivateCapacity();startCustomPrivate();openService(initialService,false);
+  renderTourPicker();renderTourForm();renderGuideQuote();renderVehicle();renderCombo();renderPrivatePlan();renderPrivateCapacity();startCustomPrivate(false);openService(initialService,false,false);
   const flightId=new URLSearchParams(location.search).get('flight');
   const selectedFlight=window.LTCFlights?.getPrefill(window.LTC_WINTER_FLIGHTS?.itineraries||[],flightId);
   if(initialService==='home'&&location.hash==='#flight-reference')requestAnimationFrame(()=>document.getElementById('flight-reference').scrollIntoView());

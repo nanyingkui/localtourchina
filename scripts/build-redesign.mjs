@@ -1,3 +1,4 @@
+import {travelMetadata} from './travel-metadata.mjs';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -38,7 +39,10 @@ run('scripts/build-notebook.mjs', root);
 run('scripts/build-brand-upgrade.mjs', root);
 run('scripts/build-independent-travel.mjs', root);
 run('scripts/build-care.mjs', root);
+run('scripts/build-product-range.mjs', root);
 run('scripts/build-calm-experience.mjs', root);
+run('scripts/build-journey-design.mjs', root);
 await finalizePublicRelease(root, dist);
+travelMetadata(root,dist);
 console.log('Public pages generated; quotes and protected administration use the existing runtime.');
 

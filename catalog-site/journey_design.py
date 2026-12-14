@@ -144,10 +144,17 @@ def contents(record,lang):
             pieces.append(f'<section class="jd-information {"jd-included" if includes else ""}" id="{anchor}"><h2>{heading}</h2>{body}</section>')
     if not terms_started:
         pieces.append('<section class="jd-information jd-included" id="included"><h2>'+t('포함·별도 비용','包含与不包含','Inclusions and extras')+'</h2><p>'+t('확인 중입니다. 포함 항목과 별도 비용은 상담 후 최종 견적서에서 확인해 주세요.','待确认。包含项与另付费用，请以客服确认后的最终报价为准。','To be confirmed. Please check inclusions and separate expenses in your final quote.')+'</p></section>')
+    if not itinerary_done:
+        for i, section in enumerate(pieces):
+            if 'id="detail-section-' in section:
+                pieces[i]=re.sub(r'id="detail-section-\d+"','id="itinerary"',section,count=1)
+                break
+        else:
+            pieces.insert(0,'<span id="itinerary"></span>')
     return ''.join(pieces)
 
 def catalogue(lang,catalog):
-    from storefront_view import w,card,action,service_icon,channel_button,document,group_labels,cat_path
+    from storefront_view import w,card,product_intro,card_rate,action,service_icon,channel_button,document,group_labels,cat_path
     t=lambda a,b,c:w(lang,a,b,c);labels=group_labels(lang)
     nav='<button type="button" data-category="all" aria-pressed="true">'+t('전체','全部','All')+f'<span>{len(catalog)}</span></button>'
     groups=''
@@ -159,7 +166,7 @@ def catalogue(lang,catalog):
             if key!='services':cards+=card(r,lang);continue
             icon=service_icon(r['id']) if r['id']!='private-tour' else '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16M4 17h16M8 3v8M16 13v8"/></svg>'
             search=escape(' '.join([r['id'],r['discovery'].get('keywords','')]+[v['title'] for v in r['locales'].values()]+list(r['discovery']['summary'].values())))
-            cards+=f'<article class="jd-service-card" data-search="{search}" data-product-card="{r["id"]}"><span class="jd-service-icon">{icon}</span><div><h3><a href="{r["paths"][lang]}">{escape(r["locales"][lang]["title"])}</a></h3><p>{escape(r["discovery"]["summary"][lang])}</p></div><div class="jd-service-actions"><a class="store-text-link" href="{r["paths"][lang]}">'+t('옵션 살펴보기','查看服务选项','Explore options')+'</a>'+action(r,lang)+'</div><p data-choice-feedback role="status"></p></article>'
+            cards+=f'<article class="jd-service-card" data-search="{search}" data-product-card="{r["id"]}"><span class="jd-service-icon">{icon}</span><div><h3><a href="{r["paths"][lang]}">{escape(r["locales"][lang]["title"])}</a></h3><p class="trip-story-intro">{product_intro(r,lang)}</p>{card_rate(r,lang)}</div><div class="jd-service-actions"><a class="store-text-link" href="{r["paths"][lang]}">'+t('옵션 살펴보기','查看服务选项','Explore options')+'</a>'+action(r,lang)+'</div><p data-choice-feedback role="status"></p></article>'
         if key=='packages':
             package_groups=[('package-regular',t('일반 관광','常规观光','Sightseeing tours'),[r for r in rs if not r['id'].startswith('trek')]),('package-trekking',t('트레킹 여행','徒步旅行','Trekking tours'),[r for r in rs if r['id'].startswith('trek')])]
             jumps='<nav class="jd-package-jumps" aria-label="'+t('숙박 투어 종류','多日游类型','Multi-day tour types')+'">'+''.join(f'<a href="#{anchor}">{title} <span>{len(items)}</span></a>' for anchor,title,items in package_groups)+'</nav>'
@@ -173,10 +180,10 @@ def catalogue(lang,catalog):
     return document(lang,t('여행 상품','旅行产品','Tours and services'),main,catalog,page='catalog')
 
 def detail(record,lang,catalog):
-    from storefront_view import w,image_path,action,document,quote_form,cat_path,group_labels,home_path
+    from storefront_view import w,image_path,action,document,product_intro,quote_form,cat_path,group_labels,home_path
     t=lambda a,b,c:w(lang,a,b,c);group=record['discovery']['group'];multi=group=='packages';title=escape(record['locales'][lang]['title']);img=image_path(record)
     return_link=cat_path(lang)+'#'+group
     hero=f'<figure class="jd-detail-photo"><img src="{img}" alt="{title}" fetchpriority="high"></figure>' if img else ''
     nav=f'<nav class="jd-detail-nav" aria-label="{t("상품 내용","产品内容","On this page")}"><a href="#itinerary">{(t("서비스 순서","服务流程","How it works") if record["pricing"].get("policy")=="vehicle_service" else t("여행 일정","行程安排","Itinerary"))}</a><a href="#included">{t("포함·별도 비용","包含与不包含","Inclusions & extras")}</a><a href="#quote">{t("조건·견적","条件与报价","Your quote")}</a></nav>'
-    main=f'''<main id="main" class="jd-detail jd-container {'jd-multi' if multi else 'jd-short'}" tabindex="-1"><nav class="store-breadcrumb"><a href="{return_link}">← {group_labels(lang)[group]}</a></nav><section class="jd-detail-intro"><div><p class="jd-detail-summary">{escape(record['discovery']['summary'][lang])}</p><h1>{title}</h1>{route_highlights(record,lang)}<div class="jd-detail-actions"><a class="store-button primary" href="#quote">{t('내 일정으로 견적 보기','选择条件并询价','Build my quote')}</a>{action(record,lang)}</div><p data-choice-feedback role="status"></p></div>{hero}</section>{nav}<div class="jd-detail-layout"><article class="store-record jd-product-copy" data-record-id="{record['id']}">{contents(record,lang)}</article><aside class="jd-quote-rail">{quote_form(record,lang)}</aside></div><section class="jd-detail-end"><h2>{(t('다른 서비스도 살펴보세요','也看看其他服务','Explore other services') if group=='services' else t('다른 여행도 살펴보세요','也看看其他行程','Keep exploring'))}</h2><a class="store-button secondary" href="{return_link}">{(t('서비스 목록으로','返回服务列表','Back to services') if group=='services' else t('여행 목록으로','返回产品列表','Back to tours'))}</a><a class="jd-quiet-link" href="#my-trip-selections">{t('내 선택 확인','查看我的选择','Review my selections')} ↗</a></section></main>'''
+    main=f'''<main id="main" class="jd-detail jd-container {'jd-multi' if multi else 'jd-short'}" tabindex="-1"><nav class="store-breadcrumb"><a href="{return_link}">← {group_labels(lang)[group]}</a></nav><section class="jd-detail-intro"><div><p class="jd-detail-summary">{escape(record['discovery']['summary'][lang])}</p><h1>{title}</h1><p class="trip-story-intro">{product_intro(record,lang)}</p>{route_highlights(record,lang)}<div class="jd-detail-actions"><a class="store-button primary" href="#quote">{t('내 일정으로 견적 보기','选择条件并询价','Build my quote')}</a>{action(record,lang)}</div><p data-choice-feedback role="status"></p></div>{hero}</section>{nav}<div class="jd-detail-layout"><article class="store-record jd-product-copy" data-record-id="{record['id']}">{contents(record,lang)}</article><aside class="jd-quote-rail">{quote_form(record,lang)}</aside></div><section class="jd-detail-end"><h2>{(t('다른 서비스도 살펴보세요','也看看其他服务','Explore other services') if group=='services' else t('다른 여행도 살펴보세요','也看看其他行程','Keep exploring'))}</h2><a class="store-button secondary" href="{return_link}">{(t('서비스 목록으로','返回服务列表','Back to services') if group=='services' else t('여행 목록으로','返回产品列表','Back to tours'))}</a><a class="jd-quiet-link" href="#my-trip-selections">{t('내 선택 확인','查看我的选择','Review my selections')} ↗</a></section></main>'''
     return document(lang,record['locales'][lang]['title'],main,catalog,record,page='detail')

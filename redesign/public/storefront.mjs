@@ -38,6 +38,8 @@ if(search){
   {aliases:'공항 机场 airport',type:'픽업 샌딩 接机 送机 接送 transfer pickup pick-up',href:prefix+'/vehicles.html?service=airport',title:w('공항 픽업·샌딩','机场接送','Airport pickup & drop-off')},
   {aliases:'부용진 芙蓉镇 furong',type:'차량 이동 픽업 接送 车 transfer shuttle',href:'/?view=furong'+(lang==='ko'?'':'&lang='+lang),title:w('부용진 이동 서비스','芙蓉镇接送','Furong transfer')}
  ];
+ const seriesLinks = [...document.querySelectorAll('[data-series-search]')];
+ const routeGroups = [...document.querySelectorAll('[data-route-group]')];
  const categoryButtons=[...document.querySelectorAll('[data-category]')];
  const categoryFromHash=()=>{const hash=location.hash.slice(1);return ['package-regular','package-trekking'].includes(hash)?'packages':['packages','nearby','sanya','services'].includes(hash)?hash:'all';};
  let category=categoryFromHash();
@@ -48,6 +50,21 @@ if(search){
   for(const group of groups)group.hidden=![...group.querySelectorAll('[data-product-card]')].some(x=>!x.hidden);
   options.replaceChildren();let optionCount=0;
   if(query)for(const option of optionList){const matches=terms.every(term=>(option.aliases+' '+option.type).toLowerCase().includes(term));const specific=option.aliases.toLowerCase().split(' ').some(term=>query.includes(term))&&option.type.toLowerCase().split(' ').some(term=>query.includes(term));if(!matches||!specific)continue;optionCount++;const a=document.createElement('a');a.href=option.href;a.className='catalog-option';a.textContent=option.title+' →';const sub=document.createElement('span');sub.textContent=w('해당 옵션 바로 선택','直接选择该服务选项','Open this service option');a.append(sub);options.append(a);}
+  if (query && (category === 'all' || category === 'packages')) {
+   for (const link of seriesLinks) {
+    const termsForPlan = link.dataset.seriesSearch.toLowerCase();
+    if (!terms.every(term => termsForPlan.includes(term))) continue;
+    const result = document.createElement('a');
+    result.className = 'catalog-option';
+    result.href = link.href;
+    result.textContent = link.textContent.trim() + ' →';
+    options.append(result);
+    optionCount++;
+   }
+  }
+  for (const group of routeGroups) {
+   if ((query && group.querySelector('[data-product-card]:not([hidden])')) || location.hash.slice(1) === group.parentElement.id) group.open = true;
+  }
   empty.hidden=count+optionCount>0;
   status.textContent=optionCount?w(`${count}개 상품 · 바로가기 ${optionCount}개`,`找到 ${count} 个产品 · ${optionCount} 个服务选项`,`${count} products · ${optionCount} direct options`):w(`${count}개 상품을 볼 수 있어요`,`${count} 个项目`,`${count} options to explore`);
   const url=new URL(location.href);if(query)url.searchParams.set('q',search.value);else url.searchParams.delete('q');history.replaceState(history.state,'',url);

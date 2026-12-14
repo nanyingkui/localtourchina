@@ -4,9 +4,9 @@
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const unescape = value => String(value ?? '').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&nbsp;/g,' ');
 const words = {
- ko:{home:'홈',trips:'단독여행',services:'필요한 서비스',days:'하루·1박 투어',prepare:'여행 준비',stories:'여행 이야기',contact:'카카오톡 상담',menu:'메뉴',close:'닫기',language:'언어 선택',nav:'주 메뉴',breadcrumb:'현재 위치',all:'전체 여행·서비스',inquiry:'여행 상담',serviceInquiry:'서비스 문의',brand:'로투차 홈',logo:'로투차 주황 모자 로고',search:'전체 상품 찾기'},
- zh:{home:'首页',trips:'私人旅行',services:'所需服务',days:'一日与短线',prepare:'旅行准备',stories:'真实反馈',contact:'微信咨询',menu:'菜单',close:'关闭',language:'切换语言',nav:'主导航',breadcrumb:'当前位置',all:'全部产品与服务',inquiry:'旅行咨询',serviceInquiry:'服务咨询',brand:'罗途查首页',logo:'罗途查橙帽品牌标志',search:'查找全部产品'},
- en:{home:'Home',trips:'Private trips',services:'Travel services',days:'Day & overnight tours',prepare:'Plan your visit',stories:'Traveller stories',contact:'WhatsApp',menu:'Menu',close:'Close',language:'Choose language',nav:'Main navigation',breadcrumb:'You are here',all:'All trips & services',inquiry:'Trip enquiry',serviceInquiry:'Service enquiry',brand:'LocalTour China home',logo:'LocalTour China orange-hat logo',search:'Find all products'}
+ ko:{home:'홈',trips:'숙박 단독여행',services:'필요한 서비스',days:'하루·1박 투어',prepare:'여행 준비',stories:'여행 이야기',contact:'카카오톡 상담',menu:'메뉴',close:'닫기',language:'언어 선택',nav:'주 메뉴',breadcrumb:'현재 위치',all:'전체 여행·서비스',inquiry:'여행 상담',serviceInquiry:'서비스 문의',brand:'로투차 홈',logo:'로투차 주황 모자 로고',search:'전체 상품 찾기'},
+ zh:{home:'首页',trips:'多日包团',services:'所需服务',days:'一日与短线',prepare:'旅行准备',stories:'真实反馈',contact:'微信咨询',menu:'菜单',close:'关闭',language:'切换语言',nav:'主导航',breadcrumb:'当前位置',all:'全部产品与服务',inquiry:'旅行咨询',serviceInquiry:'服务咨询',brand:'罗途查首页',logo:'罗途查橙帽品牌标志',search:'查找全部产品'},
+ en:{home:'Home',trips:'Multi-day trips',services:'Travel services',days:'Day & overnight tours',prepare:'Plan your visit',stories:'Traveller stories',contact:'WhatsApp',menu:'Menu',close:'Close',language:'Choose language',nav:'Main navigation',breadcrumb:'You are here',all:'All trips & services',inquiry:'Trip enquiry',serviceInquiry:'Service enquiry',brand:'LocalTour China home',logo:'LocalTour China orange-hat logo',search:'Find all products'}
 };
 const links = {trips:'trips.html',services:'services.html',prepare:'independent-travel.html',stories:'reviews.html'};
 const rootPath = (name,lang) => `${lang==='ko'?'':'/'+lang}/${name}`;
@@ -62,10 +62,27 @@ function titleFor(html,lang,name) {
 }
 const headerLogo='/assets/brand/header-orange-hat-96.webp';
 const headerLogoSrcset='/assets/brand/header-orange-hat-96.webp 96w, /assets/brand/header-orange-hat-192.webp 192w';
-function navLinks(lang,family,extra='') {
- const w=words[lang],careLabel={ko:'병원·약국 도움',zh:'医疗翻译协助',en:'Local Tour Care'}[lang];
+export function serviceShortcuts(lang){
+ const t=(ko,zh,en)=>({ko,zh,en})[lang];
+ const u=file=>rootPath(file,lang);
+ return `    <a href="${u('day-tours.html')}">${t('하루투어','一日游','Day tours')}</a>
+    <a href="${u('airport-transfer.html#service-config')}">${t('공항 픽업','接送机','Airport')}</a>
+    <a href="${u('day-charter.html#service-config')}">${t('차량','包车','Cars')}</a>
+    <a href="${u(lang==='en'?'tickets.html#inquiry':'tickets.html#reservation')}">${t('입장권','门票','Tickets')}</a>
+    <a href="${u(t('korean-guide.html#service-config','local-guide.html#quote','local-guide.html#quote'))}">${t('가이드','导游','Guide')}</a>
+`;
+}
+function navLinks(lang,family,mobile=false) {
+ const w=words[lang],careLabel={ko:'병원·약국 도움',zh:'医疗翻译协助',en:'Local Tour Care (Korean)'}[lang];
  const careLink=`<a class="ltc-nav-care" href="${lang==='zh'?'/care/zh/':'/care/'}" data-sensitive-inquiry>${careLabel}<span aria-hidden="true">↗</span></a>`;
- return Object.entries(links).map(([key,page])=>`<a href="${rootPath(page,lang)}"${family===key?' aria-current="page"':''}${key==='prepare'?' data-independent-nav':''}${extra}>${w[key]}</a>${key==='services'?careLink:''}`).join('');
+ return Object.entries(links).map(([key,page])=>{
+  const current=family===key?' aria-current="page"':'';
+  if(mobile && key==='services'){
+   const all={ko:'전체 서비스',zh:'全部服务',en:'All services'}[lang];
+   return `<div class="lt-nav-quick">${serviceShortcuts(lang)}<a href="${rootPath(page,lang)}"${current}>${all}</a></div>${careLink}`;
+  }
+  return `<a href="${rootPath(page,lang)}"${current}${key==='prepare'?' data-independent-nav':''}>${w[key]}</a>${key==='services'?careLink:''}`;
+ }).join('');
 }
 function contact(lang) {
  return lang==='ko'?'https://pf.kakao.com/_hvrmn/chat':lang==='zh'?'/zh/travel-safety.html?channel=wechat':'https://wa.me/821055722601';
@@ -73,7 +90,7 @@ function contact(lang) {
 function renderHeader(html,name,lang,family) {
  const w=words[lang],languages=sourceLanguages(html,name,lang),external=lang!=='zh'?' target="_blank" rel="noopener noreferrer"':'',contactLink=`<a class="ltc-nav-contact" href="${contact(lang)}"${external} data-contact-mode="inquiry" data-contact-placement="global_navigation">${w.contact}</a>`;
  const languagesHTML=Object.entries({ko:'한국어',zh:'中文',en:'EN'}).map(([key,label])=>`<a href="${escape(languages[key])}" data-journey-language="${key}" data-journey-language-path="${escape(languages[key])}" lang="${key==='zh'?'zh-CN':key}" hreflang="${key}"${key===lang?' aria-current="page"':''}>${label}</a>`).join('');
- return `<!-- journey-navigation:start --><div role="banner" class="ltc-journey-header" data-journey-navigation data-store-header><div class="ltc-nav-inner"><a class="ltc-nav-brand" href="${rootPath('index.html',lang)}" aria-label="${w.brand}"><img src="${headerLogo}" srcset="${headerLogoSrcset}" sizes="42px" alt="${w.logo}" width="42" height="42"><span><b>로투차</b><small>LOCALTOUR CHINA</small></span></a><nav class="ltc-nav-desktop" aria-label="${w.nav}">${navLinks(lang,family)}</nav><div class="ltc-nav-tools"><span class="ltc-nav-selections" data-selection-slot></span>${contactLink}<details class="ltc-nav-language"><summary aria-label="${w.language}">${{ko:'한국어',zh:'中文',en:'EN'}[lang]}<span aria-hidden="true">⌄</span></summary><nav aria-label="${w.language}">${languagesHTML}</nav></details><details class="ltc-nav-mobile"><summary>${w.menu}<span aria-hidden="true">☰</span></summary><nav aria-label="${w.nav}">${navLinks(lang,family)}<a class="ltc-nav-all" href="${rootPath('products.html',lang)}">${w.search}</a>${contactLink}</nav></details></div></div></div><!-- journey-navigation:end -->`;
+ return `<!-- journey-navigation:start --><div role="banner" class="ltc-journey-header" data-journey-navigation data-store-header><div class="ltc-nav-inner"><a class="ltc-nav-brand" href="${rootPath('index.html',lang)}" aria-label="${w.brand}"><img src="${headerLogo}" srcset="${headerLogoSrcset}" sizes="42px" alt="${w.logo}" width="42" height="42"><span><b>로투차</b><small>LOCALTOUR CHINA</small></span></a><nav class="ltc-nav-desktop" aria-label="${w.nav}">${navLinks(lang,family)}</nav><div class="ltc-nav-tools"><span class="ltc-nav-selections" data-selection-slot></span>${contactLink}<details class="ltc-nav-language"><summary aria-label="${w.language}">${{ko:'한국어',zh:'中文',en:'EN'}[lang]}<span aria-hidden="true">⌄</span></summary><nav aria-label="${w.language}">${languagesHTML}</nav></details><details class="ltc-nav-mobile"><summary>${w.menu}<span aria-hidden="true">☰</span></summary><nav aria-label="${w.nav}">${navLinks(lang,family,true)}<a class="ltc-nav-all" href="${rootPath('products.html',lang)}">${w.search}</a>${contactLink}</nav></details></div></div></div><!-- journey-navigation:end -->`;
 }
 function renderBreadcrumb(html,name,lang,family) {
  if(family==='home')return '';

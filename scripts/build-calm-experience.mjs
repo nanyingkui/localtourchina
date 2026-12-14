@@ -1,3 +1,7 @@
+import {sceneImage,tierImage} from '../redesign/brand-upgrade/product-scenes.mjs';
+import {getPlan, hotelPolicy, TIER_IDS} from '../redesign/brand-upgrade/product-range-data.mjs';
+import {tripAlternatives} from '../redesign/brand-upgrade/trip-alternatives.mjs';
+import {partyPicker, partyRates} from '../redesign/brand-upgrade/party-quote.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -14,7 +18,7 @@ const manifest=new Set(JSON.parse(read('public-release-manifest.json')));
 const baseStyles=['journey-navigation.css','calm-system.css'];
 const travelFrames='travel-photo-frames.css';
 const infoPolish='info-page-polish.css';
-const assets=[...baseStyles,travelFrames,infoPolish,'calm-navigation.js'];
+const assets=[...baseStyles,travelFrames,infoPolish,'calm-navigation.js','party-quote.js','party-quote.css','catalog-card-prices.mjs'];
 const infoPages=new Set([
  'independent-travel','independent-city','travel-info','travel-library','travel-help',
  'travel-care','food-map','flights','company','privacy','travel-safety',
@@ -46,6 +50,36 @@ for(const url of imageResolutionAssetPaths){
 }
 for(const width of [96,192])publishAsset('assets/brand/header-orange-hat-'+width+'.webp');
 
+for(const photo of Object.values(JSON.parse(read('redesign/brand-upgrade/product-scenes.json')))){
+ for(const variant of photo.variants)publishAsset(variant.src.slice(1));
+}
+const catalog = JSON.parse(read('catalog-site/catalog.json'));
+const intros = JSON.parse(read('catalog-site/product-intros.json'));
+const landingProducts = {'zhangjiajie':'experience45','zhangjiajie-4days':'34','zhangjiajie-6days':'56','airport-transfer':'vehicles','korean-guide':'local-guide','day-charter':'day-charter'};
+function adjustLandingIntro(html,page,lang) {
+ const id = landingProducts[page] || (['tickets','private-tour'].includes(page) ? page : null);
+ if(!id) return html;
+ const story = intros[id][lang];
+ if(landingProducts[page]){
+  return html.replace(/(<h1\b[^>]*>[\s\S]*?<\/h1>(?:\s*<svg\b[\s\S]*?<\/svg>)?\s*<p(?: class="hero-sub")?>)[\s\S]*?(<\/p>)/, (_,before,after)=>before+story+after);
+ }
+ return html.replace(/<h1\b[^>]*>[\s\S]*?<\/h1>\s*<p>[^<]*<\/p>/,()=>'<h1>'+catalog[id].locales[lang].title+'</h1><p class="trip-story-intro">'+story+'</p>');
+}
+const detailIds=new Map(Object.entries(catalog).flatMap(([id,record])=>Object.values(record.paths).map(url=>[url.slice(1),id])));
+function matchDetailScene(html,name,lang){
+ const id=detailIds.get(name);
+ if(!id) return html;
+ const scene=sceneImage(id,lang,'(max-width:700px) 92vw, 620px');
+ if(!scene) return html;
+ return html.replace(/(<figure class="ltc-cover[^"]*"[^>]*><div class="ltc-cover-frame">)<img\b[^>]*>/,
+  (_,start)=>start+scene.replace('loading="lazy"','fetchpriority="high"'));
+}
+function localShopPhoto(html,lang){
+ if(!html.includes('local-market-mobile'))return html;
+ const shelf=t(lang,'현지 간식 가게의 진열대','当地零食店的货架','Shelves in a local snack shop');
+ return html.replace(/<figure class="photo-tile video-tile">(?:(?!<\/figure>)[\s\S])*?local-market-preview\.mp4[\s\S]*?<\/figure>/g,'')
+  .replace(/(<img\b[^>]*local-market-mobile[^>]*>)(<span>[^<]*<\/span>)?/g,(_,tag,label)=>tag.replace(/alt="[^"]*"/,'alt="'+shelf+'"')+(label?'<span>'+shelf+'</span>':''));
+}
 const recordPhotos=JSON.parse(read('redesign/brand-upgrade/record-photo-options.json'));
 const recordSets=new Map();
 for(const [name,{digest,widths}] of Object.entries(recordPhotos)){
@@ -79,6 +113,24 @@ const protectedPage=name=>/^(?:admin(?:[.-]|\/)|app\/|care\/|shop\/|travel-plann
 function footer(lang){return `<!-- calm-footer:start --><footer class="calm-global-footer"><div><a class="calm-footer-brand" href="${local(lang,'index.html')}">로투차 <span>LOCALTOUR CHINA</span></a><p>${t(lang,'한 팀 한 팀의 여행을, 세심하게.','每一组旅行，都认真照顾。','Thoughtful care for every group.')}</p></div><nav aria-label="${t(lang,'사이트 안내','网站信息','Site information')}">${[
  ['company.html',t(lang,'로투차 소개','关于我们','About')],['reviews.html',t(lang,'여행 이야기','旅行反馈','Travel stories')],['products.html',t(lang,'전체 상품·검색','全部产品与搜索','All products and search')],['travel-care.html',t(lang,'여행 도움','旅行协助','Travel help')],['travel-safety.html',t(lang,'안전·예약 안내','安全与预订说明','Safety and booking')],['privacy.html',t(lang,'개인정보 안내','隐私说明','Privacy')],
  ].map(([file,label])=>`<a href="${local(lang,file)}">${label}</a>`).join('')}<a data-sensitive-inquiry href="${lang==='zh'?'/care/zh/':'/care/'}">Local Tour Care</a><a href="https://www.youtube.com/@Lctch/videos" target="_blank" rel="noopener">YouTube ↗</a><a href="https://cafe.naver.com/lotocha" target="_blank" rel="noopener">Naver Cafe ↗</a></nav></footer><!-- calm-footer:end -->`;}
+function seriesCatalog(html, lang) {
+ const w = (ko, zh, en) => t(lang, ko, zh, en);
+ const cards = TIER_IDS.map(tier => {
+  const plan = getPlan(lang, 4, tier);
+  const href = local(lang, `trips.html?duration=4&tier=${tier}#selected-plan`);
+  return `<a href="${href}" data-series-search="${tier} ${plan.tierLabel} ${plan.title} ${plan.durationLabel}"><span class="series-shot">${tierImage(tier,4,lang,'(max-width:560px) 104px, 340px')}</span><strong>${plan.tierLabel}</strong><small class="series-story">${plan.summary}</small><span data-party-tier="${tier}">${plan.display.short}</span></a>`;
+ }).join('');
+ const band = `<section class="series-catalog" data-series-catalog><h2>${w('장가계 숙박 단독여행', '张家界多日包团', 'Zhangjiajie private trips')}</h2>${partyPicker(lang)}<p>${getPlan(lang,4,'classic').durationLabel} · <span data-party-basis>${getPlan(lang,4,'classic').display.basis}</span></p><nav>${cards}</nav><p>${w('세 구성 모두 같은 호텔의 기본 객실 기준입니다.', '三档均按同一酒店的基础房型计价。', 'All three tiers include standard rooms at the same hotel.')} ${hotelPolicy[lang]}</p><a href="${local(lang,'trips.html#all-trips')}">${w('3박·4박·5박 일정 비교','比较3晚、4晚与5晚行程','Compare 3, 4 and 5 nights')} →</a>${tripAlternatives(lang)}</section>`;
+ html = html.replace(/<aside class="ed-catalog-guide">[\s\S]*?<\/aside>/, band);
+ // Each original product keeps its URL, price and booking action.
+ return html.replace(/(<section class="jd-catalog-subgroup" id="(package-regular|package-trekking)"[^>]*>)([\s\S]*?)<\/section>/g, (all, start, id, body) => {
+  if (body.includes('data-route-group')) return all;
+  const split = body.indexOf('<div class="store-grid">');
+  if (split < 0) return all;
+  const label = id === 'package-trekking' ? w('트레킹 일정 보기','展开徒步线路','View trekking routes') : w('기존 관광·고성 일정 보기','展开原有观光与古城线路','View original sightseeing and old-town routes');
+  return `${start}${body.slice(0,split)}<details data-route-group><summary>${label}</summary>${body.slice(split)}</details></section>`;
+ });
+}
 function hubDocument(lang,dayToursOnly){
  const home=read((lang==='ko'?'':lang+'/')+'index.html');
  const selectionStyle=home.match(/<link[^>]+href="([^\"]+\/my-selections\/[^\"]+\/style\.css)"[^>]*>/)?.[1];
@@ -131,7 +183,17 @@ for(const name of [...manifest]){
   const related=`<!-- calm-transfers:start --><section class="calm-related-transfers"><h2>${t(lang,'다른 구간의 이동을 찾고 계세요?','需要其他路线的接送？','Looking for another transfer?')}</h2><nav aria-label="${t(lang,'구간별 이동','按路线选择接送','Transfers by route')}">${[['station-transfer',t(lang,'기차역','高铁站','Railway station')],['furong-transfer',t(lang,'부용진','芙蓉镇','Furong')],['fenghuang-transfer',t(lang,'봉황고성','凤凰古城','Fenghuang')],['changsha-transfer',t(lang,'창사','长沙','Changsha')]].map(([id,label])=>`<a class="calm-inline-link"${id==='furong-transfer'?' data-furong-transfer-link':''} href="${local(lang,'services/'+id+'.html')}">${label} ↗</a>`).join('')}</nav></section><!-- calm-transfers:end -->`;
   html=html.replace('</main>',related+'</main>');
  }
- html=enhanceJourneyNavigation(html,name,lang);
+ if (page === 'products') {
+  html = seriesCatalog(html, lang).replace('</body>', `<script type="module" src="${base}catalog-card-prices.mjs"></script></body>`);
+ }
+ const route = /^(?:(?:tours\/|package-)(?:regular|trek|furong|fenghuang)(34|45|56)|zhangjiajie(?:-(4days|6days|other-trips))?|private-tour)$/.exec(page);
+ if (route && !html.includes('data-series-route')) {
+  const nights = {'34':3,'45':4,'56':5,'4days':3,'6days':5}[route[1] || route[2]] || 4;
+  const bridge = `<aside class="series-route" data-series-route><a href="${local(lang,'trips.html?duration='+nights+'&tier=classic#configurations')}">${t(lang,'클래식·셀렉트·프리미엄 구성과 요금 비교','比较经典、精选、尊享的配置与价格','Compare Classic, Select and Premium prices and inclusions')} →</a></aside>`;
+  html = html.replace(/(<main\b[^>]*>)/,'$1'+bridge);
+ }
+ html=localShopPhoto(html,lang);
+ html=enhanceJourneyNavigation(matchDetailScene(adjustLandingIntro(html,page,lang),name,lang),name,lang);
  if(html.includes('data-journey-navigation')&&!/\/my-selections\/[a-f0-9]+\/(?:start\.js|ui\.mjs)/.test(html)){
   html=html.replace('</head>',sharedSelectionStyle+'</head>').replace('</body>',sharedSelectionScript+'</body>');
  }
@@ -144,6 +206,10 @@ for(const name of [...manifest]){
   return fs.existsSync(path.join(root,pathname.replace(/^\//,'')))?anchor:'';
  });
  const styles=[...baseStyles];
+ if(html.includes('data-party-size') && ['index','products','trips','zhangjiajie-select-4n5d'].includes(page)){
+  styles.push('party-quote.css');
+  html=html.replace('</body>',`<script type="application/json" data-party-rates>${JSON.stringify(partyRates(lang))}</script><script defer src="${base}party-quote.js"></script></body>`);
+ }
  if(infoPages.has(page)){
   html=labelInfoPage(html,page);
   styles.push(infoPolish);

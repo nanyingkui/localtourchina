@@ -25,19 +25,21 @@ for(const lang of ['ko','zh','en']){
  const prefix=lang==='ko'?'':lang+'/';
  test(`${lang} homepage connects real travel identity, full inventory and explicit inquiry`,()=>{
   const html=read(prefix+'index.html');
-  assert.match(html,/<main class="ed-home">/);
-  assert.match(html,/<h1>[\s\S]*?(?:장가계|张家界|Zhangjiajie)[\s\S]*?<\/h1>/);
-  const primary=html.match(/<a\b[^>]*class="primary ed-primary(?: [^"]*)?"[^>]*>/)?.[0];
-  if (prefix === '') {
-   assert.match(primary, /href="https:\/\/pf\.kakao\.com\/_hvrmn\/chat"/);
-   assert.match(primary, /data-contact-mode="inquiry"/);
-   assert.match(primary, /data-contact-placement="home_hero"/);
-   assert.match(html, /href="\/consultation\.html\?trip=custom" data-ed-action="start_inquiry">일정·견적 요청<\/a>/);
-  } else {
-   assert.ok(primary?.includes(`href="/${prefix}consultation.html?trip=custom"`));
-  }
-  assert.match(html, /href="(?:\/(?:zh\/|en\/)?)?trips\.html#all-trips"/);
-  assert.ok(html.includes('id="all-trips"'));
+  assert.match(html,/<main class="ed-home pr-home">/);
+  assert.match(html,/<h1\b[^>]*>[\s\S]*?(?:장가계|张家界|Zhangjiajie)[\s\S]*?<\/h1>/);
+  const primary=html.match(/<a\b[^>]*\bdata-home-planner-detail(?:\s|>)[^>]*>/)?.[0];
+  assert.ok(primary,'the current homepage plan has an explicit detail action');
+  const selectedPlan=new URL(decodeAttr(primary.match(/href="([^"]+)"/)[1]),'https://localtourchina.com');
+  assert.equal(selectedPlan.pathname,`/${prefix}trips.html`);
+  assert.equal(selectedPlan.searchParams.get('duration'),'4');
+  assert.equal(selectedPlan.searchParams.get('tier'),'select');
+  assert.equal(selectedPlan.hash,'#selected-plan');
+  const expectedContact={ko:'https://pf.kakao.com/_hvrmn/chat',zh:'/zh/travel-safety.html?channel=wechat',en:'https://wa.me/821055722601'}[lang];
+  assert.ok(html.includes(`href="${expectedContact}"`),'direct contact remains available');
+  assert.ok(html.includes('id="journeys"'));
+  for(const nights of [3,4,5]) assert.ok(html.includes(`trips.html?duration=${nights}&amp;tier=select#range`),'duration has a direct configuration entry');
+  assert.ok(html.indexOf('id="journeys"')<html.indexOf('id="services"'),'trip selection precedes service catalogue');
+  assert.ok(html.includes(`href="/${prefix}products.html"`),'legacy catalogue remains reachable');
   for(const id of ['service-standards','people','real-stories','before-booking'])assert.equal([...html.matchAll(new RegExp(`id="${id}"`,'g'))].length,1,id+' appears once');
   const main=html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
   assert.doesNotMatch(main,/ratingValue|reviewCount|aggregateRating|countdown|data-fake/i,'no manufactured popularity or scarcity');
@@ -64,7 +66,7 @@ for(const lang of ['ko','zh','en']){
   assert.equal(data.records.find(record=>record.id==='34').href,`/${prefix}zhangjiajie-4days.html`);
   assert.equal(data.records.find(record=>record.id==='56').href,`/${prefix}zhangjiajie-6days.html`);
   assert.equal((rendered.match(/<li\b/g)||[]).length,9);
-  const current=read(prefix+'trips.html');
+  const current=read(prefix+'zhangjiajie-other-trips.html');
   assert.deepEqual(payload(current).records,data.records,'the shipped page uses the current presentation records');
  });
 

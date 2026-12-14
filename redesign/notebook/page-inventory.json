@@ -28,8 +28,16 @@
     "kind": "travel"
   },
   {
+    "path": "care/privacy/index.html",
+    "kind": "read"
+  },
+  {
     "path": "care/zh/index.html",
     "kind": "travel"
+  },
+  {
+    "path": "care/zh/privacy/index.html",
+    "kind": "read"
   },
   {
     "path": "company.html",
@@ -289,6 +297,14 @@
   },
   {
     "path": "en/zhangjiajie-6days.html",
+    "kind": "travel"
+  },
+  {
+    "path": "en/zhangjiajie-other-trips.html",
+    "kind": "travel"
+  },
+  {
+    "path": "en/zhangjiajie-select-4n5d.html",
     "kind": "travel"
   },
   {
@@ -708,6 +724,14 @@
     "kind": "travel"
   },
   {
+    "path": "zh/zhangjiajie-other-trips.html",
+    "kind": "travel"
+  },
+  {
+    "path": "zh/zhangjiajie-select-4n5d.html",
+    "kind": "travel"
+  },
+  {
     "path": "zh/zhangjiajie.html",
     "kind": "travel"
   },
@@ -721,6 +745,14 @@
   },
   {
     "path": "zhangjiajie-6days.html",
+    "kind": "travel"
+  },
+  {
+    "path": "zhangjiajie-other-trips.html",
+    "kind": "travel"
+  },
+  {
+    "path": "zhangjiajie-select-4n5d.html",
     "kind": "travel"
   },
   {

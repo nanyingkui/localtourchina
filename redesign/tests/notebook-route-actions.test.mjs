@@ -8,23 +8,27 @@ const root=path.resolve(import.meta.dirname,'../..');
 const source=path.join(root,'redesign/notebook');
 const routes={regular34:'zhangjiajie-4days.html',experience45:'zhangjiajie.html',regular56:'zhangjiajie-6days.html'};
 
-test('home features three distinct multiday trips with photo stories and a separate online guide service',()=>{
+test('home features three duration choices with distinct scenery and a separate online guide service',()=>{
   for(const prefix of ['','zh/','en/']){
     const html=fs.readFileSync(path.join(root,prefix+'index.html'),'utf8');
-    const cards=[...html.matchAll(/<article class="[^"]*\btrip-card\b[^"]*">([\s\S]*?)<\/article>/g)].map(m=>m[1]);
-    assert.equal(cards.length,3,prefix+' route cards');
+    const cards=[...html.matchAll(/<article class="pr-home-duration">([\s\S]*?)<\/article>/g)].map(m=>m[1]);
+    assert.equal(cards.length,3,prefix+' duration cards');
+    const photos=[];
     for(const [index,card] of cards.entries()){
-      const photo=card.match(/<button\b[^>]*data-route-story="([^"]+)"[^>]*>/);
-      assert.ok(photo,prefix+' photo is a button, not a duplicate route link');
-      assert.ok(photo[0].includes('aria-haspopup="dialog"'));
-      const links=[...card.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(m=>m[1]);
-      assert.equal(photo[1],['regular34','experience45','regular56'][index]);
-      assert.ok(links.some(href=>href===routes[photo[1]]||href==='/'+prefix+routes[photo[1]]),prefix+' correct itinerary action');
+      const link=card.match(/<a\b[^>]*href="([^"]+)"/)[1].replaceAll('&amp;','&');
+      const url=new URL(link,'https://localtourchina.com');
+      assert.equal(url.pathname,'/'+prefix+'trips.html');
+      assert.equal(url.searchParams.get('duration'),String(index+3));
+      assert.equal(url.searchParams.get('tier'),'select');
+      photos.push(card.match(/<img\b[^>]*src="([^"]+)"/)[1]);
+      assert.doesNotMatch(card,/data-product-glance|data-route-story/,'new configurations do not inherit old prices or old route identity');
     }
+    assert.equal(new Set(photos).size,3,'each duration shows a different real scene');
     const services=html.match(/<section\b[^>]*id="services"[^>]*>([\s\S]*?)<\/section>/)?.[1];
     assert.ok(services,prefix+' independent travel services stay visible');
-    assert.ok(services.includes(`href="/${prefix}online-guide.html"`),prefix+' online support keeps its own clear service entry');
-    assert.match(html,/src="[^"]+route-stories\.js"/);
+    assert.ok(services.includes(`href="/${prefix}online-guide.html"`),prefix+' online support keeps its own service entry');
+    const legacy=fs.readFileSync(path.join(root,prefix+'zhangjiajie-other-trips.html'),'utf8');
+    assert.match(legacy,/src="[^"]+route-stories\.js"/,'original photo-story runtime remains on the preserved legacy selection');
   }
 });
 
@@ -45,8 +49,8 @@ test('three photo stories contain twelve distinct existing photos, with experien
   assert.equal(new Set(files).size,12,'no recycled photo between the three stories');
 });
 
-test('the photo-story dialog is available on both home and product selection, in all languages',()=>{
-  for(const prefix of ['','zh/','en/']) for(const page of ['index.html','trips.html']){
+test('the photo-story dialog is retained on the legacy product selection in all languages',()=>{
+  for(const prefix of ['','zh/','en/']) for(const page of ['zhangjiajie-other-trips.html']){
     const html=fs.readFileSync(path.join(root,prefix+page),'utf8');
     for(const file of ['route-stories.css','route-story-data.js','route-stories.js']) assert.ok(html.includes(file),prefix+page+' '+file);
     assert.ok(html.indexOf('journey-data.js')<html.indexOf('route-stories.js'));

@@ -82,7 +82,7 @@ export function canonicalItem(record,lang,conditions={},quote=null){
  if(!conditions.party)missing.push(w('인원','人数','Party size'));
  if(!conditions.mode)missing.push(w('출발 방식','出发方式','Departure type'));
  if(record.discovery?.group==='packages'&&!conditions.arrival)missing.push(w('도착 시간','抵达时间','Arrival timing'));
- return {id:'product:'+record.id,productId:record.id,title:record.locales[lang].title,sourcePath:record.paths[lang],kind:'catalog',language:lang,conditions,quote,fields:Object.entries(conditions).map(([name,value])=>({id:'catalog-'+name,name,value:String(value),type:'text',checked:false})),summary:text.replaceAll('\n',' · ')||w('조건을 선택한 뒤 견적 확인','选择条件后确认报价','Choose conditions for a quote'),details:[text,quote?.displayText, w('최종 요금·가능 여부·포함 사항은 상담 후 확정합니다.','最终价格、可用情况及包含项须客服确认。','Final price, availability and inclusions require confirmation.')].filter(Boolean).join('\n'),amountKRW:quote?.totalKRW??null,missing};
+ return {id:'product:'+record.id,productId:record.id,title:record.locales[lang].title,sourcePath:record.paths[lang],kind:'catalog',language:lang,conditions,quote,fields:Object.entries(conditions).map(([name,value])=>({id:'catalog-'+name,name,value:String(value),type:'text',checked:false})),summary:text.replaceAll('\n',' · ')||w('조건을 선택한 뒤 견적 확인','选择条件后确认报价','Choose conditions for a quote'),details:[text,quote?.displayText, w('최종 요금·가능 여부·포함 사항은 상담 후 확정합니다.','最终价格、可用情况及包含项须客服确认。','Final price, availability and inclusions require confirmation.')].filter(Boolean).join('\n'),amountKRW:quote?.unit==='guide-day'?(quote.estimatedSpendKRW??null):(quote?.totalKRW??null),missing};
 }
 export function mergeSelection(record,lang,incoming,existing,configured){
  if(existing&&!configured)return {...existing}; // Adding a saved catalogue card never erases its configured values.
@@ -137,6 +137,17 @@ export function formatReferenceQuote(input,lang,fx){
   q.displayText+=' · '+(q.hotelState==='confirmed'?w('해당 숙박일 요금 반영 · 객실 가능 여부 별도 확인','已按各晚已确认房价核算，房态另行确认','Rates for each night included; room availability to be confirmed'):w('날짜별 예상 숙박요금을 반영한 참고 견적입니다. 객실과 최종 금액은 상담 후 확정합니다.','已按逐晚住宿参考价测算；房态及最终价格经客服确认。','Includes estimated hotel rates for each night. Room availability and the final price are confirmed with our team.'));
  }
  if(q.basis==='vehicle-service')q.displayText+=' · '+w('차량·짐 적재·운행 시간과 별도 비용은 예약 전에 확인합니다.','车型、行李装载、服务时间与另付费用须预订前确认。','Confirm vehicle, luggage capacity, timing and separate expenses before booking.');
+ if(q.unit==='guide-day'){
+  const base=fmt(q.totalKRW*rate);
+  const complete=Number.isInteger(q.overtimeHoursPerDay);
+  const extra=complete?q.overtimeHoursPerDay*q.directGuideOvertimeKRW*q.days:null;
+  q.estimatedSpendKRW=complete?q.totalKRW+extra:null;
+  q.priceLabel=complete?fmt(q.estimatedSpendKRW*rate):w('시간 확인 필요','时长待确认','Confirm hours');
+  q.displayText=w('기본 안내비 ','基础导游费 ','Base guide fee ')+base
+   +' · '+w('가이드에게 직접 지급 ','另付导游 ','Paid directly to guide ')+(complete?fmt(extra*rate):q.priceLabel)
+   +' · '+w('가이드 비용 합계 ','导游费用合计 ','Estimated guide total ')+q.priceLabel;
+  if(lang!=='ko')q.displayText+=' · '+w('환율 기준일: ','汇率日期：','Exchange rate dated: ')+fx.date;
+ }
  if(q.unit==='guide-day')q.displayText+=' · '+w(`${q.days}일 기본 안내비. 하루 6시간 초과분은 시간당 ₩20,000을 가이드에게 별도 지급합니다. 1시간 미만 정산은 사전 확인합니다.`,`${q.days}天基础导游费。每天超过6小时的部分，按₩20,000／小时另付导游；不足1小时如何结算须事前确认。`,`${q.days} day(s) of base guiding. Beyond 6 hours per day, pay the guide ₩20,000 per hour separately; agree partial-hour billing in advance.`);
  q.displayText+=' · '+w('최종 확정 전 참고 금액','参考报价，尚未最终确认','Estimate, subject to confirmation');
  return q;

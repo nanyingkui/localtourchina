@@ -1,0 +1,95 @@
+{
+  "waterfall": {
+    "original": "景区风景/芙蓉镇/IMG_2573__C2AE8301.JPG",
+    "crop": [
+      0.12,
+      0.07,
+      0.97,
+      0.9
+    ],
+    "alt": {
+      "ko": "부용진에서 바라본 밤의 폭포",
+      "zh": "芙蓉镇夜里的瀑布",
+      "en": "The waterfall in Furong at night"
+    },
+    "width": 1440,
+    "height": 797,
+    "variants": [
+      {
+        "src": "/assets/product-scenes/waterfall-c2ae8301-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/assets/product-scenes/waterfall-c2ae8301-960.webp",
+        "width": 960
+      },
+      {
+        "src": "/assets/product-scenes/waterfall-c2ae8301-1440.webp",
+        "width": 1440
+      }
+    ],
+    "src": "/assets/product-scenes/waterfall-c2ae8301-1440.webp"
+  },
+  "show": {
+    "original": "景区风景/魅力湘西/IMG_8315__8E19A131.JPG",
+    "crop": [
+      0,
+      0.01,
+      1,
+      0.605
+    ],
+    "alt": {
+      "ko": "매력상서 무대에 걸린 등과 북",
+      "zh": "魅力湘西舞台上的灯笼与鼓",
+      "en": "Lanterns and drums on the Charming Xiangxi stage"
+    },
+    "width": 1440,
+    "height": 1142,
+    "variants": [
+      {
+        "src": "/assets/product-scenes/show-8e19a131-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/assets/product-scenes/show-8e19a131-960.webp",
+        "width": 960
+      },
+      {
+        "src": "/assets/product-scenes/show-8e19a131-1440.webp",
+        "width": 1440
+      }
+    ],
+    "src": "/assets/product-scenes/show-8e19a131-1440.webp"
+  },
+  "tianmen": {
+    "original": "景区风景/天门山/IMG_3245__FC6C3CAD.JPG",
+    "crop": [
+      0.018,
+      0.04,
+      0.982,
+      0.664
+    ],
+    "alt": {
+      "ko": "산 아래에서 올려다본 천문동",
+      "zh": "山下仰望天门洞",
+      "en": "Looking up at Tianmen Cave from below"
+    },
+    "width": 1440,
+    "height": 1242,
+    "variants": [
+      {
+        "src": "/assets/product-scenes/tianmen-fc6c3cad-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/assets/product-scenes/tianmen-fc6c3cad-960.webp",
+        "width": 960
+      },
+      {
+        "src": "/assets/product-scenes/tianmen-fc6c3cad-1440.webp",
+        "width": 1440
+      }
+    ],
+    "src": "/assets/product-scenes/tianmen-fc6c3cad-1440.webp"
+  }
+}

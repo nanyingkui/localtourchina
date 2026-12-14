@@ -1,3 +1,4 @@
+import {sceneImage} from './product-scenes.mjs';
 import {mediaImage, mediaUrl} from './media-assets.mjs';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
@@ -168,10 +169,11 @@ function enrichCatalog(html, lang) {
         text + ' · <span data-illustration-caption>' + escape(label[lang] ?? label.ko) + '</span>' + end);
     }
     const id = coverIds[productId];
-    if (!id) return card;
+    const scenic = productId === '34' ? '' : sceneImage(productId,lang,'(max-width: 720px) 90vw, 440px');
+    if (!id && !scenic) return card;
     const isTrip = new Set(['34','45','56','45furong','experience45','trek34','trek45','trek56','forest','tianmen','canyon','furong']).has(productId);
     const sizes = isTrip ? '(max-width: 720px) 90vw, 440px' : '(max-width: 650px) 88px, 112px';
-    const image = mediaImage(id, lang, {className:'mr-catalog-photo', sizes});
+    const image = scenic || mediaImage(id, lang, {className:'mr-catalog-photo', sizes});
     const cover = /(<a\b[^>]*class="[^"]*\bstore-card-image\b[^>]*>)[\s\S]*?<\/a>/;
     if (cover.test(card)) return card.replace(cover, coverMarkup => coverMarkup.replace(/<img\b[^>]*>/, image));
     // Existing service cards can be text-only. Add a decorative linked thumbnail

@@ -1,3 +1,17 @@
+# Current public design authority — 2026-12-10
+
+This section supersedes every conflicting visual instruction below. The user explicitly fixed the homepage and future public travel surfaces to the Wanderlog-informed language documented in `../DESIGN.md`: restrained white/light-gray surfaces, coral-orange actions with white text, charcoal body text and gray selected states, task hierarchy, progressive detail, and state-driven motion.
+
+- Read `../DESIGN.md`, `design-system/tokens.json`, and `../docs/design-system/HOMEPAGE-BRIEF.md` before visual work. The latest user clarification explicitly replaces the intermediate pure-orange/navy/pale-blue UI; keep the original logo unchanged. The older root `design-system/tokens.json` and forest-green/notebook/Apple concepts are historical, not the current homepage authority.
+- The canonical generated homepage is built from `brand-upgrade/home.mjs`, `homepage-planner.mjs/js` and `journey-design.css`; do not assume `src/` alone produces the final public homepage. Build through the repository root `npm run build`.
+- Routine edits must inherit these rules. A later explicit user design-direction change can replace them; update version, contract, documentation and decision record together. Run `npm run check:design` at repository root.
+- Preserve all business, pricing, product facts, contact, existing calculator, authentication and privacy boundaries. The migrated visual scope is homepage, product-range comparison/detail, consultation and service hub in three languages. Protected application/Care internals are unchanged.
+- Source screenshots prove visible states only. Motion values here are LocalTourChina design choices; never claim they were measured from a static image.
+
+---
+
+The dated instructions below are retained as history and business context. Conflicting visual directions are inactive.
+
 # Prototype Instructions
 
 Run the local server yourself and open the preview in the browser available to this environment. Do not give the user server-start instructions when you can run it.

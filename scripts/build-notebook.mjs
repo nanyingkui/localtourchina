@@ -16,16 +16,25 @@ const tripDirectory=read(path.join(source,'ko/multiday-directory.html.inc'));
 const sum=crypto.createHash('sha256');sum.update(tripDirectory);for(const f of [...scripts,...pages])sum.update(read(path.join(source,'ko',f)));for(const f of css)sum.update(read(path.join(source,'assets',f)));sum.update(JSON.stringify(dict));sum.update(JSON.stringify({catalog,fx}));for(const f of ['notebook-runtime.js','dated34.js'])sum.update(read(path.join(source,f)));
 function hashAssets(dir){for(const item of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const p=path.join(dir,item.name);if(item.isDirectory())hashAssets(p);else sum.update(fs.readFileSync(p));}}
 hashAssets(path.join(source,'assets'));
-const base='/assets/notebook/'+sum.digest('hex').slice(0,12)+'/';const added=new Set(),missing=new Map();
+// Keep immutable media on its published URL when every byte still matches.
+const scriptBase='/assets/notebook/'+sum.digest('hex').slice(0,12)+'/';
+const sharedMedia='/assets/notebook/405f1da552c8/';
+const sourceAssets=path.join(source,'assets');
+const sameAssets=!preview && fs.readdirSync(sourceAssets,{recursive:true}).every(name=>{
+ const file=path.join(sourceAssets,name), live=path.join(root,sharedMedia,name);
+ return fs.statSync(file).isDirectory() || (fs.existsSync(live)&&fs.readFileSync(file).equals(fs.readFileSync(live)));
+});
+const base=sameAssets?sharedMedia:scriptBase;
+const added=new Set(),missing=new Map();
 function emit(name,bytes){if(preview)write(path.join(preview,name),bytes);else{write(path.join(root,name),bytes);write(path.join(dist,name),bytes);}added.add(name);}
 function tree(from,rel){for(const e of fs.readdirSync(from,{withFileTypes:true})){const p=path.join(from,e.name),dest=rel+e.name;if(e.isDirectory())tree(p,dest+'/');else emit(dest,fs.readFileSync(p));}}
-tree(path.join(source,'assets'),base.slice(1));
+if(!sameAssets)tree(sourceAssets,base.slice(1));
 emit('favicon.ico',fs.readFileSync(path.join(source,'brand-icons/favicon.ico')));
 emit('favicon.png',fs.readFileSync(path.join(source,'brand-icons/orange-hat-48.png')));
 emit('apple-touch-icon.png',fs.readFileSync(path.join(source,'brand-icons/orange-hat-180.png')));
 const shared=JSON.stringify({fx,catalog:{'34':catalog['34'],'56':catalog['56'],'online-guide':catalog['online-guide'],'local-guide':catalog['local-guide'],experience45:catalog.experience45||null}}).replace(/</g,'\\u003c');
-emit(base.slice(1)+'data.js','window.NotebookData='+shared+';');
-for(const f of ['notebook-runtime.js','dated34.js'])emit(base.slice(1)+f,read(path.join(source,f)));
+emit(scriptBase.slice(1)+'data.js','window.NotebookData='+shared+';');
+for(const f of ['notebook-runtime.js','dated34.js'])emit(scriptBase.slice(1)+f,read(path.join(source,f)));
 const money=(n,lang)=>new Intl.NumberFormat({ko:'ko-KR',zh:'zh-CN',en:'en-US'}[lang],{style:'currency',currency:{ko:'KRW',zh:'CNY',en:'USD'}[lang],maximumFractionDigits:lang==='ko'?0:2}).format(Number(n)*(lang==='ko'?1:fx.rates[lang==='zh'?'CNY':'USD']));
 function translate(text,lang,file){if(lang==='ko'||!/[가-힣]/.test(text))return text;const key=text.trim();let v=dict[lang][key];if(v===undefined){if(!missing.has(key))missing.set(key,{text:key,files:[]});missing.get(key).files.push(file);return text;}return text.slice(0,text.indexOf(key))+v+text.slice(text.indexOf(key)+key.length);}
 function localAssets(s){return s.replace(/(["'`(])(?:\.\/)?(photos|fonts|brand)\//g,(_,q,dir)=>q+base+dir+'/');}
@@ -42,11 +51,11 @@ for(const lang of ['ko','zh','en']){
  const legal=businessRegistration[lang].home.replace(/(<h2\b)/,'<div class="nb-company-grid"><div class="nb-company-owner">$1').replace(/(<h3\b)/,'</div><div class="nb-company-provider">$1').replace('</section>','</div></div></section>');
  if(!legal?.includes('696-34-01557'))throw Error('Website operator registration is missing: '+lang);
  const lookup={};for(const k of new Set([...Object.keys(dict.zh),...Object.keys(dict.en)])){const value=lang==='ko'?k:dict[lang][k]??k;lookup[k]=value;for(const prev of ['zh','en'])if(dict[prev][k])lookup[dict[prev][k]]=value;}
- emit(base.slice(1)+lang+'/translations.js','window.NotebookTranslations='+JSON.stringify(lookup).replace(/</g,'\\u003c')+';');
- for(const file of scripts){let s=jsTranslate(read(path.join(source,'ko',file)),lang,file);if(lang==='en'&&file==='journeys.js')s=s.replace('<li><b>${i+1}</b>','<li><b>Day ${i+1}</b>');parse(s,{ecmaVersion:'latest'});emit(base.slice(1)+lang+'/'+file,s);}
+ emit(scriptBase.slice(1)+lang+'/translations.js','window.NotebookTranslations='+JSON.stringify(lookup).replace(/</g,'\\u003c')+';');
+ for(const file of scripts){let s=jsTranslate(read(path.join(source,'ko',file)),lang,file);if(lang==='en'&&file==='journeys.js')s=s.replace('<li><b>${i+1}</b>','<li><b>Day ${i+1}</b>');parse(s,{ecmaVersion:'latest'});emit(scriptBase.slice(1)+lang+'/'+file,s);}
  for(const file of pages){let s=htmlTranslate(read(path.join(source,'ko',file)).replace('<!-- MULTIDAY_DIRECTORY -->',tripDirectory),lang,file).replace('<html lang="ko"','<html data-notebook-release="14" lang="'+(lang==='zh'?'zh-CN':lang)+'"');
- s=s.replace(/href="([\w-]+\.css)(?:\?[^"<>]*)?"/g,(_,f)=>'href="'+base+f+'"').replace(/src="([\w-]+\.js)(?:\?[^"<>]*)?"/g,(_,f)=>'src="'+base+lang+'/'+f+'"');
- s=s.replace(/<script\b/,`<script src="${base}data.js"></script><script src="${base}${lang}/translations.js"></script><script src="${base}notebook-runtime.js"></script><script src="${base}dated34.js"></script><script src="${base}family-rule.js"></script><script`);
+ s=s.replace(/href="([\w-]+\.css)(?:\?[^"<>]*)?"/g,(_,f)=>'href="'+base+f+'"').replace(/src="([\w-]+\.js)(?:\?[^"<>]*)?"/g,(_,f)=>'src="'+scriptBase+lang+'/'+f+'"');
+ s=s.replace(/<script\b/,`<script src="${scriptBase}data.js"></script><script src="${scriptBase}${lang}/translations.js"></script><script src="${scriptBase}notebook-runtime.js"></script><script src="${scriptBase}dated34.js"></script><script src="${base}family-rule.js"></script><script`);
  if(file==='trips.html')s=s.replace(/(<p class="preview-foot">)[^<]*(<\/p>)/,'$1'+({ko:'로투차 · 여행 선택',zh:'罗途查 · 选择旅行',en:'LocalTourChina · Choose your trip'}[lang])+'$2');
  const canonical='https://localtourchina.com/'+prefix+file;
  s=s.replace('</head>',`<link rel="canonical" href="${canonical}">${['ko','zh','en'].map(l=>`<link rel="alternate" hreflang="${l}" href="https://localtourchina.com/${l==='ko'?'':l+'/'}${file}">`).join('')}<link rel="stylesheet" href="${base}release.css">${ledgerCSS}${ledgerJS}<link rel="stylesheet" href="/assets/contact-modal.css"></head>`);

@@ -3614,11 +3614,11 @@
     "pricing": {
       "policy": "existing_service_form",
       "direct_prices": {
-        "forest.all.adult": 120934,
-        "forest.all.child": 60973,
+        "forest.all.adult": 126934,
+        "forest.all.child": 66973,
         "forest.two.adult": 105000,
         "forest.two.child": 43000,
-        "forest.all.senior": 70081,
+        "forest.all.senior": 76081,
         "forest.two.senior": 54000,
         "canyon.basic.adult": 46000,
         "canyon.basic.child": 1000,
@@ -3630,7 +3630,7 @@
         "canyon.basic.senior": 21000,
         "canyon.bungee.fixed": 580888,
         "canyon.seven.senior": 47058,
-        "forest.all.discount": 94000,
+        "forest.all.discount": 100000,
         "forest.basic.senior": 13000,
         "forest.two.discount": 79000,
         "tianmen.basic.adult": 75000,
@@ -3644,7 +3644,7 @@
         "tianmen.escalator.discount": 52000
       }
     },
-    "revision": 2,
+    "revision": 3,
     "discovery": {
       "group": "services",
       "image": "",

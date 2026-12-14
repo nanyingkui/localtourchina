@@ -1,0 +1,10 @@
+.party-quote{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center;margin:.75rem 0;color:#34383c}
+.party-quote label{display:inline-flex;align-items:center;gap:.4rem;font:inherit;font-weight:650}
+.party-quote small{font-size:.82rem;line-height:1.45;color:#575e63}
+.party-quote select{min-height:44px;min-width:5rem;padding:.4rem .55rem;border:1px solid #9fa5aa;border-radius:.65rem;background:#fff;color:inherit;font:inherit}
+.party-quote select:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.trip-alternatives{display:grid;gap:3px;margin:.8rem 0;max-width:100%;color:#34383c;font-size:.94rem;line-height:1.5}
+.trip-alternatives>a,.trip-alternatives summary,.trip-alternatives li a{display:block;width:fit-content;max-width:100%;padding:10px 0;overflow-wrap:anywhere}
+.trip-alternatives summary{cursor:pointer;display:list-item;font-weight:600}
+.trip-alternatives a{text-decoration:underline;text-underline-offset:.2em}
+.trip-alternatives ul{margin:0;padding:0 0 0 1.3rem}

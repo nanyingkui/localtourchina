@@ -1,0 +1,13 @@
+{
+  "version": "1.1.0",
+  "tokensSHA256": "cc8305433f8ff9149b525d25a43f5676773ad8cbbdb3de22394e36efc284c285",
+  "decision": "2026-12-10 latest user clarification: Wanderlog coral-like orange with gray and white; replace pure orange/navy/pale-blue UI while preserving original logo.",
+  "authority": "DESIGN.md",
+  "scope": [
+    "index.html",
+    "trips.html",
+    "zhangjiajie-select-4n5d.html",
+    "consultation.html",
+    "services.html"
+  ]
+}

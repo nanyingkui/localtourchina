@@ -25,3 +25,30 @@ test('localized direct contact remains a complete anchor with an absolute canoni
   assert.ok(html.includes('rel="canonical" href="https://localtourchina.com/'+prefix+'index.html"'));
  }
 });
+
+test('editing invalidates old clipboard results and hides the previous chat shortcut',async()=>{
+ const {N,sandbox}=setup();
+ Object.assign(sandbox,{setTimeout,clearTimeout});
+ const field={value:'5 guests'},status={},fallback={};
+ const review=N.reviewClipboard(field,status,fallback);
+ let finish;
+ sandbox.navigator={clipboard:{writeText:()=>new Promise(resolve=>{finish=resolve;})}};
+ const pending=review.copy('copied','manual');
+ review.reset();field.value='6 guests';finish();
+ assert.equal(await pending,false);
+ assert.equal(status.textContent,'');assert.equal(fallback.hidden,true);
+ sandbox.navigator.clipboard.writeText=async text=>{assert.equal(text,'6 guests');};
+ assert.equal(await review.copy('copied','manual'),true);
+ assert.equal(status.textContent,'copied');assert.equal(fallback.hidden,false);
+ review.reset();
+ assert.equal(status.textContent,'');assert.equal(fallback.hidden,true);
+});
+
+test('clipboard refusal selects the current inquiry for manual copying and never opens chat',async()=>{
+ const {N,sandbox}=setup();
+ Object.assign(sandbox,{setTimeout,clearTimeout,navigator:{clipboard:{writeText:async()=>{throw Error('denied');}}}});
+ const field={value:'6 guests',focus(){},select(){this.selected=this.value;}},status={},fallback={};
+ const review=N.reviewClipboard(field,status,fallback);
+ assert.equal(await review.copy('copied','manual'),false);
+ assert.equal(field.selected,field.value);assert.equal(status.textContent,'manual');assert.equal(fallback.hidden,false);
+});

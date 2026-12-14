@@ -62,3 +62,20 @@ test('standalone Furong transfer does not replace airport hire and is unique acr
  state=transition(state,{type:'save',item:{...transfer,title:'芙蓉镇接送'},expectedItemRevision:1}).state;
  assert.equal(state.items.length,2);assert.equal(state.items[1].amountKRW,48000);
 });
+
+test('guide display separates direct overtime from the base and includes it once in a party budget',()=>{
+ const record=catalogue['local-guide'];
+ const conditions={mode:'private',party:'4',date:'2027-03-16',language:'ko',guideRole:'tour',startTime:'09:00',guideMeals:'provided'};
+ for(const [endTime,endDate,spend] of [['15:00',undefined,220000],['17:00',undefined,260000],['17:00','2027-03-17',520000],['16:30',undefined,null]]){
+  const c={...conditions,endTime,...(endDate?{endDate}:{})};
+  const raw=referenceQuote(record,c);
+  for(const lang of ['ko','zh','en']){
+   const quote=formatReferenceQuote(raw,lang,fx);
+   assert.equal(quote.estimatedSpendKRW,spend);
+   assert.equal(quote.totalKRW,220000*(endDate?2:1));
+   assert.equal(canonicalItem(record,lang,c,quote).amountKRW,spend);
+   if(lang==='ko'&&spend===260000)for(const figure of ['220,000','40,000','260,000'])assert.ok(quote.displayText.includes(figure));
+  }
+ }
+ assert.equal(referenceQuote(record,{...conditions,party:'13',endTime:'17:00'}),null);
+});

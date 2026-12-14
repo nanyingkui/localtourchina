@@ -35,7 +35,11 @@
   if(['Bwirejhyn1o','M12d9W4QpUI','URJYJh57Gk8'].includes(videoId))event('ltc_video_open',{video_id:videoId,entrypoint:placement==='hero'?'hero':'video_section'});
  });
  for(const form of document.querySelectorAll('#consult-form,#service-inquiry-form')){
-  form.addEventListener('input',()=>event('ltc_inquiry_start'),{once:true});
+  form.addEventListener('input',function firstEdit(e){
+   if(!e.isTrusted)return;
+   form.removeEventListener('input',firstEdit);
+   event('ltc_inquiry_start');
+  });
   form.addEventListener('submit',()=>{if(form.checkValidity())event('ltc_inquiry_draft_review');});
  }
  if('IntersectionObserver' in window){

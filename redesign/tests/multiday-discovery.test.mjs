@@ -43,7 +43,7 @@ for (const lang of ['ko', 'zh', 'en']) {
     ? '/' + prefix + notebookRoutes[id]
     : catalog[id].paths[lang]);
 
-  for (const page of ['index.html', 'trips.html']) {
+  for (const page of ['zhangjiajie-other-trips.html']) {
     test(prefix + page + ' exposes all nine multiday itineraries as localized direct links', () => {
       const html = read(prefix + page);
       const directory = section(html, 'all-trips');
@@ -84,8 +84,8 @@ for (const lang of ['ko', 'zh', 'en']) {
     assert.ok(hrefs(footer, prefix + 'index.html').some(url => url.pathname === '/' + prefix + 'products.html'), 'complete product search stays directly reachable from the footer');
   });
 
-  test(prefix + 'trip selection presents the full directory before featured comparisons', () => {
-    const html = read(prefix + 'trips.html');
+  test(prefix + 'legacy trip selection preserves the full directory before featured comparisons', () => {
+    const html = read(prefix + 'zhangjiajie-other-trips.html');
     assert.ok(html.indexOf('id="all-trips"') < html.indexOf('id="choose"'));
     assert.ok(html.indexOf('id="all-trips"') < html.indexOf('id="routes"'));
     assert.ok(hrefs(html, prefix + 'trips.html').some(url => url.pathname === '/' + prefix + 'products.html'));

@@ -52,7 +52,7 @@ export function addIndependentHome(html,lang,styleBase) {
   const result = independentNav(html,lang)
     .replace(/<link[^>]*data-independent-style[^>]*>/g,'')
     .replace(/<a class="ed-text-link ed-independent-link"[^>]*>[\s\S]*?<\/a>/g,'')
-    .replace(/(<p class="ed-hero-foot">[^<]*<\/p>)/,'$1'+heroLink)
+    .replace(/(<p class="ed-hero-foot">[^<]*<\/p>|<span data-independent-home-link><\/span>)/,'$1'+heroLink)
     .replace('</head>',style+'</head>');
   if(!result.includes(heroLink) || (result.match(/data-independent-nav href/g)??[]).length!==2) {
     throw Error('Missing home guide entry point for '+lang);

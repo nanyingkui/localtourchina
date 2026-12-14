@@ -1,0 +1,48 @@
+/* Generated from redesign/design-system/tokens.json. Do not edit. */
+:root{
+  --lt-color-canvas:#ffffff;
+  --lt-color-ink:#212528;
+  --lt-color-muted:#626b73;
+  --lt-color-line:#dfe3e6;
+  --lt-color-surface:#f3f5f7;
+  --lt-color-action:#f75a41;
+  --lt-color-action-hover:#e7553d;
+  --lt-color-action-compact:#ce4935;
+  --lt-color-on-action:#ffffff;
+  --lt-color-accent-surface:#fff0ed;
+  --lt-color-accent-text:#bc412c;
+  --lt-color-link:#59636c;
+  --lt-color-selected:#eef0f2;
+  --lt-color-selected-border:#aeb6bd;
+  --lt-color-success:#246345;
+  --lt-color-danger:#b23d38;
+  --lt-space-1:4px;
+  --lt-space-2:8px;
+  --lt-space-3:12px;
+  --lt-space-4:16px;
+  --lt-space-5:20px;
+  --lt-space-6:24px;
+  --lt-space-8:32px;
+  --lt-space-10:40px;
+  --lt-space-14:56px;
+  --lt-space-18:72px;
+  --lt-radius-small:8px;
+  --lt-radius-control:12px;
+  --lt-radius-card:16px;
+  --lt-radius-pill:999px;
+  --lt-motion-press:120ms;
+  --lt-motion-change:180ms;
+  --lt-motion-disclosure:220ms;
+  --lt-motion-panel:260ms;
+  --lt-motion-ease:cubic-bezier(0.22,1,0.36,1);
+  --lt-layout-max:1180px;
+  --lt-layout-gutter:24px;
+  --lt-layout-mobile-gutter:20px;
+  --lt-type-body:16px;
+  --lt-type-small:14px;
+  --lt-type-caption:12px;
+  --lt-type-title:38px;
+  --lt-type-title-mobile:30px;
+  --lt-type-section:28px;
+  --lt-shadow-raised:0 10px 28px rgb(33 37 40 / 10%);
+}
