@@ -23,9 +23,9 @@
  };
  const time=()=>{
   const t=video.currentTime;
-  const label=labels[t<4.8||t>=14.6?0:t<10?1:2];
+  const label=labels[t>=18.3?0:[2.4,7.2,10.32,12.56,15.6].filter(at=>t>=at).length];
   if(text.textContent!==label)text.textContent=label;
-  ring.setAttribute('stroke-dashoffset',String(1-(t/(video.duration||15))));
+  ring.setAttribute('stroke-dashoffset',String(1-(t/(video.duration||18.6))));
  };
  video.muted=true;
  video.defaultMuted=true;

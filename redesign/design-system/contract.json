@@ -1,7 +1,7 @@
 {
-  "version": "1.1.0",
-  "tokensSHA256": "cc8305433f8ff9149b525d25a43f5676773ad8cbbdb3de22394e36efc284c285",
-  "decision": "2026-12-10 latest user clarification: Wanderlog coral-like orange with gray and white; replace pure orange/navy/pale-blue UI while preserving original logo.",
+  "version": "1.2.0",
+  "tokensSHA256": "2b47155fae46c956db37944f615ccdf304a3c8f1ecb974116b953d1866a7feb1",
+  "decision": "2026-12-15 \u00b7 Owner requested a stronger photographic colour direction inspired by OnlyOne. Valley blue and sandstone distinguish trip stories from the existing white and coral pricing controls.",
   "authority": "DESIGN.md",
   "scope": [
     "index.html",

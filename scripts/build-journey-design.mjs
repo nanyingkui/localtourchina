@@ -1,3 +1,4 @@
+import {xiangxiFiles} from '../redesign/brand-upgrade/xiangxi.mjs';
 import {experienceFiles,localFilms} from '../redesign/brand-upgrade/local-films.mjs';
 import {filmFiles} from '../redesign/brand-upgrade/cloud-film.mjs';
 import {withFieldStrip,fieldFiles} from '../redesign/brand-upgrade/field-guide.mjs';
@@ -37,7 +38,10 @@ const experienceAssets=['local-films.js','local-films.css'].map(name=>[name,fs.r
 const experienceHash=crypto.createHash('sha256').update(experienceAssets[0][1]).update(experienceAssets[1][1]).digest('hex').slice(0,12);
 const experienceBase='/assets/local-films/'+experienceHash+'/';
 for(const [asset,body] of experienceAssets)write(experienceBase.slice(1)+asset,body);
-for(const url of [...fieldFiles,...filmFiles,...experienceFiles])write(url.slice(1),fs.readFileSync(path.join(root,'redesign/public',url.slice(1))));
+const journal=fs.readFileSync(path.join(source,'journey-stories.css'),'utf8');
+const storyFile=base+'stories-'+crypto.createHash('sha256').update(journal).digest('hex').slice(0,12)+'.css';
+write(storyFile.slice(1),journal);
+for(const url of [...fieldFiles,...filmFiles,...experienceFiles,...xiangxiFiles])write(url.slice(1),fs.readFileSync(path.join(root,'redesign/public',url.slice(1))));
 const pages=[];
 for(const name of [...manifest]){
  if(!name.endsWith('.html') || /^(?:assets|app\/preview)\//.test(name) || name==='admin.html')continue;
@@ -89,6 +93,10 @@ for(const name of [...manifest]){
  }
  html=html.replace(/<link data-opening-style[^>]*>|<script data-opening-script[^>]*><\/script>/g,'');
  if(html.includes(' data-opening '))html=html.replace('</head>',`<link data-opening-style rel="stylesheet" href="${openingBase}cloud-film.css"><script data-opening-script defer src="${openingBase}cloud-film.js"></script></head>`);
+ html=html.replace(/<link data-story-style[^>]*>/g,'');
+ if(['index.html','free-travel.html','trips.html','zhangjiajie-select-4n5d.html','scenes.html','services.html','day-tours.html'].includes(page)){
+  html=html.replace('</head>',`<link data-story-style rel="stylesheet" href="${storyFile}"></head>`);
+ }
  if(page==='index.html')html=html.replace('</body>','<script data-home-planner-runtime defer src="'+base+'homepage-planner.js"></script></body>');
  write(name,page==='trips.html'||page==='zhangjiajie-select-4n5d.html'?html.replace(/^[ \t]+$/gm,''):html);
 }

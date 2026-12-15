@@ -28,14 +28,15 @@
     for(const label of document.querySelectorAll('[data-duration-rate]')){
       const duration=label.dataset.durationRate;
       const price=quote(selected,duration);
-      const tierName={classic:'Classic',select:'Select',premium:'Premium'}[selected];
+      const tierName={classic:local('클래식','经典','Classic'),select:local('셀렉트','精选','Select'),premium:local('프리미엄','尊享','Premium')}[selected];
       const amount=price.short===enquire ? enquire : local('1인 ','每人 ','Per person ')+price.short;
       label.textContent=[tierName,who,amount].join(' · ');
-      const link=label.closest('a');
-      const url=new URL(link.href,location.href);
-      url.searchParams.set('tier',selected);
-      url.searchParams.set('partySize',n);
-      link.href=url.pathname+url.search+url.hash;
+      for(const link of label.closest('article').querySelectorAll('a')){
+        const url=new URL(link.href,location.href);
+        url.searchParams.set('tier',selected);
+        url.searchParams.set('partySize',n);
+        link.href=url.pathname+url.search+url.hash;
+      }
     }
     for (const el of document.querySelectorAll('[data-tier-price],[data-party-tier]')) {
       el.textContent = quote(el.dataset.tierPrice || el.dataset.partyTier).short;

@@ -1,5 +1,5 @@
 import {fieldImage} from './field-guide.mjs';
-import {wideLandscape} from './landscapes.mjs';
+import {regionPhoto} from './xiangxi.mjs';
 
 const prefix=lang=>lang==='ko'?'/':'/'+lang+'/';
 export function travelModes(lang,active){
@@ -27,11 +27,11 @@ export function travelModes(lang,active){
 export function freeTravelMain(lang,services){
  const t=(ko,zh,en)=>({ko,zh,en})[lang];
  const links=[
-  ['independent-travel.html','brook',t('완전 자유여행','全自由行','Plan it all yourself'),t('가볼 곳을 찾고 동선과 이동 방법을 직접 정해요.','查景点、排路线，交通和游玩全由自己安排。','Find sights, plan your route and make your own arrangements.'),t('여행 준비하기','查看攻略与规划工具','Start planning')],
-  ['services.html','summits',t('부분 자유여행','部分自由行','Book local help'),t('하루 투어나 공항 픽업처럼 필요한 부분만 맡겨요.','选一天跟团，或只订导游和接送。其余时间自己走。','Book a day tour, a guide or just an airport transfer. The rest is yours.'),t('서비스와 요금 보기','查看服务与费用','See prices')]
+  ['independent-travel.html','valley',t('완전 자유여행','全自由行','Plan it all yourself'),t('가볼 곳을 찾고 동선과 이동 방법을 직접 정해요.','查景点、排路线，交通和游玩全由自己安排。','Find sights, plan your route and make your own arrangements.'),t('여행 준비하기','查看攻略与规划工具','Start planning')],
+  ['services.html','dusk',t('부분 자유여행','部分自由行','Book local help'),t('하루 투어나 공항 픽업처럼 필요한 부분만 맡겨요.','订一次一日游，或只请导游、安排接送。其余时间自己走。','Book a day tour, a guide or just an airport transfer. The rest is yours.'),t('서비스와 요금 보기','查看服务与费用','See prices')]
  ];
  const choices=links.map(([file,photo,title,detail,action])=>`<a href="${prefix(lang)+file}" class="lt-free-choice">
-   ${wideLandscape(photo,lang,'(max-width:760px) 100px, (max-width:1244px) 16vw, 200px')}
+   ${regionPhoto(photo,lang,'(max-width:760px) 36vw, (max-width:1244px) 23vw, 272px',true)}
    <span><strong>${title}</strong><span>${detail}</span><b>${action}</b></span></a>`).join('');
  const tools=services.map(({href,shortLabel,label})=>`<a href="${href}" class="lt-help-item" aria-label="${shortLabel&&!label.toLowerCase().includes(shortLabel.toLowerCase())?shortLabel+' · ':''}${label}">${shortLabel||label}</a>`).join('');
  const guides=[['travel-info.html',t('날씨와 여행 준비','天气与行前准备','Weather and essentials')],['travel-library.html',t('여행 자료실','旅行资料','Travel resources')]];

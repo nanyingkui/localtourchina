@@ -6,7 +6,7 @@ import {experienceFiles,localFilms} from '../brand-upgrade/local-films.mjs';
 
 const read=name=>readFileSync(new URL('../../'+name,import.meta.url));
 const manifest=new Set(JSON.parse(read('public-release-manifest.json')));
-const keys=['together','town','table','boat'];
+const keys=['walk','together','tea','boat','town','table'];
 const dir='/assets/local-films/';
 const pages=['index.html','free-travel.html','scenes.html'];
 const routes=['','zh/','en/'].flatMap(prefix=>pages.map(page=>prefix+page));

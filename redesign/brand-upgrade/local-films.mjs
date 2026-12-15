@@ -1,8 +1,10 @@
 const scenes=[
+ ['walk',10,'숲길 끝에 만난 봉우리','沿林间小路看峰林','Peaks beyond the forest'],
  ['together',10,'둘러앉아 골라 먹는 꼬치','围一桌，挑串吃','Skewers to share'],
+ ['tea',10,'찻잔을 건네는 손','接一杯刚泡好的茶','A freshly brewed cup'],
+ ['boat',8,'배를 타고 동굴 속으로','泛舟地下河','Boating through a cave'],
  ['town',10,'부용진 골목 산책','漫步芙蓉镇','A walk through Furong'],
  ['table',10,'불맛 가득한 한 끼','小炒趁热吃','From wok to table'],
- ['boat',8,'배를 타고 동굴 속으로','泛舟地下河','Boating through a cave']
 ];
 const dir='/assets/local-films/';
 export const experienceFiles=scenes.flatMap(([name])=>['.mp4','.webp'].map(ext=>dir+name+ext));
@@ -10,7 +12,7 @@ export function localFilms(input,lang,page){
  const html=input.replace(/<!-- local-films:start -->[\s\S]*?<!-- local-films:end -->/g,'');
  if(!['index.html','free-travel.html','scenes.html'].includes(page))return html;
  const t=(ko,zh,en)=>({ko,zh,en})[lang];
- const anchor=page==='index.html'?'<section class="ed-shell wl-home-top"':page==='scenes.html'?'<div class="lt-field-exits">':'<!-- field-strip:start -->';
+ const anchor=page==='scenes.html'?'<div class="lt-field-exits">':'<!-- field-strip:start -->';
  const title=t('함께 먹고, 함께 걷고','一起吃，一起逛','Meals and moments to share');
  const story=page==='index.html'?`<p class="lt-film-story">${t('여섯 식구가 여행 후기에 남긴 건 전용차로 여유롭게 다닌 시간과 현지 음식 이야기였어요.','一家六口在游记里写到，坐着专车慢慢逛，还尝了当地菜。','In their trip report, a family of six recalls exploring at their own pace in a private car and trying local dishes.')}
  <a href="https://cafe.naver.com/f-e/cafes/31682774/articles/265" target="_blank" rel="noopener noreferrer">${t('가족 여행 후기 읽기','读这家人的游记','Read their story in Korean')} <span aria-hidden="true">↗</span></a></p>`:'';

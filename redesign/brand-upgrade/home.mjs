@@ -1,3 +1,4 @@
+import {regionPhoto} from './xiangxi.mjs';
 import {routeScenery,galleryMarkup} from './landscapes.mjs';
 import {cloudFilm} from './cloud-film.mjs';
 import {getPlan} from './product-range-data.mjs';
@@ -22,16 +23,26 @@ export function renderHome(lang,{assetBase,directory,archivePhotos={},videos=[],
   ? `<a class="hm-secondary" href="https://pf.kakao.com/_hvrmn/chat" data-contact data-contact-mode="inquiry" data-contact-placement="home_hero">카카오톡 상담하기</a>`
   : `<a class="hm-secondary" href="${quoteUrl}" data-ed-action="start_inquiry">${t('여행 상담하기','咨询行程','Enquire')}</a>`;
  const durations=[
-  {nights:3,photo:'tianmen-cave',title:t('대표 풍경부터','先看核心景点','Start with the highlights'),duration:t('3박 4일','三晚四天','3 nights · 4 days'),description:t('천문산과 삼림공원, 장가계의 대표 풍경을 만나는 일정.','天门山与森林公园，先走进张家界的代表风景。','Tianmen Mountain and the Forest Park, with Zhangjiajie’s signature views.')},
-  {nights:4,photo:'route-stream-stones',title:t('산 위에서 숲길까지','从山顶走到溪边','From the peaks to the stream'),duration:t('4박 5일','四晚五天','4 nights · 5 days'),description:t('황석채와 금편계까지, 산과 숲을 나누어 둘러보는 일정.','加入黄石寨和金鞭溪，把山景与溪谷分开细看。','Add Huangshizhai and Golden Whip Stream, with time for different sides of the park.')},
-  {nights:5,photo:'furong-evening',title:t('부용진의 밤까지','再看一晚芙蓉夜景','Stay for Furong after dark'),duration:t('5박 6일','五晚六天','5 nights · 6 days'),description:t('장가계의 산수에 부용진 폭포마을의 야경을 더한 일정.','在张家界山水之外，加上芙蓉镇瀑布与古镇夜景。','Combine Zhangjiajie’s scenery with the illuminated waterfall town of Furong.')},
+  {nights:3,photo:'steps',title:t('천문동에서 두 팔을 활짝','在天门洞，张开双臂','Arms wide at Tianmen Cave'),duration:t('3박 4일','四天三晚','4 days · 3 nights'),description:t('천문동 계단에 앉아 잠시 쉬어 가세요. 원가계의 봉우리는 다른 날 여유롭게 둘러봐요.','留一天登天门山，再用一天到袁家界，从高处望进峰林深处。','Spend a day on Tianmen Mountain and another looking down between the pillars of Yuanjiajie.')},
+  {nights:4,photo:'brook',title:t('금편계 물길을 따라','沿金鞭溪慢慢走','Along Golden Whip Stream'),duration:t('4박 5일','五天四晚','5 days · 4 nights'),description:t('황석채에서 내려와 시냇가를 걸어요. 산 위에서 내려다본 바위가 이제 머리 위에 있어요.','从黄石寨下来，沿着溪边的树荫走。刚才脚下的石峰，现在得抬头看了。','Come down from Huangshizhai for a shady riverside walk. The same cliffs now tower above you.')},
+  {nights:5,photo:'glow',title:t('부용진에 불이 켜지면','等芙蓉镇亮灯','Furong at lantern time'),duration:t('5박 6일','六天五晚','6 days · 5 nights'),description:t('폭포 위 목조 가옥에 하나둘 불이 들어와요. 야경을 보고 그날 밤 장가계로 돌아가요.','傍晚在瀑布边等木楼一栋栋亮起灯。看过芙蓉镇的夜景，当晚回张家界。','Watch the timber houses light up above the falls, then return to Zhangjiajie that evening.')},
  ];
  const routePhotos=durations.map(route=>{
   const scene=routeScenery(route.nights,lang,'(max-width: 760px) calc(100vw - 40px), (max-width: 1264px) 42vw, 544px');
   return `<figure class="lt-route-photo" data-stay="${route.nights}">${scene}<figcaption>${route.title}</figcaption></figure>`;
  }).join('');
- const rangeCards=durations.map(r=>`<article class="pr-home-duration"><a class="pr-home-duration-link"${r.nights===3?' id="recommended-title"':''} href="${u('trips.html?duration='+r.nights+'&amp;tier=select#range')}" data-ed-intent="private"><div class="pr-home-duration-photo">${media(r.photo,{sizes:'(max-width: 700px) calc(100vw - 40px), (max-width: 1264px) calc((100vw - 104px) / 3), 384px'})}</div><div class="pr-home-duration-copy"><h3>${r.duration}<span>${r.title}</span></h3><p>${r.description}</p><strong data-duration-rate="${r.nights}">Select · ${t('4명 기준 1인','4人团每人','per person for 4')} ${getPlan(lang,r.nights,'select').display.short}</strong><br><span class="pr-home-duration-action">${t('일정·세 가지 구성 보기','查看行程与三档配置','View itinerary and three tiers')}<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></a></article>`).join('');
- const rangeSection=`<section class="ed-shell ed-section pr-home-range" id="duration-guides" data-ed-section="journeys" aria-labelledby="pr-home-range-title"><div class="pr-home-range-heading"><div><h2 id="pr-home-range-title">${t('며칠 동안, 어떤 장가계를 만날까요?','想用几天，认识怎样的张家界？','How much time do you have for Zhangjiajie?')}</h2><p>${t('기간을 고른 뒤, 클래식·셀렉트·프리미엄의 차이를 살펴보세요.','先选时长，再比较经典、精选与尊享的区别。','Choose your duration, then compare Classic, Select and Premium.')}</p></div><a class="ed-text-link" href="${u('trips.html')}">${t('전체 구성 비교','比较完整配置','Compare all tiers')}</a></div><div class="pr-home-duration-grid">${rangeCards}</div><div class="pr-home-range-note"><p>${t('일행 전용 여행 · 항공편에 맞춰 첫날과 마지막 날을 조정합니다.','独立成团，首尾行程随实际航班调整。','Private groups. First and last days depend on your flights.')}</p><a href="${u('zhangjiajie-other-trips.html')}">${t('다른 단독 코스 보기','更多独立小团线路','More private itineraries')}</a></div></section>`;
+ const rangeCards=durations.map(r=>`<article class="pr-home-duration">
+   <a class="pr-home-duration-link"${r.nights===3?' id="recommended-title"':''} href="${u('trips.html?duration='+r.nights+'&amp;tier=select#selected-plan')}" data-ed-intent="private">
+    <div class="pr-home-duration-photo">${regionPhoto(r.photo,lang,'(max-width:760px) 88vw, (max-width:1240px) 31vw, 380px')}<span>${r.duration}</span></div>
+    <div class="pr-home-duration-copy"><h3>${r.title}</h3><p>${r.description}</p><span class="pr-home-duration-action">${t('일정 자세히 보기','看这条线路','Explore the route')} <span aria-hidden="true">→</span></span></div></a>
+   <a class="lt-fare-link" href="${u('trips.html?duration='+r.nights+'&amp;tier=select#range')}"><strong data-duration-rate="${r.nights}">Select · ${t('4명 기준 1인','4人团每人','per person for 4')} ${getPlan(lang,r.nights,'select').display.short}</strong><span>${t('요금 비교','比较价格','Compare prices')}</span></a></article>`).join('');
+ const rangeSection=`<section class="pr-home-range" id="duration-guides" data-ed-section="journeys" aria-labelledby="pr-home-range-title">
+  <div class="ed-shell"><div class="pr-home-range-heading">
+   <span lang="en">PRIVATE JOURNEYS</span>
+   <h2 id="pr-home-range-title">${t('어떤 하루를 보내고 싶으세요?','想把哪一天留在记忆里？','Which day will you remember?')}</h2>
+   <p>${t('혼자라도, 가족과 함께라도 다른 팀과 섞이지 않는 단독 패키지예요.','一个人也能选，全程独立成团，不和其他客人拼团。','Each package is private, whether you travel solo or with family.')}</p>
+  </div><div class="pr-home-duration-grid">${rangeCards}</div>
+  <div class="pr-home-range-note"><a href="#package-options">${t('우리 일행 요금 계산하기','按我们的人数算价格','Price my trip')} ↓</a><a href="${u('zhangjiajie-other-trips.html')}">${t('다른 단독 코스 보기','更多独立小团线路','More private itineraries')} →</a></div></div></section>`;
  const selectFeature=`<section class="ed-shell pr-home-select" id="travel-details" aria-labelledby="pr-home-select-title"><figure class="pr-home-select-image">${media('vehicle-nine-interior',{sizes:'(max-width: 700px) calc(100vw - 40px), (max-width: 1264px) calc((100vw - 112px) / 2), 556px'})}<figcaption>${t('기존 9인승 차량 내부 참고 사진. 실제 차량은 인원·짐·날짜로 확인합니다.','既有9座车辆内饰参考，实际派车按人数、行李与日期确认。','Reference interior of an existing nine-seat vehicle. Your vehicle depends on the group, luggage and dates.')}</figcaption></figure><div class="pr-home-select-copy"><h2 id="pr-home-select-title">${t('4박 5일 셀렉트,<br>무엇이 달라질까요?','四晚五天精选，<br>具体升级在哪里？','4 nights, 5 days.<br>What makes it Select?')}</h2><p>${t('산수는 충분히 즐기고, 식사와 이동, 쉬는 시간도 살펴보는 구성입니다.','看山水，也把用餐、乘车和休息安排好。','Enjoy the scenery, with attention to your meals, transport and time to rest.')}</p><ul><li>${t('포함 식사 중 3회 메뉴 업그레이드','三顿已含正餐升级，不额外增加餐次','Upgrade three included meals')}</li><li>${t('매력상서 공연 좌석 한 단계 업그레이드','魅力湘西演出座席升一档','One ticket tier up for Charming Xiangxi')}</li><li>${t('마사지와 커피·차·간식 중 한 가지 현지 체험','按摩，以及咖啡、茶或小吃中的一项当地体验','Massage and one coffee, tea or local-snack experience')}</li></ul><a class="primary ed-primary" href="${u('zhangjiajie-select-4n5d.html')}">${t('셀렉트 5일 자세히 보기','查看精选五天行程','Explore five days with Select')}</a><p class="pr-home-select-note">${t('일정 제안입니다. 호텔·차량·메뉴와 이용 가능 여부, 전체 금액은 견적에서 확인합니다.','当前为行程方案，实际酒店、车辆、菜单、可安排情况与整团费用在报价中确认。','An itinerary proposal. Confirm the hotel, vehicle, menus, availability and whole-group price in your quote.')}</p></div></section>`;
  // Keep only preferences relevant to a package enquiry.
  const needs=renderTravelerNeeds(lang,{packageOnly:true}).replace(/<a\b[^>]*class="ed-need ed-need-sensitive"[\s\S]*?<\/a>\s*<p class="ed-needs-note">[\s\S]*?<\/p>/,'');
@@ -57,15 +68,15 @@ export function renderHome(lang,{assetBase,directory,archivePhotos={},videos=[],
   .replace(/(<aside class="ve-review"[\s\S]*?<\/aside>)/,`<details class="hm-video-note"><summary>${t('영상으로 로투차를 알게 된 여행자의 이야기','从视频认识我们的旅行者，怎么说','A traveller who found us through our videos')}</summary>$1</details>`);
  return `<main class="ed-home pr-home">
   ${cloudFilm(lang)}
+  ${rangeSection}
   <section class="ed-shell wl-home-top" id="journeys" aria-labelledby="wl-home-title">
    <div class="lt-mode-intro" id="package-options">
-    <div><h2 id="wl-home-title">${t('우리끼리 떠나는 장가계','张家界，专属你们的行程','Zhangjiajie, just for your party')}</h2>
+    <div><h2 id="wl-home-title">${t('인원별 일정과 요금','按人数查看行程与价格','Plans and prices for your group')}</h2>
     <p>${t('다른 팀과 합류하지 않아요. 혼자 떠나도 일정과 숙소, 차량을 상담할 수 있어요.','无需拼团。选好行程，我们安排住宿和用车。单人也可询价。','Choose your itinerary. We arrange hotels and transport without combining groups. Solo quotes are welcome.')}</p></div>
     <div class="lt-panorama lt-compact-media">${galleryMarkup(lang)}${heroContact}</div>
    </div>
    ${renderHomepagePlanner(lang,routePhotos)}
    <ul class="wl-trust-line"><li>${t('인성을 먼저 보는 가이드 선정','导游人品优先','Guides chosen for how they treat people')}</li><li>${t('쇼핑·추가 관광 강요 없음','不强制购物或加点','No forced shopping or extra tours')}</li><li>${t('출발 전 비용 확인','出发前确认费用','Costs agreed before departure')}</li></ul>
-   <details class="wl-duration-guide"><summary>${t('기간별로 만나는 풍경 더 보기','看看不同时长，可以遇见哪些风景','Explore the scenery by trip duration')}</summary>${rangeSection}</details>
   </section>
   <div class="ed-shell lt-home-more">
    <details class="lt-fold"><summary>${t('단독 패키지에 포함된 서비스','Package 包含哪些服务','What’s included in a private package')}</summary>${renderPrivateTourService(lang,{compact:true})}</details>

@@ -1,7 +1,7 @@
 ---
 name: LocalTourChina Journey
-version: "1.1.0"
-authority: "User direction 2026-12-10: Wanderlog language adapted to the existing homepage"
+version: "1.2.0"
+authority: "User direction 2026-12-15: photography-led travel stories with direct price access"
 tokens:
   colors:
     primary: "#f75a41"
@@ -20,6 +20,12 @@ tokens:
 ---
 
 # LocalTourChina Journey · 官网固定设计语言
+
+## 2026-12-15 摄影与选程
+
+本版依用户指定的 OnlyOne 参考重新处理色彩、选片和产品展示。以下决定优先于下方 1.1 操作区规范。图片章节可单独使用山谷蓝 #203e52、浅砂色 #f6f3ec、溪水色 #eaf1f1 和夜色 #102535。交互仍用原珊瑚色、白底和深灰，Logo 保持原色。标题用适当字距和留白配合手绘峰形线条，开屏标题可放大。以蓝天、沿溪绿色和夜灯对比三条线路。产品照片本身不叠价格或长文。
+
+首页在居中静音影片下先展示可直接点开的三组行程，再到选择、报价和短片。首屏保持直达报价和自由行。首页选片、调价和询价使用同一组人数、档次。详情先显示所选路线的实拍大图、名称和报价，允许随时回到比价。三个语言使用相同的图与交互。小屏优先保证同行人数和价格一屏可比较。视频仅在可见时播放，允许暂停并尊重减少动态偏好。
 
 ## Overview
 
