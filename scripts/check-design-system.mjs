@@ -57,6 +57,13 @@ for(const name of JSON.parse(read('public-release-manifest.json'))){
  if(!name.endsWith('.html') || name==='admin.html'|| /^(?:app\/preview|assets)\//.test(name))continue;
  const html=read(name);
  if(/http-equiv=["']refresh/i.test(html))continue;
+ if(name.startsWith('care/')){
+  assert.match(html,/<body class="care-page">/, name);
+  assert.match(html,/<link rel="stylesheet" href="\/care\/assets\/care\.css\?v=[a-f0-9]{12}"/,name);
+  assert.ok(fs.existsSync(path.join(root,'care/assets/care.css')));
+  assert.doesNotMatch(html,/data-journey-design|data-rail-script|data-rail-style/,name);
+  continue;
+ }
  const base='/assets/journey-design/'+expectedDigest+'/';
  for(const file of ['tokens.css','journey-design.css']){
   assert.ok(html.includes('data-journey-design rel="stylesheet" href="'+base+file+'"'),name+' needs '+file);

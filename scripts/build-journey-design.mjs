@@ -38,6 +38,10 @@ const experienceAssets=['local-films.js','local-films.css'].map(name=>[name,fs.r
 const experienceHash=crypto.createHash('sha256').update(experienceAssets[0][1]).update(experienceAssets[1][1]).digest('hex').slice(0,12);
 const experienceBase='/assets/local-films/'+experienceHash+'/';
 for(const [asset,body] of experienceAssets)write(experienceBase.slice(1)+asset,body);
+const railAssets=['touch-rails.css','touch-rails.js'].map(name=>[name,fs.readFileSync(path.join(source,name),'utf8')]);
+const railHash=crypto.createHash('sha256').update(railAssets[0][1]).update(railAssets[1][1]).digest('hex').slice(0,12);
+const railBase='/assets/touch-rails/'+railHash+'/';
+for(const [asset,body] of railAssets)write(railBase.slice(1)+asset,body);
 const journal=fs.readFileSync(path.join(source,'journey-stories.css'),'utf8');
 const storyFile=base+'stories-'+crypto.createHash('sha256').update(journal).digest('hex').slice(0,12)+'.css';
 write(storyFile.slice(1),journal);
@@ -45,6 +49,8 @@ for(const url of [...fieldFiles,...filmFiles,...experienceFiles,...xiangxiFiles]
 const pages=[];
 for(const name of [...manifest]){
  if(!name.endsWith('.html') || /^(?:assets|app\/preview)\//.test(name) || name==='admin.html')continue;
+ // Care is a standalone consultation form with its own stylesheet and controls.
+ if(name.startsWith('care/'))continue;
  const page=name.replace(/^(?:en|zh)\//,'');
  let html=fs.readFileSync(path.join(root,name),'utf8').replace(/<link\b[^>]*data-journey-design[^>]*>/g,'').replace(/<script\b[^>]*data-home-planner-runtime[^>]*><\/script>/g,'');
  if(/http-equiv=["']refresh/i.test(html))continue;
@@ -96,6 +102,10 @@ for(const name of [...manifest]){
  html=html.replace(/<link data-story-style[^>]*>/g,'');
  if(['index.html','free-travel.html','trips.html','zhangjiajie-select-4n5d.html','scenes.html','services.html','day-tours.html'].includes(page)){
   html=html.replace('</head>',`<link data-story-style rel="stylesheet" href="${storyFile}"></head>`);
+ }
+ html=html.replace(/<link data-rail-style[^>]*>|<script data-rail-script[^>]*><\/script>/g,'');
+ if(/class="(?:lt-rail|pr-home-duration-grid|media-rail|gallery-track|ltc-tour-track)"| data-gallery=/.test(html)){
+  html=html.replace('</head>',`<link data-rail-style rel="stylesheet" href="${railBase}touch-rails.css"><script data-rail-script defer src="${railBase}touch-rails.js"></script></head>`);
  }
  if(page==='index.html')html=html.replace('</body>','<script data-home-planner-runtime defer src="'+base+'homepage-planner.js"></script></body>');
  write(name,page==='trips.html'||page==='zhangjiajie-select-4n5d.html'?html.replace(/^[ \t]+$/gm,''):html);

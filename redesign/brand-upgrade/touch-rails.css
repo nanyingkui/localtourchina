@@ -1,0 +1,11 @@
+/* Only enhanced touch rails use programmatic horizontal movement. Keep the
+   vertical gesture native, including when the finger starts out sideways. */
+@media (pointer:coarse){
+ html[data-touch-rails] body :is(.pr-home-duration-grid,.lt-rail,.media-rail,.gallery-track,.ltc-tour-track){
+  overflow-x:hidden!important;
+  overflow-y:hidden!important;
+  overscroll-behavior:auto!important;
+  scroll-snap-type:none!important;
+  scroll-behavior:auto!important;
+ }
+}

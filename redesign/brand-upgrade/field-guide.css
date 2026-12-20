@@ -68,7 +68,7 @@ body.ltc-wanderlog.ltc-calm .lt-shot .lt-shot-name{
 .ltc-wanderlog .lt-field-exits{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:center;border-top:1px solid var(--lt-color-line);padding:18px}
 .ltc-wanderlog .lt-rail-shell{position:relative;min-width:0;max-width:100%}
 .ltc-wanderlog [data-field] .lt-rail{
- display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 2 * var(--field-gap)) / 3);overflow-x:auto;
+ display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 2 * var(--field-gap)) / 3);overflow-x:auto;overflow-y:hidden;
  overscroll-behavior-x:contain;gap:var(--field-gap);scroll-snap-type:x mandatory;scrollbar-width:none;
 }
 .ltc-wanderlog .lt-rail::-webkit-scrollbar{display:none}
