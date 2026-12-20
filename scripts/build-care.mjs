@@ -20,10 +20,14 @@ function emit(relative,contents){
 const assets=['care.css','care-form.mjs','care-validation.mjs','care-request.mjs','care-handoff.mjs','care-chat-handoff.mjs','care-pricing.mjs'];
 const sourceFor=name=>name==='care-chat-handoff.mjs'?path.join(root,'redesign/src/chat-handoff.mjs'):name==='care-pricing.mjs'?path.join(root,'redesign/public/assets/care-pricing.mjs'):path.join(source,name);
 const hash=crypto.createHash('sha256');
-for(const name of ['render.mjs','workflow.mjs','privacy.mjs',...assets])hash.update(fs.readFileSync(sourceFor(name)));
+for(const name of ['render.mjs','education.mjs','workflow.mjs','privacy.mjs','refinement.css',...assets])hash.update(fs.readFileSync(sourceFor(name)));
+const images=fs.readdirSync(path.join(source,'images')).filter(name=>name.endsWith('.svg')).sort();
+for(const name of images)hash.update(fs.readFileSync(path.join(source,'images',name)));
 const version=hash.digest('hex').slice(0,12);
+for(const name of images)emit('care/assets/images/'+name,fs.readFileSync(path.join(source,'images',name)));
 for(const name of assets){
  let text=fs.readFileSync(sourceFor(name),'utf8');
+ if(name==='care.css')text+='\n'+fs.readFileSync(path.join(source,'refinement.css'),'utf8');
  text=text.replaceAll("'../public/assets/care-pricing.mjs'",`'./care-pricing.mjs?v=${version}'`);
  for(const dependency of assets.filter(file=>file.endsWith('.mjs')))text=text.replaceAll(`'./${dependency}'`,`'./${dependency}?v=${version}'`);
  emit('care/assets/'+name,text);
@@ -33,10 +37,11 @@ for(const name of assets){
 emit('assets/care-pricing.mjs',fs.readFileSync(sourceFor('care-pricing.mjs'),'utf8'));
 emit('assets/admin-care-quote.mjs',fs.readFileSync(path.join(root,'redesign/public/assets/admin-care-quote.mjs'),'utf8').replaceAll("'./care-pricing.mjs'",`'./care-pricing.mjs?v=${version}'`));
 for(const language of ['ko','zh']){
- const html=renderCarePage(language)
+ let html=renderCarePage(language)
   .replaceAll('/care/assets/care.css"',`/care/assets/care.css?v=${version}"`)
   .replaceAll('/care/assets/care-form.mjs"',`/care/assets/care-form.mjs?v=${version}"`)
   .replaceAll('/care/assets/care-handoff.mjs"',`/care/assets/care-handoff.mjs?v=${version}"`);
+ for(const name of images)html=html.replaceAll(`/care/assets/images/${name}"`,`/care/assets/images/${name}?v=${version}"`);
  // The owner authorized this one plain contact link; SDKs, trackers and
  // private information in external URLs remain outside the Care release.
  const integrationCheck=html.replaceAll(`href="${CARE_KAKAO_URL}"`,'');
@@ -47,3 +52,4 @@ for(const language of ['ko','zh']){
 }
 fs.writeFileSync(manifestPath,JSON.stringify([...manifest].sort(),null,2)+'\n');
 console.log(`Care public consultation and privacy: 2 languages; version ${version}; original inquiry ledger.`);
+

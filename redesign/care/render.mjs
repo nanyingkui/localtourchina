@@ -1,4 +1,5 @@
-import {renderPurchaseProcess,renderPaymentProcess} from './workflow.mjs';
+import {renderPurchaseProcess,renderPrescriptionCheck,renderPaymentProcess} from './workflow.mjs';
+import {renderCareEducation} from './education.mjs';
 import {MOUNJARO_SPECS} from './care-request.mjs';
 import {CUSTOMER_CHAT_URL} from '../src/chat-handoff.mjs';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[character]));
@@ -13,16 +14,16 @@ const copy = {
     skip: '본문으로 바로가기', home: 'LocalTourChina 홈', language: '언어 선택', sectionNav: '페이지 안내',
     services: '지원 내용', process: '진행 방법', fees: '비용 안내', ask: '지원 가능 여부 문의',
     eyebrow: '중국 방문객을 위한 진료·약국 이용 지원',
-    headline: ['마운자로 상담부터', '결제·수령 절차까지.'],
-    intro: '중국 방문 중 마운자로 관련 진료·약국 소통을 한국어로 돕습니다. 예상 비용을 확인하고, 내 일정으로 문의하세요.',
-    cta: '예상 비용 확인·문의', secondary: '카카오톡으로 바로 문의',
-    heroNote: '한중 번역·절차 조율 서비스입니다. 진료·처방·출고는 실제 의료기관과 약국이 담당합니다.',
+    headline: ['중국판 마운자로,', '알고 준비하세요.'],
+    intro: '중국어 포장부터 진료 절차, 체류 중 수령까지. 궁금한 내용을 먼저 살펴보고, 필요한 한중 소통 지원을 문의하세요.',
+    cta: '내 일정으로 문의 준비', secondary: '카카오톡으로 바로 문의',
+    heroNote: '온라인으로 한국어 상담이 가능합니다. 실제 진료 방식과 처방 여부는 의료기관에서 판단합니다.',
     kakaoChannel: '카카오톡 채널 · 로컬투어차이나',
     kakaoOpen: '카카오톡 채팅 열기',
     kakaoNotice: '채팅창을 연 뒤 메시지를 보내야 대화가 시작됩니다.',
     kakaoNewWindow: '새 창에서 열림',
     kakaoReceipt: '카카오톡으로 이어서 문의하시려면 접수번호를 복사한 뒤 채팅창에 직접 붙여 넣어 보내 주세요. 양식 내용은 자동으로 전송되지 않습니다.',
-    medicineEntry: '마운자로(Mounjaro) 관련 소통 안내',
+    medicineEntry: '중국판 마운자로 알아보기',
     medicineEyebrow: '약품명과 지원 범위',
     medicineTitle: '마운자로 · Mounjaro',
     medicineIdentity: '중국 상품명은 穆峰达입니다. 성분명은 터제파타이드(tirzepatide)이며, 처방이 필요한 의약품입니다.',
@@ -133,13 +134,13 @@ const copy = {
       ['delivery', '중국 내 본인 수령·배송 문의', '수령 방법·주소·일정 조율'],
     ],
     requestPeopleHelp: '실제로 중국에 방문하여 도움이 필요한 성인 인원입니다.',
-    requestSpecsTitle: '마운자로 문의 규격과 수량',
+    requestSpecsTitle: '기존 다회용 펜 규격·수량',
     requestSpecsHelp: '기존 처방이나 포장에 적힌 규격을 선택해 주세요. 잘 모르시면 “확인 필요”를 선택하셔도 됩니다. 각 방문객의 실제 처방과 수량은 의료기관·약국에서 확인합니다.',
     requestSpec: '문의할 규격', requestQuantity: '문의할 수량', requestPerson: '방문객',
     requestUnknownSpec: '규격 확인 필요', requestNone: '이 방문객은 해당 문의 없음', requestUnknownQuantity: '수량 확인 필요',
     requestSpecLabel: spec => `총 ${spec.totalMg} mg/펜 · ${spec.doseMg} mg × 4회분`,
     requestQuantityLabel: count => `${count}개`,
-    requestPackaging: '위 표기는 다회 투여용 펜의 총 함량과 고정 1회분을 구분한 것입니다. 사용량을 추천하거나 변경하는 안내가 아닙니다.',
+    requestPackaging: '이 참고 계산은 중국 다회용 펜에만 해당합니다. 중국에는 1회용 펜도 있으며, 다른 형태는 별도 확인합니다. 실제 처방 여부·용량·수량은 의사가 결정합니다.',
     requestPackagingSource: '포장 규격: 릴리 공식 사용설명서',
     requestPrice: '규격과 수량을 선택하면 아래 예상 비용이 바로 바뀝니다. 각 방문객을 따로 계산한 뒤 합산합니다.',
     estimateTitle: '서비스 포함 예상 비용',
@@ -161,16 +162,16 @@ const copy = {
     skip: '跳到正文', home: 'LocalTourChina 主页', language: '选择语言', sectionNav: '页面导航',
     services: '服务内容', process: '如何办理', fees: '费用说明', ask: '咨询能否安排',
     eyebrow: '为来华访客提供就医与药房沟通协助',
-    headline: ['替尔泊肽咨询、支付，', '到收取的完整流程。'],
-    intro: '为到访中国的客人协助 Mounjaro 诊疗、药房沟通与收取。先看预计费用，再按你的行程咨询。',
-    cta: '查看费用并咨询', secondary: '直接打开 Kakao 咨询',
-    heroNote: '我们提供翻译与流程协调；诊疗、处方及出库由实际医疗机构和药房负责。',
+    headline: ['中国版 Mounjaro，', '先了解，再准备。'],
+    intro: '从中文包装、问诊流程，到在华期间的收取。先了解你关心的内容，再按需咨询韩中沟通协助。',
+    cta: '按我的行程准备咨询', secondary: '直接打开 Kakao 咨询',
+    heroNote: '可全程线上用韩语与我们沟通；实际问诊方式及是否开具处方，由医疗机构判断。',
     kakaoChannel: 'Kakao Channel · 로컬투어차이나',
     kakaoOpen: '打开 Kakao 聊天',
     kakaoNotice: '打开聊天后，请发送消息，工作人员才能看到你的咨询。',
     kakaoNewWindow: '在新窗口打开',
     kakaoReceipt: '如想通过 Kakao 继续沟通，请复制咨询编号，进入聊天后自行粘贴并发送。表单内容不会自动转发。',
-    medicineEntry: 'Mounjaro（마운자로／穆峰达）相关沟通说明',
+    medicineEntry: '了解中国版 Mounjaro',
     medicineEyebrow: '药品名称与协助范围',
     medicineTitle: 'Mounjaro · 마운자로 · 穆峰达',
     medicineIdentity: '穆峰达是 Mounjaro 在中国的商品名，成分为替尔泊肽（tirzepatide），属于处方药。',
@@ -281,13 +282,13 @@ const copy = {
       ['delivery', '中国境内本人取药与配送沟通', '收取方式、地址和时间协调'],
     ],
     requestPeopleHelp: '填写实际来中国、需要协助的成人人数。',
-    requestSpecsTitle: 'Mounjaro 希望咨询的规格与支数',
+    requestSpecsTitle: '已有多剂量笔的规格与支数',
     requestSpecsHelp: '请按已有处方或包装上的规格选择；不清楚可以选“待确认”。每位访客的实际处方与数量由医疗机构、药房确认。',
     requestSpec: '希望核对的规格', requestQuantity: '希望咨询的支数', requestPerson: '同行人',
     requestUnknownSpec: '规格待确认', requestNone: '本位不需要此项协助', requestUnknownQuantity: '支数待确认',
     requestSpecLabel: spec => `${spec.totalMg} mg/支 · ${spec.doseMg} mg/次 × 4 次`,
     requestQuantityLabel: count => `${count} 支`,
-    requestPackaging: '以上区分的是多剂量笔的每支总含量与固定每次剂量，不是用药剂量推荐或调整指导。',
+    requestPackaging: '此预估只适用于中国多剂量笔。中国也有单次笔，其他包装需另行核实；处方是否开具、剂量及数量由医生决定。',
     requestPackagingSource: '包装规格：礼来官方使用说明',
     requestPrice: '选择规格和支数后，下方立即显示预计费用。每位访客分别计算，再显示合计。',
     estimateTitle: '含服务的预计费用',
@@ -316,15 +317,9 @@ const icon = name => `<svg class="care-icon" viewBox="0 0 32 32" fill="none" str
 function renderRequestBuilder(t, lang, kakaoLink) {
   const e = escape;
   return `<section class="care-shell care-request" id="inquiry" aria-labelledby="care-request-title">
-    <div class="care-request-intro" id="consultation-guide"><h2 id="care-request-title">${lang==='zh'?'选好需求，看看预计费用。':'필요한 도움과 예상 비용을 확인하세요.'}</h2><p>${lang==='zh'?'选择每位的规格与支数，即可查看预计费用；再补充城市与行程，复制到 Kakao 发送。':'각자의 규격·수량을 선택하면 예상 비용이 표시됩니다. 도시·일정을 더한 뒤 카카오톡에 복사해 보내 주세요.'}</p><p class="care-simple-note">${lang==='zh'?'首次咨询免费，无需先上传护照或处方。':'첫 문의는 무료이며 여권·처방전 사진은 필요하지 않습니다.'}</p></div>
+    <div class="care-request-intro" id="consultation-guide"><h2 id="care-request-title">${lang==='zh'?'先说城市和行程，我们帮你确认。':'도시와 일정부터, 함께 확인할게요.'}</h2><p>${lang==='zh'?'选择需要的协助，填写城市和已知日期。已有包装信息的人可展开费用预估；不清楚规格也可以先咨询。':'필요한 도움과 방문 일정을 알려 주세요. 포장 정보를 아시면 예상 비용도 볼 수 있고, 규격을 몰라도 문의할 수 있어요.'}</p><p class="care-simple-note">${lang==='zh'?'首次咨询免费，无需先上传护照或处方。':'첫 문의는 무료이며 여권·처방전 사진은 필요하지 않습니다.'}</p></div>
     <div class="care-form-panel"><form id="care-request-form" data-language="${lang}" method="post" action="/care/${lang==='zh'?'zh/':''}" novalidate>
       <fieldset class="care-request-services"><legend>${e(t.requestServices)}</legend><div class="care-request-options">${t.requestOptions.filter(([id])=>id==='mounjaro').map(([id,title,help])=>`<label class="care-request-option care-request-mounjaro" for="care-request-${id}"><input id="care-request-${id}" name="services" type="checkbox" value="${id}"><span><strong>${e(title)}</strong><small>${e(help)}</small></span></label>`).join('')}<details class="care-other-services"><summary>${lang==='zh'?'需要其他协助？':'다른 도움도 필요하세요?'}</summary><div class="care-request-options">${t.requestOptions.filter(([id])=>id!=='mounjaro').map(([id,title,help])=>`<label class="care-request-option" for="care-request-${id}"><input id="care-request-${id}" name="services" type="checkbox" value="${id}"><span><strong>${e(title)}</strong><small>${e(help)}</small></span></label>`).join('')}</div></details></div></fieldset>
-      <div class="care-request-people-first"><div class="care-field care-field-wide"><label for="care-request-people">${e(t.people)}</label><input id="care-request-people" name="people" type="number" min="1" max="20" step="1" inputmode="numeric" value="1" required aria-describedby="care-request-people-help"><p class="care-field-help" id="care-request-people-help">${e(t.requestPeopleHelp)}</p></div></div>
-      <section id="care-request-specs" class="care-request-specs" aria-labelledby="care-request-specs-title" hidden><h3 id="care-request-specs-title">${e(t.requestSpecsTitle)}</h3><p>${e(t.requestSpecsHelp)}</p><div id="care-request-travelers" data-person-label="${e(t.requestPerson)}"></div>
-        <section id="care-request-estimate" class="care-estimate" aria-labelledby="care-request-estimate-heading" hidden><h4 id="care-request-estimate-heading">${e(t.estimateTitle)}</h4><p class="care-estimate-intro">${e(t.requestPrice)}</p><div id="care-request-estimate-rows" class="care-estimate-rows"></div><div class="care-estimate-sum"><span id="care-request-estimate-label">${e(t.estimateTotal)}</span><strong id="care-request-estimate-total">${e(t.estimateEmpty)}</strong></div><p id="care-request-estimate-status" class="care-estimate-status" role="status" aria-live="polite" aria-atomic="true"></p>
-          <div id="care-request-estimate-payment" class="care-estimate-payment" aria-labelledby="care-request-estimate-payment-title"><h5 id="care-request-estimate-payment-title">${e(t.estimatePaymentTitle)}</h5><dl><div><dt>${e(t.estimateReservation)}</dt><dd><strong id="care-request-estimate-reservation">${e(t.estimatePaymentPending)}</strong></dd></div><div><dt>${e(t.estimateBalance)}</dt><dd><strong id="care-request-estimate-balance">${e(t.estimatePaymentPending)}</strong></dd></div></dl><p class="care-estimate-payment-policy">${e(t.estimatePaymentPolicy)}</p></div>
-          <p class="care-estimate-scope">${e(t.estimateScope)}</p><p class="care-estimate-deposit">${e(t.estimateDeposit)}</p><p class="care-estimate-note">${e(t.estimateFinal)}</p><p id="care-request-estimate-date" class="care-estimate-date"></p></section>
-        <p class="care-request-packaging">${e(t.requestPackaging)} <a href="https://www.lillymedical.cn/file/raw/59ae9376-1e8d-475e-9bb9-907dac4448f9/20250429%2520Tirzepatide%2520Injection%2520Kwikpen%2520UM_MTC.pdf" target="_blank" rel="noopener noreferrer">${e(t.requestPackagingSource)}</a></p></section>
       <div class="care-form-grid care-request-details">
         <div class="care-field care-field-wide"><label for="care-request-city">${e(t.city)}</label><input id="care-request-city" name="city" type="text" required maxlength="80" autocomplete="off" placeholder="${e(t.cityPlaceholder)}" aria-describedby="care-request-city-help"><p class="care-field-help" id="care-request-city-help">${e(t.cityHelp)}</p></div>
         <div class="care-field"><label for="care-request-arrival">${e(t.arrival)}</label><input id="care-request-arrival" name="arrival_date" type="date" aria-describedby="care-request-trip-help"></div>
@@ -333,6 +328,12 @@ function renderRequestBuilder(t, lang, kakaoLink) {
 
         <details class="care-field-wide care-optional-date"><summary>${e(t.optionalDate)}</summary><div class="care-field"><label for="care-request-date">${e(t.date)}</label><input id="care-request-date" name="date" type="date"><label class="care-checkbox care-date-check" for="care-request-unknown"><input id="care-request-unknown" name="date_unknown" type="checkbox"><span>${e(t.dateUnknown)}</span></label></div></details>
       </div>
+      <div class="care-request-people-first"><div class="care-field care-field-wide"><label for="care-request-people">${e(t.people)}</label><input id="care-request-people" name="people" type="number" min="1" max="20" step="1" inputmode="numeric" value="1" required aria-describedby="care-request-people-help"><p class="care-field-help" id="care-request-people-help">${e(t.requestPeopleHelp)}</p></div></div>
+      <section id="care-request-specs" class="care-request-specs" aria-labelledby="care-request-specs-title" hidden><h3 id="care-request-specs-title">${lang==='zh'?'已有包装信息？可选填预估费用。':'포장 정보를 아시면 예상 비용을 확인하세요.'}</h3><p>${lang==='zh'?'这一项可以跳过。不清楚或不是多剂量笔时，保留“待确认”，由机构核实。':'이 단계는 건너뛰어도 됩니다. 규격을 모르거나 다른 펜 형태라면 “확인 필요”로 남겨 주세요.'}</p><details class="care-packaging-estimate"><summary>${e(t.requestSpecsTitle)} · ${lang==='zh'?'展开预估':'예상 비용 펼치기'}</summary><p>${e(t.requestSpecsHelp)}</p><div id="care-request-travelers" data-person-label="${e(t.requestPerson)}"></div>
+        <section id="care-request-estimate" class="care-estimate" aria-labelledby="care-request-estimate-heading" hidden><h4 id="care-request-estimate-heading">${e(t.estimateTitle)}</h4><p class="care-estimate-intro">${e(t.requestPrice)}</p><div id="care-request-estimate-rows" class="care-estimate-rows"></div><div class="care-estimate-sum"><span id="care-request-estimate-label">${e(t.estimateTotal)}</span><strong id="care-request-estimate-total">${e(t.estimateEmpty)}</strong></div><p id="care-request-estimate-status" class="care-estimate-status" role="status" aria-live="polite" aria-atomic="true"></p>
+          <div id="care-request-estimate-payment" class="care-estimate-payment" aria-labelledby="care-request-estimate-payment-title"><h5 id="care-request-estimate-payment-title">${e(t.estimatePaymentTitle)}</h5><dl><div><dt>${e(t.estimateReservation)}</dt><dd><strong id="care-request-estimate-reservation">${e(t.estimatePaymentPending)}</strong></dd></div><div><dt>${e(t.estimateBalance)}</dt><dd><strong id="care-request-estimate-balance">${e(t.estimatePaymentPending)}</strong></dd></div></dl><p class="care-estimate-payment-policy">${e(t.estimatePaymentPolicy)}</p></div>
+          <p class="care-estimate-scope">${e(t.estimateScope)}</p><p class="care-estimate-deposit">${e(t.estimateDeposit)}</p><p class="care-estimate-note">${e(t.estimateFinal)}</p><p id="care-request-estimate-date" class="care-estimate-date"></p></section>
+        <p class="care-request-packaging">${e(t.requestPackaging)} <a href="https://www.lillymedical.cn/file/raw/59ae9376-1e8d-475e-9bb9-907dac4448f9/20250429%2520Tirzepatide%2520Injection%2520Kwikpen%2520UM_MTC.pdf" target="_blank" rel="noopener noreferrer">${e(t.requestPackagingSource)}</a></p></details></section>
       <template id="care-request-person-template"><fieldset class="care-request-person"><legend data-person-heading></legend><div class="care-request-person-fields"><div class="care-field"><label data-spec-label>${e(t.requestSpec)}</label><select data-person-spec><option value="unsure">${e(t.requestUnknownSpec)}</option>${MOUNJARO_SPECS.map(spec=>`<option value="${spec.id}">${e(t.requestSpecLabel(spec))}</option>`).join('')}<option value="none">${e(t.requestNone)}</option></select></div><div class="care-field"><label data-quantity-label>${e(t.requestQuantity)}</label><select data-person-quantity><option value="unsure">${e(t.requestUnknownQuantity)}</option>${[1,2,3].map(count=>`<option value="${count}">${e(t.requestQuantityLabel(count))}</option>`).join('')}</select></div></div></fieldset></template>
       <details class="care-request-preview care-simple-more"><summary>${lang==='zh'?'查看即将发送的咨询内容':'보낼 문의 내용 미리보기'}</summary><label for="care-request-message">${e(t.requestPreview)}</label><textarea id="care-request-message" rows="9" readonly placeholder="${e(t.requestPreviewPlaceholder)}"></textarea></details>
       <div class="care-request-actions"><button class="care-button care-kakao" type="submit" id="care-request-copy-open" disabled>${icon('speech')}${e(t.requestCopyOpen)}</button><button class="care-copy-reference" type="button" id="care-request-copy-only" disabled>${e(t.requestCopyOnly)}</button>${kakaoLink(t.kakaoOpen,'care-request-direct')}</div>
@@ -350,14 +351,14 @@ export function renderCarePage(language = 'ko') {
   const e = escape;
   const kakaoLink = (label, extraClass = '') => `<a class="care-button care-kakao ${extraClass}" href="${CARE_KAKAO_URL}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${icon('speech')}${e(label)}<span class="care-sr-only"> (${e(t.kakaoNewWindow)})</span></a>`;
   return `<!doctype html>
-<html lang="${lang === 'zh' ? 'zh-CN' : 'ko'}" data-care-public="20261206">
+<html lang="${lang === 'zh' ? 'zh-CN' : 'ko'}" data-care-public="20261220">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="${e(t.description)}">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://znfcmancrhymrdnlowuh.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
-  <meta name="theme-color" content="#244b41">
+  <meta name="theme-color" content="#ffffff">
   <title>${e(t.title)}</title>
   <link rel="canonical" href="${canonical}">
   <link rel="alternate" hreflang="ko" href="https://localtourchina.com/care/">
@@ -382,22 +383,24 @@ export function renderCarePage(language = 'ko') {
         <span class="care-brand-mark" aria-hidden="true"><span>l</span><span>c</span></span>
         <span>Local Tour <strong>Care</strong></span>
       </a>
-      <nav class="care-nav" aria-label="${e(t.sectionNav)}"><a href="#process">${lang==='zh'?'购买协助':'구매 지원'}</a><a href="#payment">${lang==='zh'?'支付':'결제'}</a><a href="#inquiry">${lang==='zh'?'预估费用':'예상 비용'}</a></nav>
+      <nav class="care-nav" aria-label="${e(t.sectionNav)}"><a href="#china-mounjaro">${lang==='zh'?'产品知识':'제품 알아보기'}</a><a href="#process">${lang==='zh'?'办理流程':'진행 순서'}</a><a href="#inquiry">${lang==='zh'?'费用与咨询':'비용·문의'}</a></nav>
       <nav class="care-languages" aria-label="${e(t.language)}"><a href="/care/" lang="ko"${lang === 'ko' ? ' aria-current="page"' : ''}>한국어</a><a href="/care/zh/" lang="zh-CN"${lang === 'zh' ? ' aria-current="page"' : ''}>中文</a></nav>
     </div>
   </header>
   <main id="main">
     <section class="care-shell care-hero" aria-labelledby="care-title">
-      <div class="care-hero-copy"><p class="care-eyebrow"><span aria-hidden="true"></span>${e(t.eyebrow)}</p><h1 id="care-title">${t.headline.map(e).join('<br>')}</h1><p class="care-lead">${e(t.intro)}</p><a class="care-medicine-entry" href="#medicine-info">${e(t.medicineEntry)}</a><div class="care-actions"><a class="care-button" href="#inquiry" data-care-choose="mounjaro">${e(t.cta)}</a>${kakaoLink(t.secondary)}</div><p class="care-hero-note">${e(t.heroNote)}</p></div>
-
+      <div class="care-hero-copy"><p class="care-eyebrow"><span aria-hidden="true"></span>${e(t.eyebrow)}</p><h1 id="care-title">${t.headline.map(e).join('<br>')}</h1><p class="care-lead">${e(t.intro)}</p><a class="care-medicine-entry" href="#china-mounjaro">${e(t.medicineEntry)}</a><div class="care-actions"><a class="care-button" href="#inquiry" data-care-choose="mounjaro">${e(t.cta)}</a>${kakaoLink(t.secondary)}</div><p class="care-hero-note">${e(t.heroNote)}</p></div>
+      <aside class="care-role-note" aria-labelledby="care-role-title"><h2 id="care-role-title">${lang==='zh'?'每一步，先确认负责的人。':'단계마다 담당을 확인하세요.'}</h2><dl><div><dt>${lang==='zh'?'医疗机构':'의료기관'}</dt><dd>${lang==='zh'?'本人问诊、适用判断与处方':'본인 진료·적합성 판단·처방'}</dd></div><div><dt>${lang==='zh'?'医院或药房':'병원·약국'}</dt><dd>${lang==='zh'?'审方、调剂、出库与配送管理':'처방 확인·조제·출고·배송 관리'}</dd></div><div><dt>Local Tour Care</dt><dd>${lang==='zh'?'韩中翻译、联系和行程协调':'한중 통번역·연락·일정 조율'}</dd></div></dl><p>${lang==='zh'?'办理前告知实际机构、服务范围及各项费用的收款方。':'진행 전 실제 기관과 지원 범위, 각 비용의 지급 대상을 안내합니다.'}</p></aside>
     </section>
+    ${renderCareEducation(lang)}
     ${renderPurchaseProcess(lang)}
+    ${renderPrescriptionCheck(lang)}
     ${renderPaymentProcess(lang)}
     ${renderRequestBuilder(t, lang, kakaoLink)}
     <section class="care-shell care-section care-faq" id="faq" aria-labelledby="care-faq-title"><h2 id="care-faq-title">${lang==='zh'?'还有想了解的？':'더 궁금한 점이 있나요?'}</h2><div class="care-faq-list">
       <details id="medicine-info"><summary>${lang==='zh'?'药品名称与我们的协助范围':'약품명과 저희의 지원 범위'}<span aria-hidden="true">＋</span></summary><div class="care-simple-answer"><h3>${e(t.medicineTitle)}</h3><p>${e(t.medicineIdentity)}</p><p>${e(t.medicineScope)}</p><p>${e(t.medicineRoles)}</p><a class="care-medicine-source" href="https://www.lilly.com.cn/medicines/current-medicines" target="_blank" rel="noopener noreferrer">${e(t.medicineSource)}</a></div></details>
       <details id="delivery"><summary>${lang==='zh'?'配送范围、时间与酒店收取':'배송 지역·소요 기간·호텔 수령'}<span aria-hidden="true">＋</span></summary><div class="care-simple-answer"><p>${e(t.deliveryIntro)}</p><p>${e(t.deliveryCards[1][1])}</p><p>${lang==='zh'?'发货后通常预计约 2–3 天，具体按地址、库存与物流再次确认。提前核实酒店能否代收并按药房要求保管，为离境前收取预留时间。':'발송 후 보통 약 2–3일 예상이며 주소·재고·운송 상황으로 다시 확인합니다. 호텔의 수령·보관 가능 여부를 확인하고 출국 전 여유를 두세요.'}</p></div></details>
-      ${[t.faqItems[0],t.faqItems[3],t.faqItems[4]].map(([question,answer])=>`<details><summary>${e(question)}<span aria-hidden="true">＋</span></summary><p>${e(answer)}</p></details>`).join('')}
+      ${[t.faqItems[0],t.faqItems[3]].map(([question,answer])=>`<details><summary>${e(question)}<span aria-hidden="true">＋</span></summary><p>${e(answer)}</p></details>`).join('')}
     </div></section>
     <details class="care-shell care-email-fallback"><summary>${e(t.emailAlternative)}</summary><section class="care-shell care-section care-inquiry" id="email-inquiry" aria-labelledby="care-inquiry-title"><div class="care-inquiry-intro"><p class="care-eyebrow">${e(t.inquiryEyebrow)}</p><h2 id="care-inquiry-title">${e(t.inquiryTitle)}</h2><p>${e(t.inquiryIntro)}</p><div class="care-data-note">${icon('speech')}<p>${e(t.dataNote)}</p></div></div><div class="care-form-panel"><form id="care-inquiry-form" action="/care/${lang === 'zh' ? 'zh/' : ''}" method="post" data-language="${lang}" data-consent-version="care-20261129">
       <div class="care-form-grid">
@@ -418,3 +421,4 @@ export function renderCarePage(language = 'ko') {
 </body>
 </html>`;
 }
+

@@ -242,6 +242,8 @@ export function bindCareHandoff(doc = document, {
    : key === 'departure_date' ? (tripUnknown?.checked ? tripUnknown : departure)
    : key === 'dates_unknown' ? tripUnknown : key === 'people' ? people : travelers.querySelector('select');
   message(t[key] || t.invalid, true);
+  // Optional packaging must reveal its invalid control before focusing it.
+  for (let disclosure = field?.closest?.('details'); disclosure; disclosure = disclosure.parentElement?.closest?.('details')) disclosure.open = true;
   field?.setAttribute('aria-invalid', 'true'); field?.focus();
  }
  async function copy(openChat) {
@@ -298,3 +300,4 @@ if (typeof document !== 'undefined') {
   });
  }
 }
+

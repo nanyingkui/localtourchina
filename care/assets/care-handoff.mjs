@@ -1,7 +1,7 @@
-import {validateCareRequest, formatCareRequest, formatCareRequestDraft} from './care-request.mjs?v=37df75cd9e0a';
-import {chinaToday, maxTravelDate} from './care-validation.mjs?v=37df75cd9e0a';
-import {copyChannelBrief, copyInquiryAndOpenChat} from './care-chat-handoff.mjs?v=37df75cd9e0a';
-import {evaluateCareEstimate, evaluateCarePayment, CARE_QUOTE_DATE, CARE_RESERVATION_PER_PERSON_KRW} from './care-pricing.mjs?v=37df75cd9e0a';
+import {validateCareRequest, formatCareRequest, formatCareRequestDraft} from './care-request.mjs?v=5315a8cffa9d';
+import {chinaToday, maxTravelDate} from './care-validation.mjs?v=5315a8cffa9d';
+import {copyChannelBrief, copyInquiryAndOpenChat} from './care-chat-handoff.mjs?v=5315a8cffa9d';
+import {evaluateCareEstimate, evaluateCarePayment, CARE_QUOTE_DATE, CARE_RESERVATION_PER_PERSON_KRW} from './care-pricing.mjs?v=5315a8cffa9d';
 
 const messages = {
  ko: {
@@ -242,6 +242,8 @@ export function bindCareHandoff(doc = document, {
    : key === 'departure_date' ? (tripUnknown?.checked ? tripUnknown : departure)
    : key === 'dates_unknown' ? tripUnknown : key === 'people' ? people : travelers.querySelector('select');
   message(t[key] || t.invalid, true);
+  // Optional packaging must reveal its invalid control before focusing it.
+  for (let disclosure = field?.closest?.('details'); disclosure; disclosure = disclosure.parentElement?.closest?.('details')) disclosure.open = true;
   field?.setAttribute('aria-invalid', 'true'); field?.focus();
  }
  async function copy(openChat) {
@@ -298,3 +300,4 @@ if (typeof document !== 'undefined') {
   });
  }
 }
+

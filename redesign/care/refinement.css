@@ -1,0 +1,133 @@
+/* Care uses the current Journey neutrals and coral controls. Original brand mark retained. */
+:root{--care-ink:#212528;--care-text:#59636c;--care-muted:#626b73;--care-green:#212528;--care-line:#dfe3e6;--care-paper:#f3f5f7;--care-sage:#eef0f2;--care-orange:#ce4935;--care-radius:16px}
+.care-page{color:var(--care-ink);background:#fff}
+.care-shell{width:min(1180px,calc(100% - 48px))}
+.care-page h1,.care-page h2,.care-page h3{letter-spacing:-.025em}
+.care-page a:focus-visible,.care-page button:focus-visible,.care-page input:focus-visible,.care-page select:focus-visible,.care-page summary:focus-visible,.care-page textarea:focus-visible{outline-color:#59636c}
+.care-brand-mark{color:#244b41;background:#f3f5f7}
+.care-header-inner{gap:24px}
+.care-hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);gap:56px;padding-block:56px;align-items:center}
+.care-hero h1{font-size:38px;line-height:1.3;font-weight:700}
+.care-hero .care-lead{font-size:16px;line-height:1.75}
+.care-hero .care-eyebrow{color:var(--care-muted);font-size:14px}
+.care-eyebrow>span{background:#ce4935}
+.care-hero .care-hero-note{font-size:14px;line-height:1.75}
+.care-hero .care-medicine-entry{min-height:44px;font-size:14px;background:none}
+.care-button{border-radius:12px;background:#ce4935;border-color:#ce4935;font-size:16px;font-weight:600;min-height:48px}
+.care-button:hover:not(:disabled){background:#bc412c;border-color:#bc412c}
+.care-hero .care-actions>.care-button:first-child{background:#f75a41;border-color:#f75a41;font-size:19px;font-weight:700}
+.care-kakao{background:#fee640;color:#212528;border-color:#e9d127}
+.care-kakao:hover:not(:disabled){background:#f5de31;border-color:#d9c12c;color:#212528}
+.care-role-note{padding:28px;background:#f3f5f7;border-radius:16px}
+.care-role-note h2{font-size:21px;line-height:1.45;margin:0 0 20px}
+.care-role-note dl{margin:0}
+.care-role-note dl>div{padding-block:12px;border-top:1px solid #dfe3e6}
+.care-role-note dt{font-size:16px;font-weight:700}
+.care-role-note dd{font-size:14px;margin:4px 0 0;color:#59636c}
+.care-role-note>p{font-size:14px;line-height:1.75;margin-top:16px;color:#626b73}
+.care-education{border-top:1px solid var(--care-line);padding-block:40px}
+.care-education-header{max-width:840px;margin-bottom:32px}
+.care-education-header h2{font-size:28px;font-weight:700;line-height:1.4;margin:0 0 16px}
+.care-education-header p{font-size:16px;line-height:1.75;color:var(--care-text);margin:12px 0}
+.care-education-header .care-education-intro{color:var(--care-ink)}
+.care-education-row{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:40px;align-items:start;padding-block:32px;border-top:1px solid var(--care-line)}
+.care-education-figure{margin:0;min-width:0}
+.care-education-figure img{display:block;width:100%;height:auto;border-radius:16px;background:#f3f5f7}
+.care-education-figure figcaption{font-size:12px;line-height:1.65;margin-top:12px;color:var(--care-muted)}
+.care-education-copy{min-width:0}
+.care-education-copy h3,.care-education-faq h3{font-size:23px;line-height:1.45;margin:0 0 16px}
+.care-education-copy>p,.care-education-copy li{font-size:16px;color:var(--care-text);line-height:1.75}
+.care-education-copy>p{margin:12px 0}
+.care-education-copy ul{padding-left:22px;margin-block:16px}
+.care-education-copy li+li{margin-top:12px}
+.care-education-copy p.care-education-note{font-size:14px;padding-left:16px;border-left:3px solid #dfe3e6;margin-block:20px}
+.care-education-table-wrap{margin-block:20px;max-width:100%}
+.care-education table{border-collapse:collapse;table-layout:fixed;width:100%;text-align:left;font-size:14px;line-height:1.75}
+.care-education caption{text-align:left;color:var(--care-muted);font-size:12px;margin-bottom:8px}
+.care-education th,.care-education td{padding:12px;vertical-align:top;border-bottom:1px solid var(--care-line);overflow-wrap:anywhere;word-break:normal}
+.care-education thead th{background:#f3f5f7;font-weight:600}
+.care-education th:first-child{width:35%}
+.care-education tbody th{font-weight:600}
+.care-education-sources{display:flex;flex-wrap:wrap;gap:4px 20px}
+.care-education-sources a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:#59636c;line-height:1.6}
+.care-education-faq{padding-top:24px;border-top:1px solid var(--care-line)}
+.care-education .care-faq-list details>p{font-size:16px;line-height:1.75;padding-right:24px}
+.care-education .care-faq-list .care-education-sources{margin-bottom:16px}
+.care-education-checked{font-size:12px;line-height:1.75;margin-top:24px;color:var(--care-muted)}
+.care-simple-process,.care-simple-payment,.care-rx-review{padding-block:40px;scroll-margin-top:24px}
+.care-simple-steps{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.care-simple-steps li>span{background:#eef0f2;color:#212528}
+.care-simple-steps p{font-size:14px}
+.care-simple-more>summary{color:#59636c;font-size:14px}
+.care-simple-more dl{background:#f3f5f7}
+.care-simple-amounts{background:#f3f5f7;border:1px solid #dfe3e6}
+.care-simple-amounts dt,.care-simple-amounts dd>span,.care-simple-note{font-size:14px}
+.care-rx-review{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px;border-top:1px solid #dfe3e6}
+.care-rx-review h2{font-size:28px;line-height:1.4;margin-bottom:16px}
+.care-rx-review>div>p{font-size:16px;line-height:1.75;color:#59636c}
+.care-rx-review>div>a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;margin-top:12px;color:#59636c}
+.care-rx-review dl{margin:0;padding:24px;background:#f3f5f7;border-radius:16px}
+.care-rx-review dl>div+div{padding-top:20px;margin-top:20px;border-top:1px solid #dfe3e6}
+.care-rx-review dt{font-weight:700;font-size:16px}
+.care-rx-review dd{margin:8px 0 0;color:#59636c;font-size:14px;line-height:1.75}
+.care-rx-review p.care-rx-note{font-size:14px;margin-top:16px}
+.care-request{padding-block:40px;gap:40px}
+.care-request-intro h2{font-size:28px;line-height:1.4}
+.care-request-intro>p:not(.care-eyebrow),.care-request-intro>p.care-simple-note{font-size:16px;line-height:1.75}
+.care-request .care-form-panel{background:#fff;border:1px solid #dfe3e6;border-radius:16px;padding:28px;box-shadow:none}
+.care-request-option{background:#fff;border-color:#dfe3e6}
+.care-request-option:has(input:checked){background:#eef0f2;border-color:#aeb6bd;box-shadow:none}
+.care-request input[type=checkbox]{accent-color:#59636c}
+.care-request-details{margin-top:20px}
+.care-field>label,.care-field-help,.care-request-specs>p{font-size:14px;line-height:1.75}
+.care-field input:not([type=checkbox]),.care-field select{font-size:16px;min-height:48px;border-radius:12px}
+.care-other-services>summary,.care-optional-date>summary,.care-packaging-estimate>summary{color:#59636c;min-height:44px;cursor:pointer;padding-block:12px;font-size:14px;line-height:1.7}
+.care-packaging-estimate{margin-top:16px;border:1px solid #dfe3e6;border-radius:12px;padding:0 16px}
+.care-packaging-estimate>p{font-size:14px;color:#59636c;margin-block:12px}
+.care-request-person{background:#f3f5f7;border-color:#dfe3e6}
+.care-estimate{background:#f3f5f7;border-color:#dfe3e6}
+.care-estimate-sum,.care-estimate-payment{border-color:#dfe3e6}
+.care-request-preview textarea{font-size:14px;line-height:1.75}
+.care-request-send-note{font-size:14px;line-height:1.75}
+.care-request-actions .care-request-direct,.care-request-actions>.care-copy-reference{font-size:14px;min-height:44px}
+.care-faq.care-section{padding-block:32px}
+.care-faq-list summary{font-size:16px;line-height:1.6;min-height:48px}
+.care-simple-answer p,.care-faq-list details>p{font-size:16px;line-height:1.75}
+.care-footer{background:#f3f5f7}
+@media(max-width:1000px){.care-hero{gap:32px}.care-simple-steps{grid-template-columns:repeat(3,minmax(0,1fr))}.care-education-row{gap:24px}.care-rx-review{gap:24px}}
+@media(max-width:760px){
+ .care-shell{width:calc(100% - 40px)}
+ .care-header-inner{flex-wrap:wrap;gap:4px 16px;padding-block:12px;min-height:72px}
+ .care-languages{margin-left:auto}
+ .care-nav{display:flex;order:3;width:100%;gap:24px;margin-left:0;border-top:1px solid #dfe3e6;font-size:14px}
+ .care-nav a{min-height:44px}
+ .care-hero{grid-template-columns:1fr;padding-block:32px;gap:28px}
+ .care-hero h1{font-size:30px}
+ .care-hero .care-eyebrow{font-size:12px}
+ .care-hero .care-actions{gap:12px}
+ .care-hero .care-actions>.care-button{width:100%}
+ .care-role-note{padding:24px}
+ .care-education{padding-block:32px}
+ .care-education-header h2,.care-rx-review h2,.care-request-intro h2{font-size:26px}
+ .care-education-row{grid-template-columns:1fr;padding-block:24px;gap:24px}
+ .care-education-copy{order:-1}
+ .care-education-copy h3,.care-education-faq h3{font-size:22px}
+ .care-education-figure{max-width:480px;justify-self:center;width:100%}
+ .care-education th,.care-education td{padding:10px 8px}
+ .care-education .care-faq-list details>p{padding-right:0}
+ .care-simple-steps{grid-template-columns:1fr;gap:8px}
+ .care-simple-steps li{padding-block:8px}
+ .care-simple-steps h3{font-size:16px}
+ .care-simple-steps p{font-size:14px}
+ .care-simple-process,.care-simple-payment,.care-rx-review{padding-block:32px}
+ .care-rx-review{grid-template-columns:1fr;gap:24px}
+ .care-simple-amounts{grid-template-columns:1fr;gap:20px;padding:24px}
+ .care-simple-amounts>div+div{border-top:1px solid #dfe3e6;padding-top:20px}
+ .care-request{padding-block:32px;gap:24px}
+ .care-request .care-form-panel{padding:20px 16px}
+ .care-request-specs h3{font-size:20px;line-height:1.5}
+ .care-packaging-estimate{padding-inline:12px}
+ .care-field .care-date-check{font-size:14px}
+ .care-rx-review dl{padding:20px}
+}
+@media(prefers-reduced-motion:reduce){.care-page *, .care-page *::before,.care-page *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

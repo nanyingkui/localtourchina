@@ -158,6 +158,7 @@ test('Korean copied text contains the complete request and asks for a quote with
 
 지원 가능 여부와 진행 절차, 전체 견적을 안내해 주세요.
 진료·약국 비용과 통역·조율 비용 등 실제 발생하는 항목을 구분해 알려 주세요.
+진료 후 기관이 발급한 본인 처방을 잔금 납부 전에 확인하는 절차도 안내해 주세요.
 이 메시지는 문의이며, 처방이나 구매 확정을 뜻하지 않습니다.`);
 });
 
@@ -273,3 +274,4 @@ test('partial drafts never turn malformed inputs or private fields into valid-lo
   assert.match(none, /방문객 2: 해당 문의 없음/);
   assert.doesNotMatch(none, /0원|무료|undefined/);
 });
+

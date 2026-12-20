@@ -45,6 +45,7 @@ const requestCopy = {
     travelerNote: '위 내용은 문의를 위한 희망 사항이며, 실제 처방과 구매 가능 여부는 의료기관·약국 확인 후 결정됩니다.',
     request: '지원 가능 여부와 진행 절차, 전체 견적을 안내해 주세요.',
     breakdown: '진료·약국 비용과 통역·조율 비용 등 실제 발생하는 항목을 구분해 알려 주세요.',
+    prescriptionCheck: '진료 후 기관이 발급한 본인 처방을 잔금 납부 전에 확인하는 절차도 안내해 주세요.',
     status: '이 메시지는 문의이며, 처방이나 구매 확정을 뜻하지 않습니다.',
   },
   zh: {
@@ -77,6 +78,7 @@ const requestCopy = {
     travelerNote: '以上为咨询意向，具体处方与可购买情况由医疗机构、药房确认。',
     request: '请告知能否安排、办理流程及完整总报价。',
     breakdown: '请分别列明诊疗、药房、翻译和协调等实际发生的费用。',
+    prescriptionCheck: '请同时说明：本人问诊后，如何在支付尾款前核对机构开具的真实处方。',
     status: '本信息仅为咨询，不代表处方或购买已确认。',
   },
 };
@@ -254,6 +256,8 @@ function renderCareRequest(value, {draft = false, errors = {}} = {}) {
     '',
     t.request,
     t.breakdown,
+    ...(value.services.includes('mounjaro') ? [t.prescriptionCheck] : []),
     t.status,
   ].join('\n');
 }
+

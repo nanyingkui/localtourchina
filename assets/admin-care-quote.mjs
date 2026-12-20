@@ -1,4 +1,4 @@
-import {CARE_QUOTE_DATE, CARE_QUOTE_PRICES, evaluateCareQuote} from './care-pricing.mjs?v=37df75cd9e0a';
+import {CARE_QUOTE_DATE, CARE_QUOTE_PRICES, evaluateCareQuote} from './care-pricing.mjs?v=5315a8cffa9d';
 export {CARE_QUOTE_DATE, CARE_QUOTE_PRICES, evaluateCareQuote};
 
 export const CARE_QUOTE_KAKAO_URL = 'https://pf.kakao.com/_hvrmn/chat';
