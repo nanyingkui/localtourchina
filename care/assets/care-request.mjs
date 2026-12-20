@@ -1,4 +1,4 @@
-import {chinaToday, maxTravelDate} from './care-validation.mjs?v=5315a8cffa9d';
+import {chinaToday, maxTravelDate} from './care-validation.mjs?v=73c357e25486';
 
 export const REQUEST_SERVICES = Object.freeze([
   'mounjaro', 'appointment', 'interpretation', 'pharmacy', 'delivery',
