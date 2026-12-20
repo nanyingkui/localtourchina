@@ -1,4 +1,5 @@
 import {chinaToday, maxTravelDate} from './care-validation.mjs';
+import {CARE_REQUEST_QUANTITIES} from '../public/assets/care-pricing.mjs';
 
 export const REQUEST_SERVICES = Object.freeze([
   'mounjaro', 'appointment', 'interpretation', 'pharmacy', 'delivery',
@@ -167,7 +168,7 @@ export function validateCareRequest(raw, now = new Date()) {
       const quantityText = text(requestedQuantity);
       const count = typeof requestedQuantity === 'number' ? requestedQuantity
         : /^\d+$/.test(quantityText) ? Number(quantityText) : NaN;
-      const knownCount = Number.isInteger(count) && count >= 1 && count <= 3;
+      const knownCount = CARE_REQUEST_QUANTITIES.includes(count);
       if (requestedQuantity !== 'unsure' && !knownCount) errors.travelers = 'invalid';
       return {spec, quantity: knownCount ? count : 'unsure'};
     });
@@ -225,7 +226,7 @@ function renderCareRequest(value, {draft = false, errors = {}} = {}) {
       ...travelers.flatMap((traveler, index) => {
         if (traveler.spec === 'none') return draft ? [`- ${t.traveler(index + 1)}: ${t.noMedicine}`] : [];
         if (traveler.quantity !== 'unsure'
-          && (!Number.isInteger(traveler.quantity) || traveler.quantity < 1 || traveler.quantity > 3)) {
+          && !CARE_REQUEST_QUANTITIES.includes(traveler.quantity)) {
           throw new TypeError('A validated traveler quantity is required.');
         }
         const spec = MOUNJARO_SPECS.find(item => item.id === traveler.spec);

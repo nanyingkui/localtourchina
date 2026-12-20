@@ -209,12 +209,44 @@ test('packaging metadata and copied choices distinguish total pen content from i
   assert.doesNotMatch(message, /₩|¥|韩币|人民币|원|법적|合法上限|海关|拆分|분할/);
 });
 
+test('four-to-six-pen inquiries retain their actual quantity in both languages before any price is confirmed', () => {
+  for (const language of ['ko', 'zh']) {
+    for (const spec of ['pen20', 'pen40']) {
+      for (const quantity of [4, 5, 6]) {
+        for (const inputQuantity of [quantity, String(quantity)]) {
+          const raw = {...base, language, services: ['mounjaro'], people: 1,
+            travelers: [{spec, quantity: inputQuantity}]};
+          const value = validated(raw);
+          assert.equal(value.travelers[0].quantity, quantity);
+          const message = formatCareRequest(value);
+          assert.match(message, new RegExp(language === 'ko' ? `희망 수량 ${quantity}개` : `希望咨询 ${quantity} 支`));
+          assert.doesNotMatch(message, /수량 미정|支数待确认/);
+          assert.equal(formatCareRequestDraft(raw, now), message);
+        }
+      }
+    }
+  }
+});
+
+test('the requested six-pen Yantai trip remains a one-person inquiry with its original dates', () => {
+  const value = validated({...base, services: ['mounjaro', 'interpretation'], city: '연태', people: 1,
+    date: '2027-01-08', arrival_date: '2027-01-08', departure_date: '2027-01-09',
+    travelers: [{spec: 'pen40', quantity: '6'}]});
+  assert.equal(value.people, 1);
+  const message = formatCareRequest(value);
+  assert.match(message, /성인 인원: 1명/);
+  assert.match(message, /2027-01-08/);
+  assert.match(message, /2027-01-09/);
+  assert.match(message, /총 40 mg.*1회분 10 mg.*희망 수량 6개/);
+  assert.doesNotMatch(message, /방문객 2:|수량 미정/);
+});
+
 test('traveler choices align to the adult count and allow genuine undecided requests', () => {
   const request = {...base, services: ['mounjaro']};
   for (const travelers of [undefined, null, {}, [], [{}], [{}, {}, {}], [null, {}], [[], {}], Array(2)]) {
     assert.ok(validateCareRequest({...request, travelers}, now).errors.travelers);
   }
-  for (const quantity of [0, 4, 1.5, '4', '1.5', '2e0', true, [2], null, '']) {
+  for (const quantity of [0, 7, 1.5, '7', '1.5', '2e0', true, [2], null, '']) {
     assert.ok(validateCareRequest({...request, travelers: [{spec: 'pen40', quantity}, {}]}, now).errors.travelers);
   }
   for (const spec of ['pen50', '<script>', null, 40]) {

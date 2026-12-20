@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {setImmediate} from 'node:timers/promises';
 import * as requests from '../care/care-request.mjs';
+import {renderCarePage} from '../care/render.mjs';
 import {chinaToday, maxTravelDate} from '../care/care-validation.mjs';
 import {
   evaluateCareEstimate, evaluateCarePayment, CARE_QUOTE_DATE,
@@ -132,6 +133,66 @@ function expectPayment(r, deposit, balance) {
 }
 
 for (const language of ['zh', 'ko']) {
+  test(`${language}: one visitor can select six pens and copy the approved total, advance and balance`, async () => {
+    const quantityControl = /<select data-person-quantity>([\s\S]*?)<\/select>/.exec(renderCarePage(language));
+    assert.ok(quantityControl, 'The public page includes the actual quantity selector');
+    for (const quantity of [1, 2, 3, 4, 5, 6]) assert.match(quantityControl[1], new RegExp(`value="${quantity}"`));
+    assert.doesNotMatch(quantityControl[1], /value="7"/);
+    const r = runtime({language, people: 1});
+    r.traveler(0, 'pen40', 6);
+    assert.equal(r.field('estimate').dataset.state, 'complete');
+    hasAmount(r.field('estimate-total').textContent, 1818000);
+    hasAmount(r.field('message').value, 1818000);
+    expectPayment(r, 200000, 1618000);
+    assert.match(r.field('message').value, language === 'ko' ? /희망 수량 6개/ : /希望咨询 6 支/);
+    assert.doesNotMatch(r.field('message').value, /규격·수량 확인 필요|규격 또는 수량이 미정|规格或支数(?:待确认|未定)/);
+    r.field('city').value = language === 'ko' ? '연태' : '烟台';
+    r.field('arrival').value = '2027-01-08';
+    r.field('departure').value = '2027-01-09'; r.update();
+    const preview = r.field('message').value;
+    await r.copy();
+    assert.deepEqual(r.copies, [preview]);
+    hasAmount(r.copies[0], 1818000); hasAmount(r.copies[0], 200000); hasAmount(r.copies[0], 1618000);
+    assert.match(r.copies[0], language === 'ko' ? /성인 인원: 1명/ : /成人人数: 1 人/);
+  });
+
+  test(`${language}: a complete unpriced selection copies its quantity and asks for a separate quote`, async () => {
+    const r = runtime({language, people: 1});
+    r.traveler(0, 'pen40', 6);
+    r.traveler(0, 'pen20', 6);
+    const manualQuote = language === 'ko' ? /별도 견적/ : /需单独报价/;
+    assert.notEqual(r.field('estimate').dataset.state, 'complete');
+    assert.match(r.field('estimate-rows').textContent, manualQuote);
+    assert.match(r.field('estimate-total').textContent, manualQuote);
+    assert.match(r.field('estimate-status').textContent, manualQuote);
+    assert.match(r.field('message').value, manualQuote);
+    assert.match(r.field('message').value, language === 'ko' ? /희망 수량 6개/ : /希望咨询 6 支/);
+    const output = `${r.field('estimate').textContent}\n${r.field('message').value}`;
+    assert.doesNotMatch(output, /규격·수량 확인 필요|규격 또는 수량이 미정|规格或支数(?:待确认|未定)|NaN|undefined/);
+    lacksAmount(output, 1818000); lacksAmount(output, 1618000);
+    lacksAmount(paymentText(r), 200000);
+    r.field('city').value = language === 'ko' ? '연태' : '烟台';
+    r.field('arrival').value = '2027-01-08';
+    r.field('departure').value = '2027-01-09'; r.update();
+    const preview = r.field('message').value;
+    await r.copy();
+    assert.deepEqual(r.copies, [preview], 'An unpriced but complete request can still be copied for a manual quote');
+  });
+
+  test(`${language}: an unpriced companion produces only a subtotal and stays distinct from missing selections`, () => {
+    const r = runtime({language});
+    r.traveler(0, 'pen40', 6); r.traveler(1, 'pen40', 4);
+    assert.equal(r.field('estimate').dataset.state, 'partial');
+    assert.match(r.field('estimate-label').textContent, language === 'ko' ? /소계/ : /小计/);
+    hasAmount(r.field('estimate-total').textContent, 1818000);
+    assert.match(r.field('estimate-status').textContent, language === 'ko' ? /별도 견적/ : /需单独报价/);
+    lacksAmount(paymentText(r), 200000); lacksAmount(paymentText(r), 1618000);
+    r.traveler(1, 'unsure', 4);
+    assert.match(r.field('estimate-status').textContent, language === 'ko' ? /미정/ : /未定/);
+    assert.doesNotMatch(r.field('estimate-status').textContent, /별도 견적|需单独报价/);
+    hasAmount(r.field('estimate-total').textContent, 1818000);
+  });
+
   test(`${language}: a complete per-person selection immediately previews the total and payment with no city or dates`, () => {
     const r = runtime({language});
     r.traveler(0, 'pen30', 3); r.traveler(1, 'pen30', 3);

@@ -11,7 +11,7 @@ const approvedPrices = {
 };
 
 test('public and admin estimates use the same twelve approved per-person totals and date', () => {
-  assert.equal(CARE_QUOTE_DATE, '2026-11-29');
+  assert.equal(CARE_QUOTE_DATE, '2026-12-20');
   assert.deepEqual(CARE_QUOTE_PRICES, approvedPrices);
   assert.equal(adminPricing.CARE_QUOTE_DATE, CARE_QUOTE_DATE);
   assert.equal(adminPricing.CARE_QUOTE_PRICES, CARE_QUOTE_PRICES);
@@ -37,6 +37,78 @@ test('public and admin estimates use the same twelve approved per-person totals 
   assert.ok(Object.values(CARE_QUOTE_PRICES).every(Object.isFrozen));
 });
 
+test('the approved 40 mg six-pen quote keeps one participant advance and its remaining balance', () => {
+  for (const quantity of [6, '6']) {
+    const estimate = evaluateCareEstimate([{spec: 'pen40', quantity}]);
+    assert.equal(estimate.totalKRW, 1818000);
+    assert.equal(estimate.subtotalKRW, 1818000);
+    assert.equal(estimate.pendingCount, 0);
+    assert.equal(estimate.unpricedCount, 0);
+    assert.equal(estimate.pricedCount, 1);
+    assert.equal(estimate.excludedCount, 0);
+    assert.deepEqual(estimate.rows[0], {
+      person: 1, spec: 'pen40', totalMg: 40, quantity: 6,
+      perDoseMg: 10, status: 'priced', amountKRW: 1818000,
+    });
+    assert.equal(evaluateCareQuote([{totalMg: 40, quantity}]).totalKRW, 1818000);
+    assert.deepEqual(evaluateCarePayment(estimate), {
+      status: 'ready', participantCount: 1, lowTotalCount: 0, depositKRW: 200000, balanceKRW: 1618000,
+    });
+  }
+  const twoParticipants = evaluateCareEstimate([{spec: 'pen40', quantity: 3}, {spec: 'pen40', quantity: 3}]);
+  assert.equal(twoParticipants.totalKRW, 1818000);
+  assert.equal(evaluateCarePayment(twoParticipants).depositKRW, 400000, 'Equal totals do not merge two participants into one advance');
+});
+
+test('other complete four-to-six-pen selections retain their quantity and require an individual quote', () => {
+  for (const totalMg of [10, 20, 30, 40]) {
+    for (const quantity of [4, 5, 6]) {
+      if (totalMg === 40 && quantity === 6) continue;
+      for (const inputQuantity of [quantity, String(quantity)]) {
+        const estimate = evaluateCareEstimate([{spec: `pen${totalMg}`, quantity: inputQuantity}]);
+        assert.equal(estimate.rows[0].status, 'unpriced');
+        assert.equal(estimate.rows[0].totalMg, totalMg);
+        assert.equal(estimate.rows[0].quantity, quantity);
+        assert.equal(estimate.rows[0].amountKRW, null);
+        assert.equal(estimate.totalKRW, null);
+        assert.equal(estimate.subtotalKRW, 0);
+        assert.equal(estimate.pendingCount, 1);
+        assert.equal(estimate.unpricedCount, 1);
+        assert.equal(estimate.pricedCount, 0);
+        assert.equal(estimate.excludedCount, 0);
+        const quote = evaluateCareQuote([{totalMg, quantity: inputQuantity}]);
+        assert.equal(quote.rows[0].quantity, quantity);
+        assert.equal(quote.totalKRW, null);
+        assert.equal(quote.rows[0].amountKRW, null);
+        const payment = evaluateCarePayment(estimate);
+        assert.equal(payment.status, 'pending');
+        assert.equal(payment.depositKRW, null);
+        assert.equal(payment.balanceKRW, null);
+      }
+    }
+  }
+});
+
+test('unpriced, missing and excluded participants remain distinct when combined with an approved quote', () => {
+  const estimate = evaluateCareEstimate([
+    {spec: 'pen40', quantity: 6}, {spec: 'pen20', quantity: 6},
+    {spec: 'unsure', quantity: 6}, {spec: 'none', quantity: 6},
+  ]);
+  assert.deepEqual(estimate.rows.map(row => row.status), ['priced', 'unpriced', 'pending', 'excluded']);
+  assert.equal(estimate.rows[2].quantity, 6);
+  assert.equal(estimate.pendingCount, 2);
+  assert.equal(estimate.unpricedCount, 1);
+  assert.equal(estimate.pricedCount, 1);
+  assert.equal(estimate.excludedCount, 1);
+  assert.equal(estimate.subtotalKRW, 1818000);
+  assert.equal(estimate.totalKRW, null);
+  const payment = evaluateCarePayment(estimate);
+  assert.equal(payment.participantCount, 3);
+  assert.equal(payment.status, 'pending');
+  assert.equal(payment.depositKRW, null);
+  assert.equal(payment.balanceKRW, null);
+});
+
 test('each person keeps their own tier instead of pooling pen counts across travelers', () => {
   assert.equal(evaluateCareEstimate(Array.from({length: 3}, () => ({spec: 'pen40', quantity: 1}))).totalKRW, 1017000);
   assert.equal(evaluateCareEstimate([{spec: 'pen40', quantity: 3}]).totalKRW, 909000);
@@ -52,6 +124,7 @@ test('unknown selections leave only the known subtotal and never invent a comple
     assert.equal(estimate.totalKRW, null);
     assert.equal(estimate.subtotalKRW, 339000);
     assert.equal(estimate.pendingCount, 1);
+    assert.equal(estimate.unpricedCount, 0);
     assert.equal(estimate.pricedCount, 1);
     assert.equal(estimate.rows[1].status, 'pending');
     assert.equal(estimate.rows[1].amountKRW, null);
@@ -88,7 +161,7 @@ test('unsupported public specifications and coercive quantities remain pending w
     assert.equal(estimate.rows[0].amountKRW, null);
     assert.equal(estimate.totalKRW, null);
   }
-  for (const quantity of [0, 4, -1, 1.5, NaN, Infinity, '', ' ', '01', '2e0', '0x2', '1\npaid', 'unsure', true, null, [2], {toString() {throw Error('must not coerce');}}]) {
+  for (const quantity of [0, 7, '7', -1, 1.5, NaN, Infinity, '', ' ', '01', '2e0', '0x2', '1\npaid', 'unsure', true, null, [2], {toString() {throw Error('must not coerce');}}]) {
     const estimate = evaluateCareEstimate([{spec: 'pen40', quantity}]);
     assert.equal(estimate.rows[0].status, 'pending');
     assert.equal(estimate.rows[0].amountKRW, null);

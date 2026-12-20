@@ -1,9 +1,10 @@
-import {CARE_QUOTE_DATE, CARE_QUOTE_PRICES, evaluateCareQuote} from './care-pricing.mjs';
+import {CARE_QUOTE_DATE, CARE_QUOTE_PRICES, CARE_REQUEST_QUANTITIES, evaluateCareQuote} from './care-pricing.mjs';
 export {CARE_QUOTE_DATE, CARE_QUOTE_PRICES, evaluateCareQuote};
 
 export const CARE_QUOTE_KAKAO_URL = 'https://pf.kakao.com/_hvrmn/chat';
 const specs = Object.freeze([10, 20, 30, 40]);
 const amount = value => new Intl.NumberFormat('en-US').format(value);
+const isUnpriced = row => row.totalMg !== null && row.quantity !== null && row.amountKRW === null;
 
 export function buildCareQuote(people, language = 'ko') {
   const quote = evaluateCareQuote(people), zh = language === 'zh';
@@ -25,15 +26,19 @@ export function buildCareQuote(people, language = 'ko') {
       ? `每支总量 ${row.totalMg} mg（标示每次 ${row.perDoseMg} mg × 4 次）`
       : `펜 1개 총함량 ${row.totalMg} mg (표시 용량 1회 ${row.perDoseMg} mg × 4회)`;
     const quantity = row.quantity === null ? (zh ? '支数待确认' : '수량 확인 필요') : zh ? `${row.quantity} 支` : `${row.quantity}개`;
-    const price = row.amountKRW === null ? (zh ? '金额待确认' : '금액 확인 필요') : `${amount(row.amountKRW)}${zh ? ' 韩元' : '원'}`;
+    const price = isUnpriced(row) ? (zh ? '需单独报价' : '별도 견적 필요')
+      : row.amountKRW === null ? (zh ? '金额待确认' : '금액 확인 필요') : `${amount(row.amountKRW)}${zh ? ' 韩元' : '원'}`;
     lines.push(`${zh ? '第 ' + row.person + ' 位' : row.person + '번 방문자'}：${specification} · ${quantity} — ${price}`);
   }
   lines.push('');
   if (quote.totalKRW !== null) lines.push(`${zh ? '参考合计' : '참고 합계'}：${amount(quote.totalKRW)}${zh ? ' 韩元' : '원'}`);
   else {
     if (quote.pricedCount) lines.push(`${zh ? '可计算项目参考小计' : '계산 가능한 항목의 참고 소계'}：${amount(quote.subtotalKRW)}${zh ? ' 韩元' : '원'}`);
-    lines.push(zh ? `仍有 ${quote.pendingCount} 位的规格或支数待确认，暂不提供完整合计。`
-      : `${quote.pendingCount}명의 규격 또는 수량 확인이 필요하여 전체 합계는 아직 안내하지 않습니다.`);
+    const unpricedCount = quote.rows.filter(isUnpriced).length, missingCount = quote.pendingCount - unpricedCount;
+    if (missingCount) lines.push(zh ? `仍有 ${missingCount} 位的规格或支数待确认，暂不提供完整合计。`
+      : `${missingCount}명의 규격 또는 수량 확인이 필요하여 전체 합계는 아직 안내하지 않습니다.`);
+    if (unpricedCount) lines.push(zh ? `${unpricedCount} 位已完成规格与支数选择，该组合需单独报价。`
+      : `${unpricedCount}명의 규격·수량이 입력되었습니다. 해당 조합은 별도 견적이 필요합니다.`);
   }
   lines.push('', ...(zh ? [
     '规格说明仅用于核对包装，不构成用药或调量建议。实际规格、数量与能否办理，须经医师诊疗和药房确认。',
@@ -94,6 +99,7 @@ export function bindAdminCareQuote({host, writeClipboard = text => {
     const quote = evaluateCareQuote(current());
     total.textContent = quote.totalKRW !== null ? `参考合计：${amount(quote.totalKRW)} 韩元 · ${quote.rows.length} 位分别计价` : quote.pricedCount
       ? `可计算项目参考小计：${amount(quote.subtotalKRW)} 韩元；另有 ${quote.pendingCount} 位待确认，尚无完整合计。`
+      : quote.rows.some(isUnpriced) ? '该规格与支数组合需单独报价，请确认后再提供完整合计。'
       : `参考金额待确认：请为 ${quote.pendingCount} 位选择规格和支数。`;
     preview.value = buildCareQuote(current(), language.value);preview.lang = language.value;
   }
@@ -105,9 +111,9 @@ export function bindAdminCareQuote({host, writeClipboard = text => {
       const specification = element('select');specification.id = `admin-care-quote-spec-${index}`;specification.append(option('', '规格待确认'));
       for (const spec of specs) specification.append(option(spec, `每支总量 ${spec} mg · 标示每次 ${spec / 4} mg × 4 次`));specification.value = person.totalMg;
       const quantity = element('select');quantity.id = `admin-care-quote-quantity-${index}`;quantity.append(option('', '支数待确认'));
-      for (let value = 1; value <= 3; value++) quantity.append(option(value, `${value} 支`));quantity.value = person.quantity;
+      for (const value of CARE_REQUEST_QUANTITIES) quantity.append(option(value, `${value} 支`));quantity.value = person.quantity;
       const price = element('p', 'admin-care-quote-person-price');
-      const showPrice = () => {const result = evaluateCareQuote([person]).rows[0];price.textContent = result.amountKRW === null ? '本位金额待确认' : `本位参考合计：${amount(result.amountKRW)} 韩元`;};
+      const showPrice = () => {const result = evaluateCareQuote([person]).rows[0];price.textContent = isUnpriced(result) ? '本位需单独报价' : result.amountKRW === null ? '本位金额待确认' : `本位参考合计：${amount(result.amountKRW)} 韩元`;};
       for (const [control, key] of [[specification, 'totalMg'], [quantity, 'quantity']]) control.addEventListener('change', () => {person[key] = control.value;showPrice();update();});
       grid.append(field('每支包装总含量', specification), field('本位需要的支数', quantity));row.append(grid, price);showPrice();rows.append(row);
     });

@@ -37,7 +37,7 @@ test('unknown or unsupported specifications and quantities never produce a compl
 test('both customer drafts identify the packaging basis, combined fee scope and pending final conditions', () => {
   const people = [{totalMg: 10, quantity: 1}, {totalMg: 40, quantity: 3}];
   const ko = buildCareQuote(people, 'ko'), zh = buildCareQuote(people, 'zh');
-  assert.match(ko, /2026-11-29/);assert.equal(CARE_QUOTE_DATE, '2026-11-29');
+  assert.match(ko, /2026-12-20/);assert.equal(CARE_QUOTE_DATE, '2026-12-20');
   assert.match(ko, /총함량 10 mg \(표시 용량 1회 2\.5 mg × 4회\)/);
   assert.match(zh, /每支总量 40 mg（标示每次 10 mg × 4 次）/);
   assert.match(ko, /참고 합계：1,058,000원/);assert.match(zh, /参考合计：1,058,000 韩元/);
@@ -45,6 +45,27 @@ test('both customer drafts identify the packaging basis, combined fee scope and 
   assert.match(zh, /诊疗、检查及配送、包装/);assert.match(zh, /收款主体、交付条件、有效期/);
   assert.match(ko, /주문 확인서 또는 입금 확인서가 아닙니다/);
   assert.doesNotMatch(ko + zh, /60000|60,000|205 KRW|利润|进货|原价|供货价|https:|LTC-\d/);
+});
+
+test('the shared staff quote preserves the approved six-pen total and distinguishes manual prices from missing choices', () => {
+  for (const quantity of [6, '6']) {
+    const quote = evaluateCareQuote([{totalMg: 40, quantity}]);
+    assert.equal(quote.totalKRW, 1818000);
+    assert.equal(quote.rows[0].quantity, 6);
+    assert.equal(quote.rows[0].perDoseMg, 10);
+    assert.equal(quote.rows[0].amountKRW, 1818000);
+    assert.equal(quote.pendingCount, 0);
+    assert.equal(quote.pricedCount, 1);
+  }
+  for (const language of ['ko', 'zh']) {
+    const priced = buildCareQuote([{totalMg: 40, quantity: 6}], language);
+    assert.match(priced, /1,818,000/);
+    assert.match(priced, language === 'ko' ? /6개/ : /6 支/);
+    const unpriced = buildCareQuote([{totalMg: 20, quantity: 6}], language);
+    assert.match(unpriced, language === 'ko' ? /별도 견적/ : /需单独报价/);
+    assert.match(unpriced, language === 'ko' ? /6개/ : /6 支/);
+    assert.doesNotMatch(unpriced, /규격 또는 수량 확인|规格或支数待确认|1,818,000/);
+  }
 });
 
 function fixture({writeClipboard = async () => {}, timeoutMs = 5000} = {}) {
@@ -88,6 +109,24 @@ test('the stand-alone owner tool prices each person, copies the complete chosen-
     assert.equal(channel.href, CARE_QUOTE_KAKAO_URL);assert.equal(channel.target, '_blank');assert.equal(channel.rel, 'noopener noreferrer');assert.equal(channel.referrerPolicy, 'no-referrer');
     assert.equal(new URL(channel.href).search, '');assert.equal(new URL(channel.href).hash, '');assert.equal(channel.listeners.size, 0);
     assert.equal(f.copied.length, 1, 'editing and opening the ordinary link do not copy or send anything');
+  } finally {f.api.destroy();}
+});
+
+test('the existing staff selector offers six pens and removes the known price when its specification changes', async () => {
+  const f = fixture();
+  try {
+    const quantity = f.node('admin-care-quote-quantity-0');
+    assert.ok(quantity.children.some(option => String(option.value) === '6'));
+    await f.change('admin-care-quote-spec-0', 40);
+    await f.change('admin-care-quote-quantity-0', 6);
+    assert.match(f.node('admin-care-quote-total').textContent, /1,818,000/);
+    await f.node('admin-care-quote-copy').fire('click');
+    assert.match(f.copied[0], /1,818,000/);
+    await f.change('admin-care-quote-spec-0', 20);
+    assert.match(f.node('admin-care-quote-total').textContent, /单独报价/);
+    assert.match(f.node('admin-care-quote-preview').value, /별도 견적/);
+    assert.doesNotMatch(f.node('admin-care-quote-preview').value, /1,818,000|규격 또는 수량 확인/);
+    assert.equal(f.copied.length, 1, 'A changed selection is not copied automatically');
   } finally {f.api.destroy();}
 });
 

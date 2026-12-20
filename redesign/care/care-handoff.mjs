@@ -22,6 +22,8 @@ const messages = {
   estimateTitle: '서비스 포함 예상 비용',
   estimateTotal: '예상 합계', estimateSubtotal: '선택 완료 항목 소계',
   estimateEmpty: '규격·수량 확인 필요', estimateExcluded: '해당 문의 없음',
+  estimateUnpriced: '별도 견적 필요',
+  estimateUnpricedCount: count => `${count}명의 규격·수량이 입력되었습니다. 해당 조합은 별도 견적이 필요합니다.`,
   estimatePeople: '인원을 확인해 주세요',
   estimatePerson: index => `방문객 ${index}`,
   estimateAmount: value => `${new Intl.NumberFormat('ko-KR').format(value)}원`,
@@ -33,6 +35,7 @@ const messages = {
   reservationStandard: amount => `기본 예약금은 1인 ${amount}이며, 1인 예상 총액이 이보다 적으면 별도 확인합니다.`,
   paymentConfirm: '별도 확인', balanceConfirm: '예약금 확인 후 산정',
   paymentPending: '규격·수량 확인 후 안내',
+  paymentUnpriced: '견적 확인 후 안내',
   estimateFinal: '진료·검사·배송 등의 포함 범위와 최종 비용은 기관 확인 후 안내드립니다.',
   estimateDate: date => `가격 기준일 ${date}`,
  },
@@ -54,6 +57,8 @@ const messages = {
   estimateTitle: '含服务的预计费用',
   estimateTotal: '预计合计', estimateSubtotal: '已选完整项目的小计',
   estimateEmpty: '规格或支数待确认', estimateExcluded: '不需要此项协助',
+  estimateUnpriced: '需单独报价',
+  estimateUnpricedCount: count => `${count} 位已完成规格与支数选择，该组合需单独报价。`,
   estimatePeople: '请先确认人数',
   estimatePerson: index => `同行人 ${index}`,
   estimateAmount: value => `${new Intl.NumberFormat('zh-CN').format(value)} 韩元`,
@@ -65,6 +70,7 @@ const messages = {
   reservationStandard: amount => `标准预约金每位 ${amount}；个人预计总额低于此金额时，预约金单独确认。`,
   paymentConfirm: '单独确认', balanceConfirm: '预约金确认后计算',
   paymentPending: '规格与支数确认后说明',
+  paymentUnpriced: '报价确认后说明',
   estimateFinal: '诊疗、检查、配送等包含范围及最终费用，待机构确认后说明。',
   estimateDate: date => `价格基准日 ${date}`,
  },
@@ -147,6 +153,18 @@ export function bindCareHandoff(doc = document, {
   if (!Number.isInteger(count) || count < 1 || count > 20 || value.travelers.length !== count) return null;
   return evaluateCareEstimate(value.travelers);
  }
+ function rowAmount(row) {
+  return row.status === 'excluded' ? t.estimateExcluded : row.status === 'unpriced' ? t.estimateUnpriced
+   : row.amountKRW === null ? t.estimateEmpty : t.estimateAmount(row.amountKRW);
+ }
+ function pendingNotes(quote) {
+  const missingCount = quote.pendingCount - quote.unpricedCount;
+  return [missingCount ? t.estimatePending(missingCount) : '',
+   quote.unpricedCount ? t.estimateUnpricedCount(quote.unpricedCount) : ''].filter(Boolean).join(' ');
+ }
+ function pendingAmount(quote) {
+  return quote.unpricedCount ? t.estimateUnpriced : t.estimateEmpty;
+ }
  function updateEstimate(value) {
   if (!estimate || !estimateRows || !estimateLabel || !estimateTotal || !estimateStatus) return;
   estimate.hidden = !value.services.includes('mounjaro');
@@ -163,7 +181,7 @@ export function bindCareHandoff(doc = document, {
    const line = doc.createElement('div'), person = doc.createElement('span'), amount = doc.createElement('strong');
    line.className = 'care-estimate-row';
    person.textContent = t.estimatePerson(row.person);
-   amount.textContent = row.status === 'excluded' ? t.estimateExcluded : row.amountKRW === null ? t.estimateEmpty : t.estimateAmount(row.amountKRW);
+   amount.textContent = rowAmount(row);
    line.append(person, amount); estimateRows.append(line);
   }
   if (quote.totalKRW !== null) {
@@ -173,12 +191,12 @@ export function bindCareHandoff(doc = document, {
   } else if (quote.pricedCount) {
    estimateLabel.textContent = t.estimateSubtotal;
    estimateTotal.textContent = t.estimateAmount(quote.subtotalKRW);
-   estimateStatus.textContent = t.estimatePending(quote.pendingCount);
+   estimateStatus.textContent = pendingNotes(quote);
    estimate.dataset.state = 'partial';
   } else {
-   estimateTotal.textContent = quote.pendingCount ? t.estimateEmpty : t.estimateExcluded;
-   estimateStatus.textContent = quote.pendingCount ? t.estimatePending(quote.pendingCount) : '';
-   estimate.dataset.state = 'pending';
+   estimateTotal.textContent = quote.pendingCount ? pendingAmount(quote) : t.estimateExcluded;
+   estimateStatus.textContent = pendingNotes(quote);
+   estimate.dataset.state = quote.unpricedCount ? 'unpriced' : 'pending';
   }
  }
  function paymentText(quote) {
@@ -187,15 +205,15 @@ export function bindCareHandoff(doc = document, {
    reservation: t.estimateAmount(payment.depositKRW), balance: t.estimateAmount(payment.balanceKRW),
   };
   if (payment.status === 'confirm') return {reservation: t.paymentConfirm, balance: t.balanceConfirm};
-  const pending = payment.status === 'excluded' ? t.estimateExcluded : t.paymentPending;
+  const pending = payment.status === 'excluded' ? t.estimateExcluded : quote.unpricedCount ? t.paymentUnpriced : t.paymentPending;
   return {reservation: pending, balance: pending};
  }
  function requestText(value, {draft = false} = {}) {
   const text = draft ? formatCareRequestDraft(value) : formatCareRequest(value), quote = quoteFor(value);
   if (!text || !quote || quote.excludedCount === quote.rows.length) return text;
-  const lines = ['', `[${t.estimateTitle}]`, ...quote.rows.filter(row => row.status !== 'excluded').map(row => `${t.estimatePerson(row.person)}: ${row.amountKRW === null ? t.estimateEmpty : t.estimateAmount(row.amountKRW)}`)];
-  lines.push(`${quote.totalKRW === null && quote.pricedCount ? t.estimateSubtotal : t.estimateTotal}: ${quote.pricedCount ? t.estimateAmount(quote.totalKRW ?? quote.subtotalKRW) : t.estimateEmpty}`);
-  if (quote.pendingCount) lines.push(t.estimatePending(quote.pendingCount));
+  const lines = ['', `[${t.estimateTitle}]`, ...quote.rows.filter(row => row.status !== 'excluded').map(row => `${t.estimatePerson(row.person)}: ${rowAmount(row)}`)];
+  lines.push(`${quote.totalKRW === null && quote.pricedCount ? t.estimateSubtotal : t.estimateTotal}: ${quote.pricedCount ? t.estimateAmount(quote.totalKRW ?? quote.subtotalKRW) : pendingAmount(quote)}`);
+  if (quote.pendingCount) lines.push(pendingNotes(quote));
   const payment = paymentText(quote);
   lines.push(`${t.reservation}: ${payment.reservation}`, `${t.balance}: ${payment.balance}`,
    t.reservationStandard(t.estimateAmount(CARE_RESERVATION_PER_PERSON_KRW)));
