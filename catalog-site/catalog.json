@@ -3613,12 +3613,13 @@
     },
     "pricing": {
       "policy": "existing_service_form",
+      "reviewed_at": "2026-12-21",
       "direct_prices": {
-        "forest.all.adult": 126934,
-        "forest.all.child": 66973,
+        "forest.all.adult": 133934,
+        "forest.all.child": 73973,
         "forest.two.adult": 105000,
         "forest.two.child": 43000,
-        "forest.all.senior": 76081,
+        "forest.all.senior": 83081,
         "forest.two.senior": 54000,
         "canyon.basic.adult": 46000,
         "canyon.basic.child": 1000,
@@ -3630,7 +3631,7 @@
         "canyon.basic.senior": 21000,
         "canyon.bungee.fixed": 580888,
         "canyon.seven.senior": 47058,
-        "forest.all.discount": 100000,
+        "forest.all.discount": 107000,
         "forest.basic.senior": 13000,
         "forest.two.discount": 79000,
         "tianmen.basic.adult": 75000,
@@ -3642,9 +3643,10 @@
         "tianmen.escalator.adult": 80960,
         "tianmen.escalator.special": 41000,
         "tianmen.escalator.discount": 52000
-      }
+      },
+      "pricingRevision": 4
     },
-    "revision": 3,
+    "revision": 4,
     "discovery": {
       "group": "services",
       "image": "",
