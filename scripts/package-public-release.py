@@ -3,6 +3,12 @@ import json, re, shutil, subprocess
 root=Path(__file__).resolve().parent.parent
 out=root/'_site';out.mkdir(exist_ok=True)
 files=json.loads((root/'public-release-manifest.json').read_text())
+# The storefront generator rewrites HTML in the main manifest with booking
+# prompts. Keep app support separate and serve only these two files as written.
+support_pages = ('lotucha/support-en.html', 'lotucha/support-ko.html')
+if set(support_pages).intersection(files):
+    raise ValueError('Standalone app support pages cannot be storefront pages')
+files.extend(support_pages)
 measurement_id = 'G-232N1VVFP5'
 head = re.compile(rb'</head\s*>', re.IGNORECASE)
 title = re.compile(rb'<title(?:\s[^>]*)?>', re.IGNORECASE)
@@ -40,7 +46,7 @@ for name in files:
     dest = out / path
     dest.parent.mkdir(parents=True, exist_ok=True)
 
-    if path.suffix != '.html':
+    if path.suffix != '.html' or name in support_pages:
         shutil.copy2(source, dest)
         continue
 
