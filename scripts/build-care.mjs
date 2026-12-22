@@ -50,6 +50,9 @@ for(const language of ['ko','zh']){
  const privacy=renderCarePrivacy(language).replaceAll('/care/assets/care.css"',`/care/assets/care.css?v=${version}"`);
  emit(language==='zh'?'care/zh/privacy/index.html':'care/privacy/index.html',privacy);
 }
+// The unlisted quote has its own payload. Never link it from the public intake.
+emit('care/quote/index.html',fs.readFileSync(path.join(source,'quote.html'),'utf8')
+ .replaceAll('/care/assets/care.css"',`/care/assets/care.css?v=${version}"`));
 fs.writeFileSync(manifestPath,JSON.stringify([...manifest].sort(),null,2)+'\n');
 console.log(`Care public consultation and privacy: 2 languages; version ${version}; original inquiry ledger.`);
 
