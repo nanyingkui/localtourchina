@@ -51,9 +51,9 @@ for name in files:
         continue
 
     document = source.read_bytes()
-    # Care intake must not disclose a visitor's service interest or form data
+    # The moderation console and Care intake must not disclose a visitor's service interest or form data
     # to advertising/analytics providers. Keep its whole subtree tracker-free.
-    private_intake = path.parts[0] == 'care'
+    private_intake = path.parts[0] == 'care' or name == 'admin.html'
     if not private_intake and not redirect.search(document) and measurement_id.encode() not in document:
         insertion = head.search(document) or title.search(document)
         if insertion is None:
