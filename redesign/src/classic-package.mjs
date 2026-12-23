@@ -2,7 +2,7 @@
 export const classicTerms={
   "zh": {
     "basis": "美居／桔子酒店基准 · 非旺季 · 奇数人数含1人独用1间",
-    "included": "酒店、按人数安排的车辆、当地导游、所列游览行程、行程内所有餐食、1次演出、1次80分钟按摩",
+    "included": "酒店、按人数安排的车辆、当地导游、所列游览行程、行程内所有餐食、1次演出、1次80分钟按摩、全程1次美式咖啡（每人1杯）",
     "inclusionNote": "奇数报价已含1人独用1间，其余成人双人一间，不重复收该房单房差。具体门店、床型、票单与场次在预约时确认。",
     "hotels": "以美居（Mercure）或桔子（Orange）酒店为基准，具体门店、床型及余房在预约时确认。奇数人数含1人独用1间。",
     "meals": "行程内所有餐食包含在全包参考价内，具体餐次按确认的服务起止时间列明。",
@@ -11,7 +11,7 @@ export const classicTerms={
   },
   "ko": {
     "basis": "머큐어·오렌지 호텔 기준 · 비성수기 · 홀수 인원 중 1명 객실 단독 사용 포함",
-    "included": "호텔 · 인원에 맞춘 차량 · 현지 가이드 · 표시된 관광 일정 · 일정 내 모든 식사 · 공연 1회 · 80분 마사지 1회",
+    "included": "호텔 · 인원에 맞춘 차량 · 현지 가이드 · 표시된 관광 일정 · 일정 내 모든 식사 · 공연 1회 · 80분 마사지 1회 · 아메리카노 1인 1잔(전체 일정 중 1회)",
     "inclusionNote": "홀수 인원 요금에는 1명의 객실 단독 사용이 포함됩니다. 나머지 성인은 2인 1실이며 해당 객실의 추가요금을 다시 부과하지 않습니다. 호텔 지점·침대 구성·입장권·공연 회차는 예약 시 확인합니다.",
     "hotels": "머큐어(Mercure) 또는 오렌지(Orange) 호텔 기준입니다. 지점·침대 구성·예약 가능 여부는 예약 시 확인합니다. 홀수 인원 중 1명은 객실을 단독 사용합니다.",
     "meals": "일정 내 모든 식사는 패키지 참고가에 포함됩니다. 식사 횟수는 확정된 서비스 시작·종료 시간에 맞춰 안내합니다.",
@@ -20,7 +20,7 @@ export const classicTerms={
   },
   "en": {
     "basis": "Mercure / Orange Hotel basis · off-peak · one room for sole use included for odd parties",
-    "included": "Hotel, suitable vehicle, local guide, listed sightseeing, all meals in the itinerary, one performance and one 80-minute massage",
+    "included": "Hotel, suitable vehicle, local guide, listed sightseeing, all meals in the itinerary, one performance, one 80-minute massage and one Americano per guest once during the entire trip",
     "inclusionNote": "For odd parties, one guest has a room to themselves; the remaining adults share in pairs. No second single-room supplement for that included room. Confirm the hotel branch, bed setup, ticket list and show time when booking.",
     "hotels": "Mercure or Orange Hotel basis. Confirm the branch, bed setup and availability when booking. One guest in an odd party has a room to themselves, included.",
     "meals": "All meals in the itinerary are included. Confirm the meal count against the agreed service start and end times.",
