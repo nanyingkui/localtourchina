@@ -15,28 +15,36 @@
   function rememberDraft(){if(!selected||!q('orderForm'))return;const delta=changedDraft(editorValues(),financeEditor?.read(),editorBase||{}),ai=q('aiDraft')?.value||'';if(!Object.keys(delta.values).length&&!delta.finance&&!ai){drafts.delete(selected.id);q('saveStatus').textContent='没有未保存的修改。';return;}drafts.set(selected.id,{...delta,ai});if(q('saveStatus'))q('saveStatus').textContent='有未保存的修改 · 切换筛选或客户会暂存；离开页面前请保存。';}
   window.addEventListener('beforeunload',e=>{if(drafts.size){e.preventDefault();e.returnValue='';}});
   let session=null,orders=[],selected=null,savingOrder=false,careUpdates=null;try{session=JSON.parse(localStorage.getItem('ltc-admin-session')||'null');}catch{localStorage.removeItem('ltc-admin-session');}
-  const {createAdminRequester,inquiryMatchesSearch,requestAdminRecovery,compareAdminInquiries,findInquiryByReference}=await import('./admin-login.mjs?v=inquiry-mail-20261016');
+  const {createAdminRequester,inquiryMatchesSearch,requestAdminRecovery,compareAdminInquiries,findInquiryByReference}=await import('./admin-login.mjs?v=rules-20261223');
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function careIntakeNote(x){if(x.service!=='care')return '';return `<section class="admin-contact-card"><h3>Local Tour Care 咨询资料</h3><p>这里只记录联系、行程与翻译安排，不录入护照、处方、病历或银行账户。请使用客户提供的邮箱回复；本表单没有建立 Kakao 实时会话。</p><p>客人进度链接仅用于只读查询，并非完整办理入口，目前没有自动到期机制。不要在客人说明或外链中放入护照、处方、病史或银行账号，也不要公开分享客户进度链接。</p><p>未成交、无收款及供应商确认的咨询提交满 90 天后清理，归档也不会延长此期限。有真实交易、争议或法定义务需要保留时，请核对状态或记录保留依据。</p><label><input id="fCareHold" type="checkbox" ${x.admin_data?.retention_hold===true?'checked':''}>因争议或法定义务暂停清理</label><label>保留依据（必填，不含医疗详情）<input id="fCareHoldReason" maxlength="500" value="${esc(x.admin_data?.retention_hold_reason||'')}"></label></section>`;}
   const api=createAdminRequester({url:cfg.url,key:cfg.key,getSession:()=>session,setSession:next=>{session=next;try{localStorage.setItem('ltc-admin-session',JSON.stringify(next));}catch{}},onExpired:()=>signOut(true)});
   let verifiedAdminOwner=null;
   const mediaReview=q('clubMediaReview'),mediaBody=q('clubMediaReviewBody');
-  let mediaPanel=null,mediaGeneration=0;
+  let mediaPanel=null,mediaGeneration=0,reviewActivation=null;
+  // A details toggle by itself can be browser restoration or a script.
+  mediaReview.querySelector('summary').addEventListener('click',event=>{
+    reviewActivation=event.isTrusted&&!event.defaultPrevented&&!document.hidden&&!mediaReview.open&&
+      !workspace.hidden&&!mediaReview.hidden&&verifiedAdminOwner===session?.user?.id
+      ? {owner:verifiedAdminOwner,event}:null;
+  });
   function clearMediaReview(hide=false){
-    mediaGeneration++;
+    reviewActivation=null;mediaGeneration++;
     mediaPanel?.destroy();mediaPanel=null;
     mediaBody.replaceChildren();mediaReview.open=false;
     if(hide){mediaReview.hidden=true;verifiedAdminOwner=null;}
   }
   mediaReview.addEventListener('toggle',async()=>{
     if(!mediaReview.open){clearMediaReview();return;}
+    const activation=reviewActivation;
+    reviewActivation=null;
     const generation=++mediaGeneration,owner=verifiedAdminOwner;
     const getOwner=()=>generation===mediaGeneration&&owner&&owner===verifiedAdminOwner&&
       !workspace.hidden&&!mediaReview.hidden&&mediaReview.open&&session?.user?.id===owner ? owner:null;
     if(!getOwner()){clearMediaReview(true);return;}
     mediaBody.textContent='正在打开审核面板…';
     try{
-      const {bindClubMediaReview}=await import('./admin-club-media.mjs?v=review-20261222');
+      const {bindClubMediaReview}=await import('./admin-club-media.mjs?v=rules-20261223');
       // This release's original requester uses localized HTTP errors.
       const reviewAPI=async(path,options)=>{
         if(!getOwner())throw Error('管理员会话不可用');
@@ -50,7 +58,8 @@
           throw error;
         }
       };
-      if(getOwner())mediaPanel=bindClubMediaReview({root:mediaBody,api:reviewAPI,getOwner});
+      const touchOnOpen=activation?.owner===owner&&!activation.event.defaultPrevented&&!document.hidden;
+      if(getOwner())mediaPanel=bindClubMediaReview({root:mediaBody,api:reviewAPI,getOwner,touchOnOpen});
     }catch{
       if(getOwner())mediaBody.textContent='审核面板未能载入，请检查网络和后台资源后重新打开。';
     }
@@ -70,15 +79,15 @@
   unifiedHub=bindUnifiedHub({api,q,getOrders:()=>orders,onLeaveOrders:rememberDraft,registerLead,openInquiry:id=>{rememberDraft();const row=orders.find(x=>x.id===id);if(!row)return;selected=row;area=isArchived(row)?'archived':'active';q('scopeFilter').value='all';q('clearFilters').click();q('search').value=row.reference;renderMetrics();renderList();renderDetail();q('orderDetail').scrollIntoView({block:'start'});}});
   let sendingLogin=false,loginCooldownUntil=Number(localStorage.getItem('ltc-admin-mail-cooldown')||0),loginCooldownTimer;
   function setLoginCooldown(seconds){const button=q('loginForm').querySelector('button[type=submit]');loginCooldownUntil=Date.now()+seconds*1000;try{localStorage.setItem('ltc-admin-mail-cooldown',String(loginCooldownUntil));}catch{}clearInterval(loginCooldownTimer);const tick=()=>{const remaining=Math.max(0,Math.ceil((loginCooldownUntil-Date.now())/1000));button.disabled=sendingLogin||recoveryBusy||remaining>0;const recoveryButton=q('recoveryForm')?.querySelector('button');if(recoveryButton)recoveryButton.disabled=recoveryBusy||sendingLogin||remaining>0;button.textContent=remaining?`稍后可重试（${remaining}秒）`:'发送免密码登录邮件';if(!remaining)clearInterval(loginCooldownTimer);};tick();if(seconds)loginCooldownTimer=setInterval(tick,1000);}
-  q('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(sendingLogin||recoveryBusy||Date.now()<loginCooldownUntil)return;sendingLogin=true;const button=q('loginForm').querySelector('button[type=submit]');button.disabled=true;button.textContent='正在发送…';loginStatus.textContent='正在请求安全登录邮件…';try{const {requestAdminEmail}=await import('./admin-login.mjs?v=inquiry-mail-20261016');const result=await requestAdminEmail({url:cfg.url,key:cfg.key,email:q('adminEmail').value.trim(),redirect:location.origin+'/admin.html'});loginStatus.textContent=result.ok?'邮件发送请求已被服务接受，请检查收件箱及垃圾邮件。要在本页登录，请复制邮件按钮的链接地址，粘贴到下方。':result.message;loginStatus.dataset.errorCode=result.ok?'':result.code;loginStatus.dataset.httpStatus=result.status||'';setLoginCooldown(result.cooldownSeconds);if(result.ok)q('emailLoginLink')?.focus();}catch{loginStatus.textContent='登录组件加载失败，请刷新后重试；尚未发送新的邮件。';}finally{sendingLogin=false;setLoginCooldown(Math.max(0,Math.ceil((loginCooldownUntil-Date.now())/1000)));}});
+  q('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(sendingLogin||recoveryBusy||Date.now()<loginCooldownUntil)return;sendingLogin=true;const button=q('loginForm').querySelector('button[type=submit]');button.disabled=true;button.textContent='正在发送…';loginStatus.textContent='正在请求安全登录邮件…';try{const {requestAdminEmail}=await import('./admin-login.mjs?v=rules-20261223');const result=await requestAdminEmail({url:cfg.url,key:cfg.key,email:q('adminEmail').value.trim(),redirect:location.origin+'/admin.html'});loginStatus.textContent=result.ok?'邮件发送请求已被服务接受，请检查收件箱及垃圾邮件。要在本页登录，请复制邮件按钮的链接地址，粘贴到下方。':result.message;loginStatus.dataset.errorCode=result.ok?'':result.code;loginStatus.dataset.httpStatus=result.status||'';setLoginCooldown(result.cooldownSeconds);if(result.ok)q('emailLoginLink')?.focus();}catch{loginStatus.textContent='登录组件加载失败，请刷新后重试；尚未发送新的邮件。';}finally{sendingLogin=false;setLoginCooldown(Math.max(0,Math.ceil((loginCooldownUntil-Date.now())/1000)));}});
   let passwordLoginBusy=false,passwordChangeBusy=false;
-  q('passwordLoginForm')?.addEventListener('submit',async e=>{e.preventDefault();if(passwordLoginBusy)return;passwordLoginBusy=true;const button=e.target.querySelector('button[type=submit]'),status=q('passwordLoginStatus'),password=q('loginPassword');button.disabled=true;status.textContent='正在核对账号与管理员权限…';try{const {requestAdminPassword}=await import('./admin-login.mjs?v=inquiry-mail-20261016');const result=await requestAdminPassword({url:cfg.url,key:cfg.key,email:q('passwordEmail').value.trim(),password:password.value});password.value='';if(!result.ok){status.textContent=result.message;return;}session=result.session;if(await start()){try{localStorage.setItem('ltc-admin-session',JSON.stringify(session));}catch{}status.textContent='已登录。';}else status.textContent=loginStatus.textContent;}catch{password.value='';status.textContent='无法完成登录，请检查网络后再试。';}finally{passwordLoginBusy=false;button.disabled=false;}});
+  q('passwordLoginForm')?.addEventListener('submit',async e=>{e.preventDefault();if(passwordLoginBusy)return;passwordLoginBusy=true;const button=e.target.querySelector('button[type=submit]'),status=q('passwordLoginStatus'),password=q('loginPassword');button.disabled=true;status.textContent='正在核对账号与管理员权限…';try{const {requestAdminPassword}=await import('./admin-login.mjs?v=rules-20261223');const result=await requestAdminPassword({url:cfg.url,key:cfg.key,email:q('passwordEmail').value.trim(),password:password.value});password.value='';if(!result.ok){status.textContent=result.message;return;}session=result.session;if(await start()){try{localStorage.setItem('ltc-admin-session',JSON.stringify(session));}catch{}status.textContent='已登录。';}else status.textContent=loginStatus.textContent;}catch{password.value='';status.textContent='无法完成登录，请检查网络后再试。';}finally{passwordLoginBusy=false;button.disabled=false;}});
   let recoveryBusy=false;
   q('recoveryForm')?.addEventListener('submit',async e=>{e.preventDefault();if(recoveryBusy||sendingLogin||Date.now()<loginCooldownUntil)return;recoveryBusy=true;const button=e.target.querySelector('button'),status=q('recoveryStatus');button.disabled=true;status.textContent='正在请求密码找回邮件…';try{const result=await requestAdminRecovery({url:cfg.url,key:cfg.key,email:q('recoveryEmail').value.trim(),redirect:location.origin+'/admin.html'});status.textContent=result.ok?'找回请求已接受。如果该邮箱已注册，将收到重设密码邮件。点击最新邮件的按钮，在打开的后台亲自设置密码。也可将按钮链接粘贴到下方，在本页验证。':result.message;setLoginCooldown(result.cooldownSeconds);}finally{recoveryBusy=false;setLoginCooldown(Math.max(0,Math.ceil((loginCooldownUntil-Date.now())/1000)));}});
   q('openPasswordSettings')?.addEventListener('click',()=>{const panel=q('passwordSettings');panel.hidden=!panel.hidden;q('openPasswordSettings').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)q('newAdminPassword').focus();});
-  q('passwordSetupForm')?.addEventListener('submit',async e=>{e.preventDefault();if(passwordChangeBusy)return;const password=q('newAdminPassword'),confirm=q('confirmAdminPassword'),status=q('passwordSetupStatus'),button=e.target.querySelector('button[type=submit]');passwordChangeBusy=true;button.disabled=true;status.textContent='正在更新你本人的登录密码…';try{const {changeAdminPassword}=await import('./admin-login.mjs?v=inquiry-mail-20261016');const result=await changeAdminPassword({url:cfg.url,key:cfg.key,accessToken:session?.access_token,password:password.value,confirm:confirm.value});status.textContent=result.ok?'密码已设置。请保留当前后台，在另一个浏览器用管理员邮箱和新密码登录验证。':result.message;}catch{status.textContent='无法确认修改结果，请保留当前登录并检查网络。';}finally{password.value='';confirm.value='';passwordChangeBusy=false;button.disabled=false;}});
+  q('passwordSetupForm')?.addEventListener('submit',async e=>{e.preventDefault();if(passwordChangeBusy)return;const password=q('newAdminPassword'),confirm=q('confirmAdminPassword'),status=q('passwordSetupStatus'),button=e.target.querySelector('button[type=submit]');passwordChangeBusy=true;button.disabled=true;status.textContent='正在更新你本人的登录密码…';try{const {changeAdminPassword}=await import('./admin-login.mjs?v=rules-20261223');const result=await changeAdminPassword({url:cfg.url,key:cfg.key,accessToken:session?.access_token,password:password.value,confirm:confirm.value});status.textContent=result.ok?'密码已设置。请保留当前后台，在另一个浏览器用管理员邮箱和新密码登录验证。':result.message;}catch{status.textContent='无法确认修改结果，请保留当前登录并检查网络。';}finally{password.value='';confirm.value='';passwordChangeBusy=false;button.disabled=false;}});
   function signOut(expired=false){if(!expired&&drafts.size&&!window.confirm('仍有未保存草稿。退出会丢弃这些修改，确定退出？'))return;clearMediaReview(true);if(!expired)drafts.clear();careUpdates?.stop();careQuoteTool?.destroy();careQuoteTool=null;session=null;orders=[];selected=null;localStorage.removeItem('ltc-admin-session');workspace.hidden=true;loginCard.hidden=false;q('logout').hidden=true;if(q('passwordSettings'))q('passwordSettings').hidden=true;unifiedHub?.reset();q('orderList').innerHTML='';q('orderDetail').textContent='请登录后查看原台账。';}
-  q('emailLinkForm')?.addEventListener('submit',async e=>{e.preventDefault();const status=q('emailLinkStatus'),input=q('emailLoginLink');try{const {currentBrowserLoginUrl}=await import('./admin-login.mjs?v=inquiry-mail-20261016');const target=currentBrowserLoginUrl(input.value,cfg.url,location.origin);input.value='';status.textContent='正在本页验证，完成后将回到管理后台…';location.assign(target);}catch{status.textContent='请复制邮件按钮的原始登录链接。链接必须来自本站验证服务；已使用或过期时请重新发送邮件。';}});
+  q('emailLinkForm')?.addEventListener('submit',async e=>{e.preventDefault();const status=q('emailLinkStatus'),input=q('emailLoginLink');try{const {currentBrowserLoginUrl}=await import('./admin-login.mjs?v=rules-20261223');const target=currentBrowserLoginUrl(input.value,cfg.url,location.origin);input.value='';status.textContent='正在本页验证，完成后将回到管理后台…';location.assign(target);}catch{status.textContent='请复制邮件按钮的原始登录链接。链接必须来自本站验证服务；已使用或过期时请重新发送邮件。';}});
   let pendingReference=new URLSearchParams(location.search).get('inquiry')||'';
   for(const id of ['activeArea','archivedArea'])q(id).onclick=()=>{if(savingOrder)return;area=id==='archivedArea'?'archived':'active';q('scopeFilter').value=area==='archived'?'all':'live';q('clearFilters').click();renderMetrics();};
   q('clearFilters').onclick=()=>{q('search').value='';q('statusFilter').value='';q('queueFilter').value='';for(const id of ['serviceFilter','ownerFilter','dateFrom','dateTo'])q(id).value='';q('sortFilter').value='priority';renderList();};

@@ -1,6 +1,6 @@
 // Adapter for the existing, authenticated admin workspace. No independent
 // login, raw credential, third-party requests, persistence or public image URLs.
-export function bindClubMediaReview({root,api,getOwner}) {
+export function bindClubMediaReview({root,api,getOwner,touchOnOpen=false}) {
   const owner=getOwner();
   if (!owner || !root || typeof api!=='function') throw Error('管理员会话不可用');
   const active=()=>owner===getOwner()&&root.isConnected;
@@ -31,7 +31,7 @@ export function bindClubMediaReview({root,api,getOwner}) {
     request=new AbortController();
     const current=()=>ticket===run&&safe();
     body.setAttribute('aria-busy','true');
-    body.replaceChildren(make('p','正在读取…'));
+    body.replaceChildren(make('p',action==='accept_rules_v1'?'正在登记，请稍候…':'正在读取…'));
     try {
       const result=await api('/rest/v1/rpc/traveler_club_media_review',{
         method:'POST',cache:'no-store',redirect:'error',signal:request.signal,
@@ -50,17 +50,33 @@ export function bindClubMediaReview({root,api,getOwner}) {
         body.append(nav);
       }
       if(action==='reports'){
+        // Only an initial, successful review check after an explicit opening.
+        // The existing session RPC checks expiry before recording activity.
+        if(ticket===1&&touchOnOpen&&!document.hidden&&typeof result?.accepted==='boolean'){
+          void api('/rest/v1/rpc/traveler_account_session',{
+            method:'POST',cache:'no-store',redirect:'error',signal:request.signal,
+            body:JSON.stringify({p_touch:true})
+          }).catch(()=>{});
+        }
         if(result.accepted===false){
           body.append(make('h3','请本人确认广场规则'),
             make('p','禁止辱骂、仇恨、广告、违法内容和个人隐私信息。只发布有权分享的照片、文字和行程。违规内容可被删除，账号可被限制。'),
             make('p','同意后将使用当前管理员账号登记广场会员资格。管理员不能投稿，也不能审核自己的内容。若此前已同意，请先检查账号是否受限。'),
             button('我已阅读并同意广场规则',()=>{
-              if(current()&&window.confirm('确认使用当前账号接受广场规则？'))load('accept_rules_v1');
+              if(!current())return;
+              // An embedded browser can suppress window.confirm. Keep the second
+              // choice visible and user-triggered. Only the final click writes.
+              body.replaceChildren(make('h3','确认接受广场规则？'),
+                make('p','将用当前管理员账号登记。登记不会恢复接收图片。'),
+                button('取消',()=>{if(current())load('reports');}),
+                button('确认同意并登记',()=>{if(current())load('accept_rules_v1');}));
+              body.querySelector('button')?.focus();
             }),
             button('刷新',()=>{if(current())load();}));
           return;
         }
         if(!Array.isArray(result.items)||result.accepted!==true)throw Error();
+        body.append(make('p','当前账号已同意广场规则。'));
         if(result.deletion?.open>0){
           const d=result.deletion;
           const notice=make('p','待办注销 '+d.open+' 件，其中 '+d.ready+' 件已过撤回期。最早办结期限为 '+time(d.due)+'。请到受控后台核对办理。');
@@ -163,7 +179,11 @@ export function bindClubMediaReview({root,api,getOwner}) {
       if(!current())return;
       body.setAttribute('aria-busy','false');
       const message=error?.status===404 ? '举报与图片审核尚未启用。请先核对后台审核接口。'
+        : error?.reviewExpired===true ? '审核登录已过期。请先保存工作台中的修改，退出后重新登录，再打开「广场举报与图片审核」。'
+        : action==='accept_rules_v1'&&error?.reviewRestricted===true ? '无法登记，请核对当前账号是否受到广场限制。'
+        : error?.reviewAdminDenied===true ? '当前账号没有广场审核权限。请核对管理员身份。'
         : error?.status===403 ? '当前账号无图片审核权限或举报处置权限。请核对管理员身份和登录状态。'
+        : action==='accept_rules_v1' ? '暂时无法确认是否已登记。请先重新查询，未登记时再确认。'
         : '未能确认结果。可能有新举报、审核已过期或连接中断，请重新查询并打开详情。';
       body.replaceChildren(make('p',message),button('重新查询',()=>{if(current()){offset=0;load();}}),
         button(reports?'图片预审':'会员举报',()=>{if(current())switchQueue(reports?'list':'reports');}));

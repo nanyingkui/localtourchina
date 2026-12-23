@@ -92,6 +92,16 @@ export function createAdminRequester({url,key,getSession,setSession,onExpired},f
   const send=()=>fetcher(url+path,{...options,headers:{...options.headers,apikey:key,Authorization:'Bearer '+getSession()?.access_token,'Content-Type':'application/json'}});
   let res=await send();if(res.status===401){await renew(current);if(!getSession())throw Error('登录已过期，请重新登录。');res=await send();}
   if(res.status===401){onExpired();throw Error('登录已过期，请重新登录。');}
+   if((res.status===403||res.status===400) && path==='/rest/v1/rpc/traveler_club_media_review'){
+     const detail=await res.json().catch(()=>null);
+     if(getSession()?.user?.id!==current.user?.id)throw Error('管理员会话已改变');
+     if(res.status===403&&detail?.code==='42501'&&['SESSION_EXPIRED','TRAVELER_LOGIN_REQUIRED'].includes(detail.message))
+       throw Object.assign(Error('审核登录已过期。'),{status:403,reviewExpired:true});
+     if(res.status===403&&detail?.code==='42501'&&detail.message==='CLUB_ADMIN_REQUIRED')
+       throw Object.assign(Error('无广场审核权限。'),{status:403,reviewAdminDenied:true});
+     if(res.status===400&&detail?.code==='P0001'&&detail.message==='CLUB_RULES')
+       throw Object.assign(Error('无法登记广场规则。'),{status:400,reviewRestricted:true});
+   }
   if(!res.ok)throw Error(res.status===403?'此账号没有操作权限。':`后台请求失败（HTTP ${res.status}），请稍后重试。`);
   return res.status===204?null:res.json();
  };
