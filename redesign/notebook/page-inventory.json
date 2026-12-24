@@ -32,6 +32,10 @@
     "kind": "read"
   },
   {
+    "path": "care/quote/index.html",
+    "kind": "travel"
+  },
+  {
     "path": "care/zh/index.html",
     "kind": "travel"
   },

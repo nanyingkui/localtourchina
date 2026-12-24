@@ -8,7 +8,7 @@ const read=name=>readFileSync(new URL('../../'+name,import.meta.url));
 const manifest=new Set(JSON.parse(read('public-release-manifest.json')));
 const keys=['walk','together','tea','boat','town','table'];
 const dir='/assets/local-films/';
-const pages=['index.html','free-travel.html','scenes.html'];
+const pages=['index.html','scenes.html'];
 const routes=['','zh/','en/'].flatMap(prefix=>pages.map(page=>prefix+page));
 
 test('each experience has a distinct streaming film and matching cover in the release',()=>{
@@ -29,7 +29,7 @@ test('each experience has a distinct streaming film and matching cover in the re
  assert.equal(digests.size,expected.length);
 });
 
-test('film styles and controls are delivered once on the nine relevant pages only',()=>{
+test('film styles and controls are delivered once on the six relevant pages only',()=>{
  for(const file of manifest){
   if(!file.endsWith('.html')||file.startsWith('assets/'))continue;
   const html=read(file).toString();

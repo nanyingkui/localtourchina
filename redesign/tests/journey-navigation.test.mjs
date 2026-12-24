@@ -79,53 +79,43 @@ for (const lang of ['ko', 'zh', 'en']) {
   const url = file => localized(lang, file);
   const render = file => enhanceJourneyNavigation(fixture(headers.catalog), prefix + file, lang);
 
-  test(`${lang} both menus have the same two landing pages, supporting links and separate Care`, () => {
-    const names = {ko:['단독 패키지','자유여행'],zh:['独立小团 Package','自由行'],en:['Private packages','Independent travel']}[lang];
-    for (const [file, family] of [['index.html','packages'],['free-travel.html','free']]) {
+  test(`${lang} both menus expose the same four direct tasks without travel-mode choices`, () => {
+    for (const file of ['index.html','trips.html','services.html','independent-travel.html','reviews.html']) {
       const html = render(file);
-      assert.equal(journeyFamily(url(file)), family);
-      assert.equal(breadcrumb(html), '', 'neither landing page repeats its own breadcrumb');
+      assert.equal(breadcrumb(html), '', 'task hubs do not repeat their own breadcrumb');
       const nodes = elements(html);
       for (const mode of ['desktop','mobile']) {
         const menu = nodes.find(node => node.attrs.class === 'ltc-nav-' + mode);
         const menuLinks = nodes.filter(node => node.tag === 'a' && node.ancestors.includes(menu));
         const primary = menuLinks.filter(node => node.attrs.class === 'ltc-nav-primary');
-        assert.deepEqual(primary.map(node => node.attrs.href), [url('index.html'),url('free-travel.html')]);
-        for (const label of names) assert.equal(html.split('>'+label+'</a>').length - 1, 2);
-        const current = menuLinks.filter(node => node.attrs['aria-current']);
-        assert.equal(current.length, 1);
-        assert.equal(current[0].attrs.href, url(file));
-        assert.equal(current[0].attrs['aria-current'], 'page');
-        const branch = node => node.ancestors.find(parent => parent.attrs['data-journey-branch']);
-        assert.equal(branch(current[0]).attrs['data-journey-branch'], family);
-        assert.ok('data-active-branch' in branch(current[0]).attrs);
-        for (const [key, children] of [['packages',['trips.html']],['free',['independent-travel.html','services.html']]]) {
-          const subs = menuLinks.filter(node => branch(node)?.attrs['data-journey-branch'] === key && node.ancestors.some(parent => parent.attrs.class === 'ltc-nav-sub'));
-          assert.deepEqual(subs.map(node => node.attrs.href), children.map(url));
+        assert.deepEqual(primary.map(node => node.attrs.href), [file==='index.html'?'#package-options':file==='trips.html'?'#range':url('trips.html'),...['services.html','independent-travel.html','reviews.html'].map(url)]);
+        const current = primary.filter(node => node.attrs['aria-current']);
+        assert.equal(current.length, file==='index.html' ? 0 : 1);
+        if(current.length) {
+          assert.equal(current[0].attrs.href, file==='trips.html'?'#range':url(file));
+          assert.equal(current[0].attrs['aria-current'], 'page');
         }
+        assert.ok(!menuLinks.some(node=>/free-travel\.html|\/care\//.test(node.attrs.href)), 'no extra mode page or unrelated Care task in primary navigation');
         const quick = menuLinks.filter(node => node.ancestors.some(parent => parent.attrs.class === 'lt-nav-quick'));
         assert.equal(quick.length,mode === 'mobile' ? 5 : 0);
-        assert.ok(quick.every(node => branch(node)?.attrs['data-journey-branch'] === 'free'));
-        const aux = menuLinks.filter(node => !branch(node) && node.attrs.class !== 'ltc-nav-contact');
-        assert.deepEqual(aux.map(node => node.attrs.href),[url('reviews.html'),lang === 'zh' ? '/care/zh/' : '/care/']);
+        assert.ok(quick.every(node => node.ancestors.some(parent=>parent.attrs['data-journey-branch']==='services')));
       }
       assert.equal(nodes.filter(node => node.attrs.class === 'ltc-nav-contact').length, 2);
       assert.equal(nodes.filter(node => node.attrs['data-journey-language']).length, 3);
+      assert.equal(nodes.find(node=>node.attrs.class==='ltc-nav-brand').attrs.href,url('index.html'),'logo keeps the homepage accessible');
     }
   });
 
-  test(`${lang} breadcrumbs and current branches follow the service or package hierarchy`, () => {
+  test(`${lang} detail breadcrumbs return directly to the relevant task hub`, () => {
     const cases = [
-      ['trips.html','packages',['index.html']],
-      ['zhangjiajie-4days.html','packages',['index.html','trips.html']],
-      ['consultation.html','packages',['index.html','trips.html']],
-      [lang === 'ko' ? 'package-furong45.html' : 'tours/furong45.html','packages',['index.html','trips.html']],
-      ['services.html','free',['free-travel.html']],
-      ['independent-travel.html','free',['free-travel.html']],
-      ['independent-city.html','free',['free-travel.html','independent-travel.html']],
-      ['travel-info.html','free',['free-travel.html','independent-travel.html']],
-      ...['services/station-transfer.html','tickets.html','airport-transfer.html','day-tours.html','day-charter.html','service-consultation.html'].map(file => [file,'free',['free-travel.html','services.html']]),
-      ...['forest','tianmen','canyon','furong','fenghuang'].map(id => [lang === 'ko' ? `day-${id}.html` : `tours/${id}.html`,'free',['free-travel.html','services.html','day-tours.html']]),
+      ['zhangjiajie-4days.html','trips',['trips.html']],
+      ['consultation.html','trips',['trips.html']],
+      [lang === 'ko' ? 'package-furong45.html' : 'tours/furong45.html','trips',['trips.html']],
+      ['free-travel.html','services',['services.html']],
+      ['independent-city.html','prepare',['independent-travel.html']],
+      ['travel-info.html','prepare',['independent-travel.html']],
+      ...['services/station-transfer.html','tickets.html','airport-transfer.html','day-tours.html','day-charter.html','service-consultation.html'].map(file => [file,'services',['services.html']]),
+      ...['forest','tianmen','canyon','furong','fenghuang'].map(id => [lang === 'ko' ? `day-${id}.html` : `tours/${id}.html`,'services',['services.html','day-tours.html']]),
     ];
     for (const [file,family,parents] of cases) {
       const result = render(file);
@@ -137,12 +127,12 @@ for (const lang of ['ko', 'zh', 'en']) {
       assert.deepEqual(active.map(node => node.attrs['data-journey-branch']), [family,family],file);
       const current = nodes.filter(node => node.attrs['aria-current'] && node.ancestors.some(ancestor => active.includes(ancestor)));
       assert.equal(current.length,2,file);
-      for (const node of current) assert.equal(node.attrs['aria-current'], node.attrs.href === url(file) ? 'page' : 'location', file);
+      for (const node of current) assert.equal(node.attrs['aria-current'], 'location', file);
     }
   });
 
-  test(`${lang} shared pages have no false travel branch, and previous navigation is replaced once`, () => {
-    for (const file of ['reviews.html','company.html','products.html','privacy.html']) {
+  test(`${lang} shared pages have no false task branch, and previous navigation is replaced once`, () => {
+    for (const file of ['company.html','products.html','privacy.html']) {
       const html = render(file);
       assert.doesNotMatch(html, /data-active-branch/);
       assert.deepEqual(hrefs(breadcrumb(html)),[url('index.html')]);
@@ -310,7 +300,7 @@ test('existing shortcuts keep the specific destination and wording without dupli
     const source = `<html><body>${headers.home}${shortcut}${shortcut}${content}</body></html>`;
     const result = enhanceJourneyNavigation(source, 'en/trips.html', 'en');
     const nodes = elements(result);
-    const links = nodes.filter(node => node.tag === 'a' && node.attrs.href === '#' + id);
+    const links = nodes.filter(node => node.tag === 'a' && node.attrs.href === '#' + id && node.attrs.class==='ltc-journey-skip');
     assert.equal(links.length, 1);
     assert.equal(nodes.find(node => node.tag === 'a'), links[0]);
     assert.ok(result.includes(`<a class="ltc-journey-skip" href="#${id}">Go to ${id}</a>`));

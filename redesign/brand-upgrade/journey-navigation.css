@@ -9,22 +9,13 @@
 .ltc-journey-header .ltc-nav-brand small{display:block;margin-top:4px;font-size:8px!important;font-weight:550;letter-spacing:.075em!important;color:#626f66}
 .ltc-journey-header .ltc-nav-desktop{display:flex!important;flex:1 1 auto;justify-content:center;align-items:center;gap:24px;overflow:visible!important;padding:0!important;margin:0!important;background:none!important;border:0!important}
 .ltc-journey-header .ltc-nav-desktop a{position:relative;display:flex;align-items:center;min-height:44px;padding:0!important;font-size:13px!important;font-weight:500;white-space:nowrap}
-/* The two landing pages stay one click away. Comparisons, guides and
-   local services are secondary links, visible without opening a flyout. */
-.ltc-journey-header .ltc-nav-desktop .ltc-nav-branch{display:flex;flex-direction:column;align-items:flex-start}
-.ltc-journey-header .ltc-nav-sub{display:flex;align-items:center;gap:14px}
-.ltc-journey-header .ltc-nav-desktop .ltc-nav-primary{min-height:34px;font-size:16px!important;font-weight:680;color:var(--lt-color-ink,#1d2622)!important}
-.ltc-journey-header .ltc-nav-desktop .ltc-nav-sub a{min-height:30px;color:var(--lt-color-muted,#56645b)!important}
-.ltc-journey-header .ltc-nav-desktop .ltc-nav-sub a+a:before{content:"";position:absolute;left:-8px;width:2px;height:2px;border-radius:50%;background:currentColor}
-.ltc-journey-header .ltc-nav-branch[data-active-branch]>.ltc-nav-primary,
-.ltc-journey-header .ltc-nav-desktop .ltc-nav-sub a[aria-current]{color:var(--lt-color-accent-text,#23533d)!important;font-weight:700}
-.ltc-journey-header .ltc-nav-desktop [data-active-branch]>.ltc-nav-primary:after,
-.ltc-journey-header .ltc-nav-desktop>a[aria-current]:after{content:'';position:absolute;left:0;right:0;bottom:2px;height:2px;border-radius:2px;background:currentColor}
-.ltc-journey-header .ltc-nav-branch a:hover,
-.ltc-journey-header .ltc-nav-sub a[aria-current]{text-decoration:underline!important;text-underline-offset:3px}
-.ltc-journey-header .ltc-nav-desktop .ltc-nav-care{display:inline-flex;gap:6px;min-height:34px;padding:7px 11px!important;border-radius:999px;background:#edf5ee!important;color:#35634b!important;font-size:12px!important;font-weight:600;white-space:nowrap}
-.ltc-journey-header .ltc-nav-care>span{font-size:12px;line-height:1}
-.ltc-journey-header .ltc-nav-care:hover{background:#e2eee4!important}
+/* Four task links are visible at one level. Mobile keeps direct service
+   shortcuts beneath the service task without another chooser page. */
+.ltc-journey-header .ltc-nav-desktop .ltc-nav-branch{display:flex;align-items:center}
+.ltc-journey-header .ltc-nav-desktop .ltc-nav-primary{min-height:48px;font-size:15px!important;font-weight:600;color:var(--lt-color-muted,#626b73)!important}
+.ltc-journey-header .ltc-nav-branch[data-active-branch]>.ltc-nav-primary{color:var(--lt-color-accent-text,#bc412c)!important;font-weight:700}
+.ltc-journey-header .ltc-nav-desktop [data-active-branch]>.ltc-nav-primary:after{content:'';position:absolute;left:0;right:0;bottom:2px;height:2px;border-radius:2px;background:currentColor}
+.ltc-journey-header .ltc-nav-branch a:hover{text-decoration:underline!important;text-underline-offset:4px}
 .ltc-journey-header .ltc-nav-tools{display:flex;align-items:center;gap:15px;flex:0 0 auto;margin-left:auto}
 .ltc-journey-header .ltc-nav-contact{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 16px!important;border-radius:999px!important;background:#35634b!important;color:#fff!important;font-size:12px!important;font-weight:600;white-space:nowrap;box-shadow:none!important;border:0!important}
 .ltc-journey-header .ltc-nav-contact:hover{background:#284f3a!important}
@@ -66,12 +57,10 @@
  .ltc-journey-header .ltc-nav-mobile:not([open])>nav{display:none!important}
  .ltc-journey-header .ltc-nav-mobile>nav a{display:flex;align-items:center;min-height:47px;padding:10px 12px!important;font-size:15px!important;border:0!important}
  .ltc-journey-header .ltc-nav-mobile a[aria-current]{color:#35634b!important;background:#f4f6f1;border-radius:10px;font-weight:650}
- .ltc-journey-header .ltc-nav-mobile>nav .ltc-nav-care{display:flex;justify-content:space-between;gap:12px;min-height:46px;margin:4px 0;padding:11px 12px!important;border-radius:12px;background:#edf5ee!important;color:#35634b!important;font-size:14px!important;font-weight:600}
- .ltc-journey-header .ltc-nav-mobile .ltc-nav-branch{flex:none;border-bottom:1px solid var(--lt-color-line,#e7ece7);padding-bottom:8px;margin-bottom:8px}
- .ltc-journey-header .ltc-nav-mobile .ltc-nav-primary{font-size:17px!important;font-weight:700}
- .ltc-journey-header .ltc-nav-mobile [data-active-branch]>.ltc-nav-primary{box-shadow:inset 3px 0 currentColor;border-radius:0!important}
- .ltc-journey-header .ltc-nav-mobile .ltc-nav-sub{flex-wrap:wrap;column-gap:0}
- .ltc-journey-header .ltc-nav-mobile .ltc-nav-sub a{min-height:44px;padding:9px 10px!important;font-size:14px!important}
+ .ltc-journey-header .ltc-nav-mobile .ltc-nav-branch{flex:none;padding:0;margin:0}
+ .ltc-journey-header .ltc-nav-mobile .ltc-nav-branch:has(.lt-nav-quick){padding-bottom:12px;margin-bottom:8px;border-bottom:1px solid var(--lt-color-line,#dfe3e6)}
+ .ltc-journey-header .ltc-nav-mobile .ltc-nav-primary{font-size:16px!important;font-weight:600}
+ .ltc-journey-header .ltc-nav-mobile [data-active-branch]>.ltc-nav-primary{color:var(--lt-color-accent-text,#bc412c)!important;background:var(--lt-color-selected,#eef0f2)!important;border-radius:var(--lt-radius-control,12px)!important;font-weight:700}
  .ltc-journey-header .ltc-nav-mobile .lt-nav-quick a{justify-content:center;text-align:center}
  .ltc-journey-header .ltc-nav-mobile .lt-nav-quick a:last-child:nth-child(odd){grid-column:1/-1}
  .ltc-journey-header .ltc-nav-mobile .ltc-nav-contact{display:flex;margin-top:10px;font-size:14px!important;min-height:46px}

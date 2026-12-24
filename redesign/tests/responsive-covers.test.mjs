@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {freeTravelMain} from '../brand-upgrade/travel-modes.mjs';
+import {travelModes,renderFreeTravelRedirect} from '../brand-upgrade/travel-modes.mjs';
 import {enhanceImageResolution, imageResolutionAssetPaths} from '../brand-upgrade/enhance-image-resolution.mjs';
 import {recordPhotoSource, responsiveCovers} from '../brand-upgrade/responsive-covers.mjs';
 
@@ -20,7 +20,7 @@ function webp(src) {
 
 test('package and independent covers use distinct responsive scenes in every language', () => {
   for (const lang of ['ko', 'zh', 'en']) {
-    const html = enhanceImageResolution(freeTravelMain(lang, []));
+    const html = enhanceImageResolution(travelModes(lang, 'package'));
     const covers = html.match(/<img\b[^>]*\/assets\/travel-scenes\/[^>]+fetchpriority="high"[^>]*>/g) || [];
     assert.equal(covers.length, 2, lang);
     for (const [i, cover] of covers.entries()) {
@@ -35,6 +35,17 @@ test('package and independent covers use distinct responsive scenes in every lan
       }
     }
   }
+});
+
+
+test('retired free-travel pages are light redirects rather than duplicated photographic landing pages',()=>{
+ for(const lang of ['ko','zh','en']){
+  const html=renderFreeTravelRedirect(lang);
+  assert.match(html,/data-compatibility-redirect/);
+  assert.match(html,/rel="canonical" href="https:\/\/localtourchina\.com\/(?:zh\/|en\/)?services\.html"/);
+  assert.match(html,/<noscript>/);
+  assert.doesNotMatch(html,/<img|<video|srcset=|data-field|data-moments/);
+ }
 });
 
 test('cover variants preserve the approved source aspect and use real pixel widths', () => {

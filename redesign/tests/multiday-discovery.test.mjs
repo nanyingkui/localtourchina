@@ -77,7 +77,7 @@ for (const lang of ['ko', 'zh', 'en']) {
       const nav = html.match(new RegExp('<(?:nav|details)\\b[^>]*class="[^"]*\\b' + name + '\\b[^"]*"[^>]*>([\\s\\S]*?)<\\/(?:nav|details)>'))?.[1];
       assert.ok(nav, name);
       const links = hrefs(nav, prefix + 'index.html');
-      assert.ok(links.some(url => url.pathname === '/' + prefix + 'trips.html'), name + ' private-trip entry');
+      assert.ok(links.some(url => url.pathname === '/' + prefix + 'index.html' && url.hash === '#package-options'), name + ' private-trip entry preserves the current selection');
       assert.ok(links.some(url => url.pathname === '/' + prefix + 'services.html'), name + ' service entry');
     }
     const footer = [...html.matchAll(/<footer\b[^>]*>([\s\S]*?)<\/footer>/g)].map(match => match[1]).join('\n');

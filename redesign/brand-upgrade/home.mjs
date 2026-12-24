@@ -38,7 +38,6 @@ export function renderHome(lang,{assetBase,directory,archivePhotos={},videos=[],
    <a class="lt-fare-link" href="${u('trips.html?duration='+r.nights+'&amp;tier=select#range')}"><strong data-duration-rate="${r.nights}">Select · ${t('4명 기준 1인','4人团每人','per person for 4')} ${getPlan(lang,r.nights,'select').display.short}</strong><span>${t('요금 비교','比较价格','Compare prices')}</span></a></article>`).join('');
  const rangeSection=`<section class="pr-home-range" id="duration-guides" data-ed-section="journeys" aria-labelledby="pr-home-range-title">
   <div class="ed-shell"><div class="pr-home-range-heading">
-   <span lang="en">PRIVATE JOURNEYS</span>
    <h2 id="pr-home-range-title">${t('어떤 하루를 보내고 싶으세요?','想把哪一天留在记忆里？','Which day will you remember?')}</h2>
    <p>${t('혼자라도, 가족과 함께라도 다른 팀과 섞이지 않는 단독 패키지예요.','一个人也能选，全程独立成团，不和其他客人拼团。','Each package is private, whether you travel solo or with family.')}</p>
   </div><div class="pr-home-duration-grid">${rangeCards}</div>
@@ -52,7 +51,6 @@ export function renderHome(lang,{assetBase,directory,archivePhotos={},videos=[],
   .replace('class="ed-team-photo"','class="ed-team-photo hm-photo-frame" data-home-photo-frame="team"')
   .replace(/<img src="([^"]+)"/,(_,src)=>`<img src="${src}" srcset="${src} 1672w" sizes="(max-width:760px) calc(100vw - 40px), (max-width:1264px) calc((100vw - 96px) / 2), 584px"`);
  const videoPhotoSources={'huangshi.webp':['huangshi',1280,647],'vehicle-fourteen-interior.jpg':['vehicle-fourteen-interior',1706,1279],'food-market-ingredients.webp':['food-market-ingredients',999,1280]};
- const careSection=`<section class="ed-shell hm-care-section" id="local-tour-care" aria-labelledby="hm-care-title"><div class="hm-care-panel"><div class="hm-care-heading"><span class="hm-care-mark" aria-hidden="true"></span><div><p class="hm-care-brand">Local Tour Care</p><h2 id="hm-care-title">${t('중국 의료 통역·현지 기관 문의','在中国的医疗翻译与当地协助','Medical interpreting and local assistance in China')}</h2></div></div><p class="hm-care-intro">${t('의료 통역과 현지 기관 문의를 돕는, 여행과 별도의 지원 서비스입니다.','协助语言沟通与正规机构对接，独立于旅行服务安排。','Separate support for interpreting and enquiries with local medical providers.')}</p><ul class="hm-care-tags"><li>${t('상담 문의','需求咨询','Consultation enquiries')}</li><li>${t('한국어 통역','语言翻译','Interpreting')}</li><li>${t('정식 기관 문의','正规机构对接','Licensed-provider enquiries')}</li></ul><a class="hm-care-button" data-sensitive-inquiry href="${careUrl}">${t('Local Tour Care 알아보기','了解 Local Tour Care','Explore Local Tour Care')}</a></div></section>`;
  const shortVideoDescriptions=[t('삼림공원 동선을 미리 살펴보세요.','先了解森林公园的游览动线。','Preview the Forest Park route.'),t('공항에서 만나는 과정을 확인해요.','看看抵达机场后如何会合。','See how an airport pickup works.'),t('시장과 식당, 현지의 일상 속으로.','走进市场、餐厅和当地生活。','Explore markets, restaurants and local life.')];
  let videoIndex=0;
  const videoSection=renderVideoEvidence(lang,{assetBase,videos,reviews:videoReviews,packageOnly:true})
@@ -68,22 +66,23 @@ export function renderHome(lang,{assetBase,directory,archivePhotos={},videos=[],
   .replace(/(<aside class="ve-review"[\s\S]*?<\/aside>)/,`<details class="hm-video-note"><summary>${t('영상으로 로투차를 알게 된 여행자의 이야기','从视频认识我们的旅行者，怎么说','A traveller who found us through our videos')}</summary>$1</details>`);
  return `<main class="ed-home pr-home">
   ${cloudFilm(lang)}
-  ${rangeSection}
   <section class="ed-shell wl-home-top" id="journeys" aria-labelledby="wl-home-title">
    <div class="lt-mode-intro" id="package-options">
     <div><h2 id="wl-home-title">${t('인원별 일정과 요금','按人数查看行程与价格','Plans and prices for your group')}</h2>
     <p>${t('다른 팀과 합류하지 않아요. 혼자 떠나도 일정과 숙소, 차량을 상담할 수 있어요.','无需拼团。选好行程，我们安排住宿和用车。单人也可询价。','Choose your itinerary. We arrange hotels and transport without combining groups. Solo quotes are welcome.')}</p></div>
     <div class="lt-panorama lt-compact-media">${galleryMarkup(lang)}${heroContact}</div>
    </div>
+   <p class="lt-decision-help">${t('인원을 고르고 요금을 누르면 일정이 바로 바뀝니다. 마음에 드는 구성만 골라 날짜를 문의하세요.','选人数、点价格，就能看到对应行程。选好后再询问日期是否可安排。','Choose your group size, then a price to see the itinerary. Ask about dates when a plan feels right.')}</p>
    ${renderHomepagePlanner(lang,routePhotos)}
    <ul class="wl-trust-line"><li>${t('인성을 먼저 보는 가이드 선정','导游人品优先','Guides chosen for how they treat people')}</li><li>${t('쇼핑·추가 관광 강요 없음','不强制购物或加点','No forced shopping or extra tours')}</li><li>${t('출발 전 비용 확인','出发前确认费用','Costs agreed before departure')}</li></ul>
   </section>
+  <details class="lt-route-inspiration"><summary>${t('아직 못 골랐다면, 세 가지 코스 살펴보기','还没选好？看看三条线路的风景','Still deciding? Explore the three routes')}</summary>${rangeSection}</details>
   <div class="ed-shell lt-home-more">
    <details class="lt-fold"><summary>${t('단독 패키지에 포함된 서비스','Package 包含哪些服务','What’s included in a private package')}</summary>${renderPrivateTourService(lang,{compact:true})}</details>
    <details class="lt-fold"><summary>${t('4박 5일 셀렉트의 식사와 차량','4晚5天精选的用餐与车辆','Dining and transport on the 4-night Select trip')}</summary><div class="pr-home-select-band">${selectFeature}</div></details>
   </div>
   <div class="ed-shell hm-choice-extras"><details class="hm-needs-disclosure"><summary>${t('여행 취향부터 이야기하고 싶다면','也可以先聊聊旅行偏好','Start with what matters to your group')}</summary>${needs}</details></div>
-  ${careSection}
+  <section class="ed-shell hm-care-section lt-care-short" id="local-tour-care" aria-labelledby="hm-care-title"><div><h2 id="hm-care-title">${t('여행 외 현지 도움이 필요하세요?','需要旅行之外的当地协助？','Need local assistance beyond travel?')}</h2><p>${t('의료 통역·현지 기관 문의는 별도 서비스에서 안내해요.','医疗翻译与机构对接，在独立服务页面了解。','Medical interpreting and provider enquiries have a separate service page.')}</p></div><a class="hm-care-button" data-sensitive-inquiry href="${careUrl}">Local Tour Care</a></section>
   <div class="hm-trust-area"><div class="ed-shell hm-trust-disclosures"><details class="lt-fold"><summary>${t('영상으로 둘러보는 장가계','跟着视频看张家界','Watch our Zhangjiajie films')}</summary>${videoSection}</details><div class="ed-section-head hm-trust-heading"><h2>${t('편안한 여행은, 미리 나눈 약속에서.','安心，从提前说清楚开始。','Confidence begins with clear expectations.')}</h2><p>${t('팀의 운영 방식과 실제 후기, 예약 전 확인할 내용을 살펴보세요.','服务方式、真实反馈和预订前要确认的事。','Explore our approach, traveller stories and booking details.')}</p></div><details class="hm-trust-details"><summary>${t('작은 현지 팀이 여행을 준비하는 방식','当地小团队，怎样照顾每一组客人','How a small local team prepares your trip')}</summary>${teamSection}${standards}</details><details class="hm-trust-details"><summary>${t('여행자가 남긴 실제 이야기','看看旅行者留下的真实经历','Read real traveller experiences')}</summary>${renderEvidence(lang,{assetBase})}</details><details class="hm-trust-details"><summary>${t('예약 전에 함께 확인하는 것','预订前，我们一起确认什么','What we confirm before you book')}</summary>${renderBooking(lang)}</details></div>
    <div class="ed-shell hm-closing" id="community"><h2>${t('아직 정해지지 않아도 괜찮아요.','还没想好，也没关系。','Your plans can still be undecided.')}</h2><p>${t('함께 가는 분들과 원하는 여행부터 들려주세요.','先告诉我们，和谁一起、想怎样旅行。','Tell us who is travelling and what you would enjoy.')}</p><div class="ed-actions">${lang==='ko'?quickKakao('home_closing'):quotePrimary}</div><div class="hm-community-links" role="navigation" aria-label="${t('영상과 여행 커뮤니티','视频与旅行社区','Videos and travel community')}"><a href="https://www.youtube.com/@Lctch/videos" target="_blank" rel="noopener">YouTube</a><a href="https://cafe.naver.com/lotocha" target="_blank" rel="noopener">Naver Cafe</a><a href="${u('reviews.html')}">${t('여행 후기','真实反馈','Traveller stories')}</a></div></div>
   </div>

@@ -1,5 +1,4 @@
 import {fieldImage} from './field-guide.mjs';
-import {regionPhoto} from './xiangxi.mjs';
 
 const prefix=lang=>lang==='ko'?'/':'/'+lang+'/';
 export function travelModes(lang,active){
@@ -9,7 +8,7 @@ export function travelModes(lang,active){
  const heroImage=fieldImage('F01',lang,sizes(packageActive),true);
  const modes=[
   ['package','index.html','PACKAGE',t('단독 패키지','独立成团','Private packages'),t('일정부터 숙소까지 한 번에','选一套完整行程','A trip just for you'),heroImage],
-  ['free','free-travel.html','INDEPENDENT',t('자유여행','自由行','Independent travel'),t('직접 짜고 필요한 것만 예약','自己规划，按需委托','Plan it your way'),fieldImage('W03',lang,sizes(!packageActive),true)]
+  ['free','services.html','INDEPENDENT',t('자유여행','自由行','Independent travel'),t('직접 짜고 필요한 것만 예약','自己规划，按需委托','Plan it your way'),fieldImage('W03',lang,sizes(!packageActive),true)]
  ];
  return `<nav class="lt-modes" data-travel-mode="${active}" aria-label="${t('여행 방식','旅行方式','Travel style')}">
  ${modes.map(([id,file,tag,name,detail,photo])=>{
@@ -24,28 +23,11 @@ export function travelModes(lang,active){
  </nav>`;
 }
 
-export function freeTravelMain(lang,services){
+// Keep old bookmarks usable without keeping a second service-selection page.
+// Queries and fragments are carried verbatim; the destination remains local.
+export function renderFreeTravelRedirect(lang){
  const t=(ko,zh,en)=>({ko,zh,en})[lang];
- const links=[
-  ['independent-travel.html','valley',t('완전 자유여행','全自由行','Plan it all yourself'),t('가볼 곳을 찾고 동선과 이동 방법을 직접 정해요.','查景点、排路线，交通和游玩全由自己安排。','Find sights, plan your route and make your own arrangements.'),t('여행 준비하기','查看攻略与规划工具','Start planning')],
-  ['services.html','dusk',t('부분 자유여행','部分自由行','Book local help'),t('하루 투어나 공항 픽업처럼 필요한 부분만 맡겨요.','订一次一日游，或只请导游、安排接送。其余时间自己走。','Book a day tour, a guide or just an airport transfer. The rest is yours.'),t('서비스와 요금 보기','查看服务与费用','See prices')]
- ];
- const choices=links.map(([file,photo,title,detail,action])=>`<a href="${prefix(lang)+file}" class="lt-free-choice">
-   ${regionPhoto(photo,lang,'(max-width:760px) 36vw, (max-width:1244px) 23vw, 272px',true)}
-   <span><strong>${title}</strong><span>${detail}</span><b>${action}</b></span></a>`).join('');
- const tools=services.map(({href,shortLabel,label})=>`<a href="${href}" class="lt-help-item" aria-label="${shortLabel&&!label.toLowerCase().includes(shortLabel.toLowerCase())?shortLabel+' · ':''}${label}">${shortLabel||label}</a>`).join('');
- const guides=[['travel-info.html',t('날씨와 여행 준비','天气与行前准备','Weather and essentials')],['travel-library.html',t('여행 자료실','旅行资料','Travel resources')]];
- if(lang!=='en')guides.push(['food-map.html',t('맛집 지도','美食地图')],['flights.html',t('항공편','航班')]);
- return `<main class="lt-free-home" id="main" tabindex="-1">
-  ${travelModes(lang,'free')}
-  <div class="lt-mode-intro" id="free-options"><h1>${t('장가계 자유여행, 어떻게 떠나세요?','张家界自由行，想怎样安排？','Explore Zhangjiajie your way')}</h1></div>
-  <div class="lt-free-choices">${choices}</div>
-  <section class="lt-free-tools" id="services" aria-labelledby="home-services-title">
-   <h2 id="home-services-title">${t('필요한 서비스 바로 찾기','直接选择单项服务','Choose a service')}</h2>
-   <div>${tools}</div>
-  </section>
-  <section class="lt-free-guides"><h2>${t('여행 준비 자료','自己做攻略','Plan your trip')}</h2>
-   <div>${guides.map(([url,name])=>`<a href="${prefix(lang)+url}">${name}</a>`).join('')}</div>
-  </section>
- </main>`;
+ const target=prefix(lang)+'services.html';
+ const title=t('필요한 여행 서비스','按需选择旅行服务','Choose a local travel service');
+ return `<!doctype html><html lang="${lang==='zh'?'zh-CN':lang}" data-compatibility-redirect><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>${title} | 로투차 LocalTour China</title><link rel="canonical" href="https://localtourchina.com${target}"><script>location.replace(${JSON.stringify(target)}+location.search+location.hash);</script></head><body><main><h1>${title}</h1><p>${t('가이드·차량·입장권을 한 곳에서 바로 고르세요.','导游、用车和门票，在同一个页面直接选择。','Choose guides, transport and tickets in one place.')}</p><p><a href="${target}">${t('서비스와 요금 보기','查看服务与费用','See services and prices')}</a></p><noscript><p>${t('자동 이동이 꺼져 있어요. 위 링크를 눌러 계속하세요.','自动跳转已关闭，请点击上方链接继续。','Automatic navigation is unavailable. Follow the link above to continue.')}</p></noscript></main></body></html>`;
 }

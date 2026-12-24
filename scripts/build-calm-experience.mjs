@@ -10,8 +10,8 @@ import {fileURLToPath} from 'node:url';
 import {enhanceImageResolution,imageResolutionAssetPaths} from '../redesign/brand-upgrade/enhance-image-resolution.mjs';
 import {recordPhotoSource} from '../redesign/brand-upgrade/responsive-covers.mjs';
 import {enhanceJourneyNavigation} from '../redesign/brand-upgrade/journey-navigation.mjs';
-import {freeTravelMain} from '../redesign/brand-upgrade/travel-modes.mjs';
-import {renderServicesHub,renderPreparationLinks,serviceOptions} from '../redesign/brand-upgrade/services-hub.mjs';
+import {renderFreeTravelRedirect} from '../redesign/brand-upgrade/travel-modes.mjs';
+import {renderServicesHub,renderPreparationLinks} from '../redesign/brand-upgrade/services-hub.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const source=path.join(root,'redesign/brand-upgrade');
@@ -137,21 +137,21 @@ function seriesCatalog(html, lang) {
  });
 }
 function hubDocument(lang,file){
+ if(file==='free-travel.html')return renderFreeTravelRedirect(lang);
  const dayToursOnly=file==='day-tours.html';
- const free=file==='free-travel.html';
  const gallery=file==='scenes.html';
  const home=read((lang==='ko'?'':lang+'/')+'index.html');
  const selectionStyle=home.match(/<link[^>]+href="([^\"]+\/my-selections\/[^\"]+\/style\.css)"[^>]*>/)?.[1];
  const selectionScript=home.match(/<script[^>]+data-ltc-selections[^>]*><\/script>/)?.[0]||'';
  const logo=home.match(/\/assets\/notebook\/[a-f0-9]+\/brand\/rotucha-orange-hat-master\.png/)?.[0]||'/assets/brand/localtourchina-header.webp';
  const license=home.match(/<section\b[^>]*class="ltc-license"[^>]*>[\s\S]*?<\/section>/)?.[0]||'';
- const title=gallery?t(lang,'중국 여행 풍경 사진','中国旅行图集','China travel gallery'):free?t(lang,'장가계 자유여행','张家界自由行','Independent travel in Zhangjiajie'):
+ const title=gallery?t(lang,'중국 여행 풍경 사진','中国旅行图集','China travel gallery'):
   dayToursOnly?t(lang,'하루·1박 투어','一日与短线旅行','Day and overnight tours'):
-  t(lang,'부분 자유여행 · 필요한 서비스','部分自由行 · 按需选择服务','Independent travel with local help');
- const description=gallery?t(lang,'장가계의 봉우리, 부용진과 봉황고성의 골목, 싼야의 바다를 사진으로 둘러보세요.','从张家界的峰林、湘西古镇到三亚海岸，按主题查看沿途风光与地方风味。','Explore the peaks of Zhangjiajie, the lanes of western Hunan and the Sanya coast in pictures.'):free?t(lang,'직접 여행을 준비하거나 하루 투어, 가이드, 차량 등 필요한 부분만 맡겨 보세요.','自己查攻略、排路线，或只委托一日游、导游、接送等部分服务。','Plan your own route or arrange a day tour, a local guide or a transfer.'):
+  t(lang,'가이드·차량·입장권 · 필요한 서비스','导游、用车、门票 · 按需服务','Guides, transport and tickets · Local services');
+ const description=gallery?t(lang,'장가계의 봉우리, 부용진과 봉황고성의 골목, 싼야의 바다를 사진으로 둘러보세요.','从张家界的峰林、湘西古镇到三亚海岸，按主题查看沿途风光与地方风味。','Explore the peaks of Zhangjiajie, the lanes of western Hunan and the Sanya coast in pictures.'):
   t(lang,'필요한 투어·가이드·차량·입장권을 고르고 상세 일정과 이용 조건을 확인하세요.','按需选择短线旅行、导游、用车和门票，查看具体行程与使用条件。','Choose tours, guides, transport and tickets, and review itineraries and conditions.');
  const alternates=['ko','zh','en'].map(l=>`<link rel="alternate" hreflang="${l}" href="https://localtourchina.com${local(l,file)}">`).join('');
- return `<!doctype html><html lang="${lang==='zh'?'zh-CN':lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | 로투차 LocalTour China</title><meta name="description" content="${description}">${free||gallery?'<meta property="og:image" content="https://localtourchina.com'+fieldSource(free?'W03':'F01').full+'">':''}<link rel="canonical" href="https://localtourchina.com${local(lang,file)}">${alternates}<link rel="icon" type="image/png" href="${logo}">${selectionStyle?`<link rel="stylesheet" href="${selectionStyle}">`:''}<link rel="stylesheet" href="/assets/contact-modal.css"></head><body><header class="home-header"><a href="${local(lang,'index.html')}"><img src="${logo}" alt="로투차 LOCALTOUR CHINA" width="48" height="48"></a></header>${gallery?fieldGallery(lang):free?freeTravelMain(lang,serviceOptions(lang)):renderServicesHub(lang,{dayToursOnly})}${license}${selectionScript}<script src="/assets/contact-gate.js"></script></body></html>`;
+ return `<!doctype html><html lang="${lang==='zh'?'zh-CN':lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | 로투차 LocalTour China</title><meta name="description" content="${description}">${gallery?'<meta property="og:image" content="https://localtourchina.com'+fieldSource('F01').full+'">':''}<link rel="canonical" href="https://localtourchina.com${local(lang,file)}">${alternates}<link rel="icon" type="image/png" href="${logo}">${selectionStyle?`<link rel="stylesheet" href="${selectionStyle}">`:''}<link rel="stylesheet" href="/assets/contact-modal.css"></head><body><header class="home-header"><a href="${local(lang,'index.html')}"><img src="${logo}" alt="로투차 LOCALTOUR CHINA" width="48" height="48"></a></header>${gallery?fieldGallery(lang):renderServicesHub(lang,{dayToursOnly})}${license}${selectionScript}<script src="/assets/contact-gate.js"></script></body></html>`;
 }
 for(const lang of ['ko','zh','en'])for(const file of ['free-travel.html','services.html','day-tours.html','scenes.html'])write((lang==='ko'?'':lang+'/')+file,hubDocument(lang,file));
 const homeShell=read('index.html');
@@ -161,7 +161,7 @@ let count=0;
 for(const name of [...manifest]){
  if(!name.endsWith('.html')||protectedPage(name))continue;
  let html=read(name);
- if(/http-equiv=["']refresh/i.test(html)||!html.includes('<main'))continue;
+ if(/http-equiv=["']refresh|data-compatibility-redirect/i.test(html)||!html.includes('<main'))continue;
  const lang=langOf(name);
  const page=name.replace(/^(?:en|zh)\//,'').replace(/\.html$/,'');
  // The consent screen's return link and contact action belong to its own flow.
@@ -234,7 +234,7 @@ for(const name of [...manifest]){
 }
 for(const parent of [root,dist]){
  const file=path.join(parent,'sitemap.xml');if(!fs.existsSync(file))continue;
- let html=fs.readFileSync(file,'utf8');
+ let html=fs.readFileSync(file,'utf8').replace(/<url>\s*<loc>https:\/\/localtourchina\.com\/(?:zh\/|en\/)?free-travel\.html<\/loc>[\s\S]*?<\/url>/g,'');
  for(const lang of ['ko','zh','en'])for(const page of ['services.html','day-tours.html']){const url='https://localtourchina.com'+local(lang,page);if(!html.includes('<loc>'+url+'</loc>'))html=html.replace('</urlset>','<url><loc>'+url+'</loc></url></urlset>');}
  fs.writeFileSync(file,html);
 }

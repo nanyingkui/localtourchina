@@ -22,7 +22,7 @@ test('ten local photographs ship at three measured widths without camera metadat
 });
 for(const prefix of ['','zh/','en/'])test((prefix||'ko')+' routes offer both story and pricing while free travel remains independent',()=>{
  const home=String(read(prefix+'index.html'));
- const free=String(read(prefix+'free-travel.html'));
+ const free=String(read(prefix+'services.html'));
  const trips=String(read(prefix+'trips.html'));
  for(const html of [home,free,trips]){
   const css=[...html.matchAll(/<link data-story-style rel="stylesheet" href="([^"]+)"/g)];
@@ -32,7 +32,7 @@ for(const prefix of ['','zh/','en/'])test((prefix||'ko')+' routes offer both sto
  const labels=home.match(/data-shot-titles="([^"]+)"/)[1].split('|');
  assert.equal(new Set(labels).size,6);
  assert.match(home,/href="#duration-guides"/);
- assert.ok(home.indexOf('id="duration-guides"')<home.indexOf('id="package-options"'));
+ assert.ok(home.indexOf('id="package-options"')<home.indexOf('id="duration-guides"'));
  assert.ok(home.indexOf('id="package-options"')<home.indexOf('id="local-films"'));
  assert.doesNotMatch(home,/class="wl-duration-guide"/);
  const cards=[...home.matchAll(/<article class="pr-home-duration">([\s\S]*?)<\/article>/g)];
@@ -45,8 +45,8 @@ for(const prefix of ['','zh/','en/'])test((prefix||'ko')+' routes offer both sto
   }
   assert.match(card,/\/assets\/xiangxi\//);
  }
- assert.equal((free.match(/class="lt-free-choice"/g)||[]).length,2);
- for(const key of ['valley','dusk'])assert.ok(free.includes('/assets/xiangxi/'+key+'-'));
+ assert.match(free,/id="services"/);
+ assert.doesNotMatch(free,/class="lt-free-choice"/);
  assert.ok(trips.includes('class="pr-lead"'));
  assert.ok(trips.includes('href="#pr-days-title"'));
 });

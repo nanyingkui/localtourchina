@@ -1,12 +1,11 @@
-/* A build-time presentation layer: two travel paths plus a separate Care
-   shortcut. Care is not a travel-order type. Product forms, runtime code and
-   saved selections remain owned by their existing modules. */
+/* Build-time task navigation. Product forms, runtime code and saved selections
+   remain owned by their existing modules; Care stays in its separate footer entry. */
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const unescape = value => String(value ?? '').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&nbsp;/g,' ');
 const words = {
- ko:{home:'홈',packages:'단독 패키지',free:'자유여행',trips:'일정·요금 비교',services:'부분 자유여행',days:'하루·1박 투어',prepare:'완전 자유여행',stories:'여행 후기',contact:'카카오톡 상담',menu:'메뉴',close:'닫기',language:'언어 선택',nav:'주 메뉴',breadcrumb:'현재 위치',all:'전체 여행·서비스',inquiry:'여행 상담',serviceInquiry:'서비스 문의',brand:'로투차 홈',logo:'로투차 주황 모자 로고',search:'전체 상품 찾기'},
- zh:{home:'首页',packages:'独立小团 Package',free:'自由行',trips:'比较行程与价格',services:'部分自由行',days:'一日与短线',prepare:'全自由行攻略',stories:'游客评价',contact:'微信咨询',menu:'菜单',close:'关闭',language:'切换语言',nav:'主导航',breadcrumb:'当前位置',all:'全部产品与服务',inquiry:'旅行咨询',serviceInquiry:'服务咨询',brand:'罗途查首页',logo:'罗途查橙帽品牌标志',search:'查找全部产品'},
- en:{home:'Home',packages:'Private packages',free:'Independent travel',trips:'Compare packages',services:'Local services',days:'Day & overnight tours',prepare:'Travel guide',stories:'Reviews',contact:'WhatsApp',menu:'Menu',close:'Close',language:'Choose language',nav:'Main navigation',breadcrumb:'You are here',all:'All trips & services',inquiry:'Trip enquiry',serviceInquiry:'Service enquiry',brand:'LocalTour China home',logo:'LocalTour China orange-hat logo',search:'Find all products'}
+ ko:{home:'홈',packages:'단독 패키지',free:'자유여행',trips:'일정·요금',services:'필요한 서비스',days:'하루·1박 투어',prepare:'여행 준비',stories:'여행 후기',contact:'카카오톡 상담',menu:'메뉴',close:'닫기',language:'언어 선택',nav:'주 메뉴',breadcrumb:'현재 위치',all:'전체 여행·서비스',inquiry:'여행 상담',serviceInquiry:'서비스 문의',brand:'로투차 홈',logo:'로투차 주황 모자 로고',search:'전체 상품 찾기'},
+ zh:{home:'首页',packages:'独立小团 Package',free:'自由行',trips:'行程与价格',services:'单项服务',days:'一日与短线',prepare:'出行攻略',stories:'游客评价',contact:'微信咨询',menu:'菜单',close:'关闭',language:'切换语言',nav:'主导航',breadcrumb:'当前位置',all:'全部产品与服务',inquiry:'旅行咨询',serviceInquiry:'服务咨询',brand:'罗途查首页',logo:'罗途查橙帽品牌标志',search:'查找全部产品'},
+ en:{home:'Home',packages:'Private packages',free:'Independent travel',trips:'Trips & prices',services:'Local services',days:'Day & overnight tours',prepare:'Travel guide',stories:'Reviews',contact:'WhatsApp',menu:'Menu',close:'Close',language:'Choose language',nav:'Main navigation',breadcrumb:'You are here',all:'All trips & services',inquiry:'Trip enquiry',serviceInquiry:'Service enquiry',brand:'LocalTour China home',logo:'LocalTour China orange-hat logo',search:'Find all products'}
 };
 const links = {packages:'index.html',free:'free-travel.html',days:'day-tours.html',trips:'trips.html',services:'services.html',prepare:'independent-travel.html',stories:'reviews.html'};
 const rootPath = (name,lang) => `${lang==='ko'?'':'/'+lang}/${name}`;
@@ -16,22 +15,21 @@ const pagePath = name => String(name ?? '').replace(/^https?:\/\/[^/]+/,'').repl
 const localPage = name => pagePath(name).replace(/^(?:ko|zh|en)\//,'');
 const excluded = name => /^(?:care|app|admin|api|auth|account|login|logout|status|order-status|inquiry-status|payment|quote|supplier|traveler|traveller|legacy-flow)(?:[/.\-_]|$)/i.test(localPage(name)) || /(?:^|\/)(?:admin|auth|account|status|payment|quote)(?:[/.\-_]|$)/i.test(pagePath(name));
 
-// Each trail starts with its landing page. Shared company and catalogue
-// pages are outside both travel paths. The same trail drives both menus
-// and the breadcrumb, independent of a product's booking parameters.
+// Each trail starts with the nearest task hub, so a visitor never needs to
+// go back through a travel-mode chooser. Booking parameters remain untouched.
 function journeyTrail(name) {
  const p=localPage(name);
  if(excluded(name))return [];
- if(!p||p==='index.html')return ['packages'];
- if(p==='free-travel.html')return ['free'];
+ if(!p||p==='index.html')return ['home'];
+ if(p==='free-travel.html')return ['services'];
  if(p==='scenes.html')return ['scenes'];
  if(p==='reviews.html')return ['stories'];
  if(/^(?:products|booking|multi-booking|sanya-catalog)\.html$/.test(p))return ['catalog'];
  if(/^(?:company|privacy)\.html$/.test(p))return ['about'];
- if(/^(?:trips|consultation|private-tour|zhangjiajie(?:-[^.]+)?|package-[^.]+|tours\/(?:regular\d+|trek\d+|experience45|furong45|fenghuang56))\.html$/.test(p))return ['packages','trips'];
- if(/^(?:day-tours|(?:day-|tours\/)(?:forest|tianmen|canyon|furong|fenghuang))\.html$/.test(p))return ['free','services','days'];
- if(/^(?:services(?:\/[^/]+)?|service-consultation|tickets|vehicles|airport-transfer|day-charter|korean-guide|local-guide|online-guide|day-[^.]+|sanya(?:-[^.]+|\d[^.]*)?|tours\/sanya-[^.]+)\.html$/.test(p))return ['free','services'];
- if(/^(?:independent-(?:travel|city)|travel-(?:info|care|help|library|safety)|flights|food-map)\.html$/.test(p))return ['free','prepare'];
+ if(/^(?:trips|consultation|private-tour|zhangjiajie(?:-[^.]+)?|package-[^.]+|tours\/(?:regular\d+|trek\d+|experience45|furong45|fenghuang56))\.html$/.test(p))return ['trips'];
+ if(/^(?:day-tours|(?:day-|tours\/)(?:forest|tianmen|canyon|furong|fenghuang))\.html$/.test(p))return ['services','days'];
+ if(/^(?:services(?:\/[^/]+)?|service-consultation|tickets|vehicles|airport-transfer|day-charter|korean-guide|local-guide|online-guide|day-[^.]+|sanya(?:-[^.]+|\d[^.]*)?|tours\/sanya-[^.]+)\.html$/.test(p))return ['services'];
+ if(/^(?:independent-(?:travel|city)|travel-(?:info|care|help|library|safety)|flights|food-map)\.html$/.test(p))return ['prepare'];
  return [];
 }
 export function journeyFamily(name) {
@@ -91,17 +89,13 @@ export function serviceShortcuts(lang){
 }
 function navLinks(lang,name,trail,mobile=false) {
  const w=words[lang],p=localPage(name)||'index.html';
- const careLabel={ko:'병원·약국 도움',zh:'医疗翻译协助',en:'Local Tour Care (Korean)'}[lang];
- const careLink=`<a class="ltc-nav-care" href="${lang==='zh'?'/care/zh/':'/care/'}" data-sensitive-inquiry>${careLabel}<span aria-hidden="true">↗</span></a>`;
- const link=(key,primary=false)=>{
-  const current=links[key]===p?' aria-current="page"':key===trail[1]?' aria-current="location"':'';
-  return `<a${primary?' class="ltc-nav-primary"':''} href="${rootPath(links[key],lang)}"${current}${key==='prepare'?' data-independent-nav':''}>${w[key]}</a>`;
- };
- const branch=(key,children)=>{
-  const quick=mobile && key==='free'?`<div class="lt-nav-quick" role="group" aria-label="${w.services}">${serviceShortcuts(lang)}</div>`:'';
-  return `<div class="ltc-nav-branch" data-journey-branch="${key}"${trail[0]===key?' data-active-branch':''}>${link(key,true)}<div class="ltc-nav-sub" role="group" aria-label="${w[key]}">${children.map(child=>link(child)).join('')}</div>${quick}</div>`;
- };
- return branch('packages',['trips'])+branch('free',['prepare','services'])+link('stories')+careLink;
+ return ['trips','services','prepare','stories'].map(key=>{
+  const active=trail[0]===key;
+  const current=links[key]===p?' aria-current="page"':active?' aria-current="location"':'';
+  const href=key==='trips' && p==='index.html'?'#package-options':key==='trips' && p==='trips.html'?'#range':rootPath(links[key],lang);
+  const quick=mobile && key==='services'?`<div class="lt-nav-quick" role="group" aria-label="${w.services}">${serviceShortcuts(lang)}</div>`:'';
+  return `<div class="ltc-nav-branch" data-journey-branch="${key}"${active?' data-active-branch':''}><a class="ltc-nav-primary" href="${href}"${current}${key==='prepare'?' data-independent-nav':''}>${w[key]}</a>${quick}</div>`;
+ }).join('');
 }
 function contact(lang) {
  return lang==='ko'?'https://pf.kakao.com/_hvrmn/chat':lang==='zh'?'/zh/travel-safety.html?channel=wechat':'https://wa.me/821055722601';
@@ -113,7 +107,7 @@ function renderHeader(html,name,lang,trail) {
 }
 function renderBreadcrumb(html,name,lang,trail) {
  const p=localPage(name)||'index.html';
- if(p===links.packages||p===links.free)return '';
+ if(p==='index.html'||['trips','services','prepare','stories'].some(key=>p===links[key]))return '';
  const w=words[lang],current=trail.at(-1),isHub=links[current]===p;
  const parents=trail.filter(key=>links[key] && links[key]!==p);
  const items=parents.map(key=>`<li><a href="${rootPath(links[key],lang)}">${w[key]}</a></li>`);

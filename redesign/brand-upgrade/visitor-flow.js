@@ -8,7 +8,7 @@
  if(!main)return;
  // Old bookmarks should still land on individual services in their own language.
  if(main.matches('.ed-home') && ['#services','#home-services-title'].includes(location.hash)){
-   location.replace('free-travel.html#services');
+   location.replace('services.html'+location.search+location.hash);
    return;
  }
  one('#review-step #review-heading br')?.replaceWith(lang==='zh'?'':' ');
@@ -147,7 +147,7 @@
      const detail=one(':scope > .lt-fold',target);
      if(detail)detail.open=true;
    }
-   for(let el=target.parentElement;el;el=el.parentElement)if(el.matches('details.lt-fold'))el.open=true;
+   for(let el=target.parentElement;el;el=el.parentElement)if(el.matches('details.lt-fold,details.lt-route-inspiration'))el.open=true;
  }
  // Video recommendations are injected by the older service scripts.
  function groupVideos(){

@@ -40,6 +40,8 @@ export async function finalizePublicRelease(root, dist) {
   for (const name of files) {
     if (!name.endsWith('.html') || noContactGate.test(name)) continue;
     let html = await fs.readFile(path.join(dist, name), 'utf8');
+    // Pure local compatibility redirects never hand off contact data.
+    if (html.includes('data-compatibility-redirect')) continue;
     if (!html.includes('/assets/contact-gate.js')) {
       html = html.replace('</body>', '<script src="/assets/contact-gate.js"></script></body>');
     }

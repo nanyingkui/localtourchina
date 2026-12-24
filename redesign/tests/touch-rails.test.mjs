@@ -77,7 +77,7 @@ test('Cancelled gestures, pinching, zoomed pages and desktop keep their position
 test('Each storefront ships the gesture handler once and keeps the fare inside its card',()=>{
  const manifest=new Set(JSON.parse(read('public-release-manifest.json')));
  for(const prefix of ['','zh/','en/']){
-  for(const page of ['index.html','free-travel.html','zhangjiajie.html']){
+  for(const page of ['index.html','zhangjiajie.html']){
    const html=read(prefix+page);
    for(const ext of ['css','js']){
     const matches=[...html.matchAll(new RegExp('"/(assets/touch-rails/[a-f0-9]{12}/touch-rails\\.'+ext+')"','g'))];

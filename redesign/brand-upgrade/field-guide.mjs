@@ -72,7 +72,7 @@ export function fieldGallery(lang){
    ${buttons.map(([key,name])=>`<a href="#${key}" data-topic="${key}"${key==='all'?' aria-current="true"':''}>${name}</a>`).join('')}
   </nav>
   ${sections}
-  <div class="lt-field-exits"><a href="${link(lang,'index.html')}">${t('단독 패키지 보기','查看独立小团','Private packages')}</a><a href="${link(lang,'free-travel.html')}">${t('자유여행 준비하기','规划自由行','Plan independent travel')}</a></div>
+  <div class="lt-field-exits"><a href="${link(lang,'index.html')}">${t('단독 패키지 보기','查看独立小团','Private packages')}</a><a href="${link(lang,'independent-travel.html')}">${t('자유여행 준비하기','规划自由行','Plan independent travel')}</a></div>
   ${viewer(lang)}
  </main>`;
 }

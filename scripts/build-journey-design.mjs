@@ -53,7 +53,7 @@ for(const name of [...manifest]){
  if(name.startsWith('care/'))continue;
  const page=name.replace(/^(?:en|zh)\//,'');
  let html=fs.readFileSync(path.join(root,name),'utf8').replace(/<link\b[^>]*data-journey-design[^>]*>/g,'').replace(/<script\b[^>]*data-home-planner-runtime[^>]*><\/script>/g,'');
- if(/http-equiv=["']refresh/i.test(html))continue;
+ if(/http-equiv=["']refresh|data-compatibility-redirect/i.test(html))continue;
  pages.push(name);
  html=html.replace(/<script\b[^>]*data-visitor-flow[^>]*><\/script>/g,'');
  const travel=html.includes('ltc-calm');

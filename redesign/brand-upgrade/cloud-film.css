@@ -1,9 +1,9 @@
 /* Keep typography, links and the static first frame usable independently of playback. */
 body.ltc-wanderlog.ltc-calm main.ed-home.pr-home>.lt-opening{
  position:relative;isolation:isolate;display:grid;place-items:center;width:100%;
- min-height:max(432px,calc(100vh - var(--nav-size,76px)));
- min-height:max(432px,calc(100svh - var(--nav-size,76px)));
- margin:0!important;padding:76px 20px 92px!important;overflow:hidden;
+ min-height:440px;
+ min-height:clamp(360px,62svh,620px);
+ margin:0!important;padding:48px 20px 72px!important;overflow:hidden;
  background:var(--lt-color-ink);color:var(--lt-color-canvas);border:none;text-align:center;
 }
 body.ltc-wanderlog .lt-opening :is(picture,picture img,video),.lt-opening::after{
@@ -30,7 +30,7 @@ html[lang^=zh] body.ltc-wanderlog.ltc-calm main.ed-home .lt-opening-copy h1#clou
 html[lang=en] body.ltc-wanderlog.ltc-calm main.ed-home .lt-opening-copy h1#cloud-title{font-family:Georgia,"Times New Roman",serif!important;font-weight:400!important}
 body.ltc-wanderlog .lt-opening-copy nav[data-travel-mode]{
  width:min(94%,440px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
- gap:16px;margin:clamp(36px,7vh,90px) 0 0;padding:0;
+ gap:16px;margin:32px 0 0;padding:0;
 }
 body.ltc-wanderlog.ltc-calm main.ed-home .lt-opening-copy nav a{
  display:flex!important;align-items:center;justify-content:center;flex-direction:column;gap:5px;
@@ -72,7 +72,7 @@ body.ltc-wanderlog.ltc-calm .lt-mode-intro h2#wl-home-title{font-size:clamp(23px
 @media(max-width:760px){
  body.ltc-wanderlog.ltc-calm main.ed-home.pr-home>.lt-opening{padding-inline:16px!important}
  body.ltc-wanderlog.ltc-calm main.ed-home .lt-opening-copy h1#cloud-title{font-size:clamp(24px,8.05vw,56px)!important}
- body.ltc-wanderlog .lt-opening-copy nav[data-travel-mode]{width:min(100%,450px);gap:10px;margin-top:clamp(36px,9svh,100px)}
+ body.ltc-wanderlog .lt-opening-copy nav[data-travel-mode]{width:min(100%,450px);gap:10px;margin-top:24px}
  body.ltc-wanderlog.ltc-calm main.ed-home .lt-opening-copy nav a{min-height:74px;padding:10px 4px!important}
  body.ltc-wanderlog.ltc-calm .lt-opening-copy nav a span{font-size:17px!important;gap:6px}
  body.ltc-wanderlog.ltc-calm .lt-opening-copy nav a small{font-size:12px!important}

@@ -24,7 +24,7 @@ test('home features three duration choices with distinct scenery and a separate 
       assert.doesNotMatch(card,/data-product-glance|data-route-story/,'new configurations do not inherit old prices or old route identity');
     }
     assert.equal(new Set(photos).size,3,'each duration shows a different real scene');
-    const free=fs.readFileSync(path.join(root,prefix+'free-travel.html'),'utf8');
+    const free=fs.readFileSync(path.join(root,prefix+'services.html'),'utf8');
     assert.doesNotMatch(html,/<section\b[^>]*id="services"/);
     const services=free.match(/<section\b[^>]*id="services"[^>]*>([\s\S]*?)<\/section>/)?.[1];
     assert.ok(services,prefix+' independent travel services stay visible');

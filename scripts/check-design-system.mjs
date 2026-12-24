@@ -29,8 +29,32 @@ assert.ok(ratio(tokens.colors['on-action'],tokens.colors.action)>=3,'Large bold 
 assert.ok(styles.includes('font-size:19px!important;font-weight:700!important'),'Reference coral is restricted to large bold action text');
 assert.ok(styles.includes('prefers-reduced-motion:reduce'));
 assert.doesNotMatch(styles,/animation[^;{}]*\binfinite\b|scroll-snap-type:[^;]*mandatory/);
+// Compatibility URLs intentionally have no application theme or media. Validate
+// their complete navigation boundary before excluding them from UI checks.
+function isSafeCompatibilityRedirect(name,html){
+ if(!html.includes('data-compatibility-redirect'))return false;
+ assert.match(name,/^(?:(?:zh|en)\/)?free-travel\.html$/,'Only the retired service landing may use this compatibility marker.');
+ const target='/'+name.replace(/free-travel\.html$/,'services.html');
+ const expectedCanonical='https://localtourchina.com'+target;
+ const canonicals=[...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)];
+ assert.equal(canonicals.length,1,name+' declares one canonical target');
+ assert.equal(canonicals[0][1],expectedCanonical,name+' canonical stays on the fixed local service destination');
+ assert.match(html,/<meta name="robots" content="noindex,follow">/,name+' is not a duplicate indexed landing');
+ const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
+ assert.equal(scripts.length,1,name+' has only the compatibility navigation script');
+ assert.equal(scripts[0][1],'location.replace('+JSON.stringify(target)+'+location.search+location.hash);',name+' carries queries and fragments only to the fixed local target');
+ const body=html.match(/<body>([\s\S]*?)<\/body>/)?.[1];
+ assert.ok(body,name+' has a visible fallback document');
+ assert.match(body,/<noscript>/,name+' explains navigation without JavaScript');
+ const links=[...body.matchAll(/<a\b[^>]*href="([^"]+)"/g)];
+ assert.equal(links.length,1,name+' offers one unambiguous fallback action');
+ assert.equal(links[0][1],target,name+' fallback uses the same local destination');
+ assert.doesNotMatch(html,/data-journey-design|data-visitor-flow|data-moments-script|data-rail-script|<form|<iframe|<img|<video|<script[^>]+src=|http-equiv=["']refresh/i,name+' remains a lightweight navigation document');
+ return true;
+}
 for(const prefix of ['','zh/','en/'])for(const page of contract.scope){
  const html=read(prefix+page);
+ if(isSafeCompatibilityRedirect(prefix+page,html))continue;
  assert.match(html,/<body[^>]*class="[^"]*\bltc-wanderlog\b/);
  const tokenLink=html.match(/<link data-journey-design[^>]*href="([^"]*tokens.css)"/)?.[1];
  const styleLink=html.match(/<link data-journey-design[^>]*href="([^"]*journey-design.css)"/)?.[1];
@@ -56,6 +80,7 @@ let governedPages=0;
 for(const name of JSON.parse(read('public-release-manifest.json'))){
  if(!name.endsWith('.html') || name==='admin.html'|| /^(?:app\/preview|assets)\//.test(name))continue;
  const html=read(name);
+ if(isSafeCompatibilityRedirect(name,html))continue;
  if(/http-equiv=["']refresh/i.test(html))continue;
  if(name.startsWith('care/')){
   assert.match(html,/<body class="care-page">/, name);

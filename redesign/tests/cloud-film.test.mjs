@@ -32,7 +32,7 @@ for(const prefix of ['','zh/','en/']){
   assert.match(stage,/data-film-toggle aria-label="[^"]+"/);
   assert.match(stage,/fetchpriority="high"/);
   for(const url of filmFiles)assert.ok(stage.includes(url),url);
-  for(const url of ['#package-options','/'+prefix+'free-travel.html','/'+prefix+'scenes.html']){
+  for(const url of ['#package-options','/'+prefix+'services.html','/'+prefix+'scenes.html']){
    assert.ok(stage.includes('href="'+url+'"'),url);
   }
   assert.equal(html.match(/data-opening-script/g).length,1);

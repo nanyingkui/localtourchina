@@ -79,20 +79,23 @@ for (const lang of ['ko','zh','en']) {
     checkStandaloneModule(renderServicesHub(lang), 'service-care', lang);
   });
 
-  test(`${lang} navigation exposes Care once on desktop and mobile alongside four travel categories`, () => {
+  test(`${lang} travel navigation stays focused while the footer retains a separate Care entry`, () => {
     const source = '<!doctype html><html><head><title>Services</title></head><body><main><h1>Services</h1></main></body></html>';
     const rendered = enhanceJourneyNavigation(source, lang === 'ko' ? 'services.html' : `${lang}/services.html`, lang);
-    const all = nodes(rendered), shortcuts = all.filter(node => node.tag === 'a' && classes(node).includes('ltc-nav-care'));
-    assert.equal(shortcuts.length, 2);
+    const all = nodes(rendered);
+    assert.equal(all.filter(node => node.tag === 'a' && node.attrs.href?.startsWith('/care/')).length, 0);
     for (const mode of ['desktop','mobile']) {
       const menu = all.find(node => (mode === 'desktop' ? node.tag === 'nav' : node.tag === 'details') && classes(node).includes('ltc-nav-' + mode));
       assert.ok(menu, mode);
-      const care = shortcuts.filter(node => node.ancestors.includes(menu));
-      assert.equal(care.length, 1, mode + ' has one Care shortcut');
-      checkCareLink(care[0], lang);
-      const travel = all.filter(node => node.tag === 'a' && node.ancestors.includes(menu) && /\/(?:trips|services|independent-travel|reviews)\.html$/.test(node.attrs.href ?? ''));
-      assert.equal(travel.length, 4, 'Care does not replace or duplicate a travel category');
+      const travel = all.filter(node => node.tag === 'a' && node.ancestors.includes(menu) && classes(node).includes('ltc-nav-primary') && (/\/(?:trips|services|independent-travel|reviews)\.html$/.test(node.attrs.href ?? '') || ['#package-options','#range'].includes(node.attrs.href)));
+      assert.equal(travel.length, 4, 'the four travel tasks stay directly reachable');
     }
+    const page = nodes(read((lang==='ko'?'':lang+'/')+'index.html'));
+    const footer = page.find(node => node.tag==='footer' && classes(node).includes('calm-global-footer'));
+    assert.ok(footer,'the real public footer is available');
+    const care = page.filter(node=>node.tag==='a' && node.ancestors.includes(footer) && node.attrs.href?.startsWith('/care/'));
+    assert.equal(care.length,1,'the footer has one independent Care entry');
+    checkCareLink(care[0],lang);
   });
 }
 
@@ -142,11 +145,12 @@ function clickRuntime(careAttrs) {
 }
 
 test('real shared click handlers leave every Care entry untracked and travel drafts unchanged', () => {
-  const publicHeader = enhanceJourneyNavigation('<html><body><main><h1>Services</h1></main></body></html>', 'services.html', 'ko');
+  const publicPage = nodes(read('index.html'));
+  const publicFooter = publicPage.find(node=>node.tag==='footer' && classes(node).includes('calm-global-footer'));
   const entries = [
     checkStandaloneModule(home('ko'), 'local-tour-care', 'ko'),
     checkStandaloneModule(renderServicesHub('ko'), 'service-care', 'ko'),
-    ...nodes(publicHeader).filter(node => node.tag === 'a' && classes(node).includes('ltc-nav-care')),
+    ...publicPage.filter(node=>node.tag==='a' && node.ancestors.includes(publicFooter) && node.attrs.href?.startsWith('/care/')),
   ];
   for (const entry of entries) {
     const runtime = clickRuntime(entry.attrs), sessionBefore = JSON.stringify([...runtime.session]), localBefore = JSON.stringify([...runtime.local]);

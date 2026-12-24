@@ -52,7 +52,7 @@ for(const lang of ['ko','zh','en']){
     const options=serviceOptions(lang);
     assert.equal(options.length,6);
     assert.equal(new Set(options.map(o=>o.href)).size,6);
-    assert.match(html,{ko:/부분 자유여행/,zh:/部分自由行/,en:/Local help for your independent trip/}[lang]);
+    assert.match(html,{ko:/가이드·차량·입장권/,zh:/导游、用车、门票/,en:/Guides, transport and tickets/}[lang]);
     for(const {href,label,shortLabel,note} of options){
       assert.ok(shortLabel&&label&&note);
       assert.ok(html.includes('href="'+href+'"'));

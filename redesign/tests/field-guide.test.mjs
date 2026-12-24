@@ -51,7 +51,7 @@ for(const lang of ['ko','zh','en']){
    assert.ok(html.includes('srcset="'+p.srcset+'"'),id);
   }
  });
- test(lang+' visual sections cover every scene on travel pages outside the gallery',()=>{
+ test(lang+' visual sections preserve the remaining scene coverage outside the gallery',()=>{
   const seen=new Set();
   let count=0;
   for(const path of pages.filter(name=>base?name.startsWith(base):!/^(en|zh)\//.test(name))){
@@ -67,7 +67,9 @@ for(const lang of ['ko','zh','en']){
    list.forEach(key=>seen.add(key));
    count++;
   }
-  assert.equal(count,18);
-  assert.deepEqual(seen,ids);
+  assert.equal(count,17);
+  // H05 appeared only on the retired free-travel landing. It remains in the
+  // complete gallery above; do not add unrelated Sanya imagery to service tasks.
+  assert.deepEqual(seen,new Set([...ids].filter(id=>id!=='H05')));
  });
 }
