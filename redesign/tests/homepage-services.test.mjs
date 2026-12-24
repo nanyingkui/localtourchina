@@ -41,10 +41,10 @@ for (const lang of ['ko','zh','en']) {
   const service=html.slice(html.indexOf('id="service-entry"'),html.indexOf('id="travel-information"'));
   assert.equal((service.match(/class="intent-card"/g)||[]).length,6);
   const prefix=lang==='ko'?'':'/'+lang;
-  for(const page of ['multi-booking.html?category=ticket','multi-booking.html?category=vehicle','multi-booking.html?category=guide','multi-booking.html?category=daytour','private-tour.html?mode=custom','online-guide.html']) assert.ok(service.includes(`href="${prefix}/${page}"`),page);
+  for(const page of ['products.html?category=ticket','products.html?category=vehicle','products.html?category=guide','products.html?category=daytour','private-tour.html?mode=custom','online-guide.html']) assert.ok(service.includes(`href="${prefix}/${page}"`),page);
   assert.ok(html.indexOf('id="service-entry"')>html.indexOf('class="trip-catalog'));
   assert.equal((html.match(/class="trip-catalog-card"/g)||[]).length,6);
-  assert.ok(service.includes('multi-booking.html'));
+  assert.ok(service.includes('products.html'));
  });
  test(`${lang}: Hainan distinguishes inquiry-only services and keeps destination context`,()=>{
   const html=render(lang,'hainan');
@@ -83,7 +83,7 @@ test('homepage starts with one recommended route, a qualified budget and optiona
   assert.ok(!home.includes('class="rounded-package"'));
   assert.ok(!home.includes('class="trip-price"'));
   const guides=home.slice(home.indexOf('class="hub-guide-grid"'),home.indexOf('class="hub-scenery"'));
-  assert.ok(!guides.includes('multi-booking.html'));
+  assert.ok(!guides.includes('products.html'));
   assert.ok(!guides.includes('tickets.html'));
   assert.doesNotMatch(home,/hub-weather|weather-widget|home-weather/);
   assert.match(home,/yuanjiajie-day.webp/);

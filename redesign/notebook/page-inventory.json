@@ -21,7 +21,7 @@
   },
   {
     "path": "booking.html",
-    "kind": "inquiry"
+    "kind": "redirect"
   },
   {
     "path": "care/index.html",
@@ -89,7 +89,7 @@
   },
   {
     "path": "en/booking.html",
-    "kind": "inquiry"
+    "kind": "redirect"
   },
   {
     "path": "en/company.html",
@@ -113,7 +113,7 @@
   },
   {
     "path": "en/free-travel.html",
-    "kind": "travel"
+    "kind": "redirect"
   },
   {
     "path": "en/independent-city.html",
@@ -141,7 +141,7 @@
   },
   {
     "path": "en/multi-booking.html",
-    "kind": "inquiry"
+    "kind": "redirect"
   },
   {
     "path": "en/online-guide.html",
@@ -333,7 +333,7 @@
   },
   {
     "path": "free-travel.html",
-    "kind": "travel"
+    "kind": "redirect"
   },
   {
     "path": "independent-city.html",
@@ -365,7 +365,7 @@
   },
   {
     "path": "multi-booking.html",
-    "kind": "inquiry"
+    "kind": "redirect"
   },
   {
     "path": "online-guide.html",
@@ -437,7 +437,7 @@
   },
   {
     "path": "sanya-catalog.html",
-    "kind": "travel"
+    "kind": "redirect"
   },
   {
     "path": "scenes.html",
@@ -521,7 +521,7 @@
   },
   {
     "path": "zh/booking.html",
-    "kind": "inquiry"
+    "kind": "redirect"
   },
   {
     "path": "zh/company.html",
@@ -553,7 +553,7 @@
   },
   {
     "path": "zh/free-travel.html",
-    "kind": "travel"
+    "kind": "redirect"
   },
   {
     "path": "zh/independent-city.html",
@@ -581,7 +581,7 @@
   },
   {
     "path": "zh/multi-booking.html",
-    "kind": "inquiry"
+    "kind": "redirect"
   },
   {
     "path": "zh/online-guide.html",

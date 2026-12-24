@@ -19,6 +19,7 @@ export function serviceAlternates(file) {
 // Compatibility copies inherit the original document head. Keep their
 // redirect scripts and form handlers, without claiming a translated page.
 export function aliasMetadata(name,html) {
+ if(html.includes('data-compatibility-redirect'))return html;
  const page=name.replace(/^(zh|en)\//,'');
  const redirect=/^(?:booking|multi-booking|sanya-catalog)\.html$/.test(page)
    && /location\.replace\(["'][^"']*products\.html/i.test(html);

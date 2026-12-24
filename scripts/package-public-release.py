@@ -12,7 +12,7 @@ files.extend(support_pages)
 measurement_id = 'G-232N1VVFP5'
 head = re.compile(rb'</head\s*>', re.IGNORECASE)
 title = re.compile(rb'<title(?:\s[^>]*)?>', re.IGNORECASE)
-redirect = re.compile(rb'<meta\s+http-equiv=["\']refresh["\']', re.IGNORECASE)
+redirect = re.compile(rb'<meta\s+http-equiv=["\']refresh["\']|\bdata-compatibility-redirect\b', re.IGNORECASE)
 analytics = rf"""<script async src="https://www.googletagmanager.com/gtag/js?id={measurement_id}"></script>
 <script>
 window.dataLayer = window.dataLayer || [];

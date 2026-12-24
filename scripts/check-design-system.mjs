@@ -33,8 +33,10 @@ assert.doesNotMatch(styles,/animation[^;{}]*\binfinite\b|scroll-snap-type:[^;]*m
 // their complete navigation boundary before excluding them from UI checks.
 function isSafeCompatibilityRedirect(name,html){
  if(!html.includes('data-compatibility-redirect'))return false;
- assert.match(name,/^(?:(?:zh|en)\/)?free-travel\.html$/,'Only the retired service landing may use this compatibility marker.');
- const target='/'+name.replace(/free-travel\.html$/,'services.html');
+ assert.match(name,/^(?:(?:(?:zh|en)\/)?(?:free-travel|booking|multi-booking)\.html|sanya-catalog\.html)$/,'Only explicitly retired service/catalogue pages may use this compatibility marker.');
+ const target='/'+name.replace(/free-travel\.html$/,'services.html').replace(/(?:booking|multi-booking|sanya-catalog)\.html$/,'products.html');
+ const defaultHash=name==='sanya-catalog.html'?'#sanya':'';
+ const fragment=defaultHash?'(location.hash||'+JSON.stringify(defaultHash)+')':'location.hash';
  const expectedCanonical='https://localtourchina.com'+target;
  const canonicals=[...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)];
  assert.equal(canonicals.length,1,name+' declares one canonical target');
@@ -42,13 +44,13 @@ function isSafeCompatibilityRedirect(name,html){
  assert.match(html,/<meta name="robots" content="noindex,follow">/,name+' is not a duplicate indexed landing');
  const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
  assert.equal(scripts.length,1,name+' has only the compatibility navigation script');
- assert.equal(scripts[0][1],'location.replace('+JSON.stringify(target)+'+location.search+location.hash);',name+' carries queries and fragments only to the fixed local target');
+ assert.equal(scripts[0][1],'location.replace('+JSON.stringify(target)+'+location.search+'+fragment+');',name+' carries queries and fragments only to the fixed local target');
  const body=html.match(/<body>([\s\S]*?)<\/body>/)?.[1];
  assert.ok(body,name+' has a visible fallback document');
  assert.match(body,/<noscript>/,name+' explains navigation without JavaScript');
  const links=[...body.matchAll(/<a\b[^>]*href="([^"]+)"/g)];
  assert.equal(links.length,1,name+' offers one unambiguous fallback action');
- assert.equal(links[0][1],target,name+' fallback uses the same local destination');
+ assert.equal(links[0][1],target+defaultHash,name+' fallback uses the same local destination');
  assert.doesNotMatch(html,/data-journey-design|data-visitor-flow|data-moments-script|data-rail-script|<form|<iframe|<img|<video|<script[^>]+src=|http-equiv=["']refresh/i,name+' remains a lightweight navigation document');
  return true;
 }

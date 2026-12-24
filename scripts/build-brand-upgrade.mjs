@@ -118,7 +118,7 @@ for(const lang of languages){
 
 for(const name of [...manifest]){
  if(!name.endsWith('.html')||/^(?:admin|app\/|travel-planner\/)|(?:^|\/)(?:account|login|status|inquiry-status|configure|legacy-flow)\.html/.test(name))continue;
- let html=read(name);if(/http-equiv=["']refresh/i.test(html))continue;
+ let html=read(name);if(html.includes('data-compatibility-redirect')||/http-equiv=["']refresh/i.test(html))continue;
  html=html.replace(/<link\b[^>]*data-editorial-style[^>]*>/g,'').replace(/<script\b[^>]*data-editorial-runtime[^>]*><\/script>/g,'');
  html=html.replace(/<body\b([^>]*)>/,(all,attrs)=>/class="/.test(attrs)?'<body'+attrs.replace(/class="([^"]*)"/,(_,v)=>'class="'+[...new Set((v+' ed-public').split(/\s+/))].join(' ')+'"')+'>':'<body class="ed-public"'+attrs+'>');
  const isHome=/^(?:zh\/|en\/)?index\.html$/.test(name);

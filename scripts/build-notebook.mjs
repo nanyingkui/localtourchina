@@ -81,7 +81,7 @@ const catalogNote={
 for(const lang of ['ko','zh','en']){
  const extraPaths=new Set(Object.values(catalog).map(r=>r.paths?.[lang]).filter(Boolean));
  extraPaths.add('/'+(lang==='ko'?'':lang+'/')+'products.html');
- for(const url of extraPaths){const relative=url.replace(/^\//,'');const target=path.join(root,relative);if(!fs.existsSync(target))continue;let html=read(target);if(html.includes('data-notebook-release')||html.includes('http-equiv="refresh"'))continue;
+ for(const url of extraPaths){const relative=url.replace(/^\//,'');const target=path.join(root,relative);if(!fs.existsSync(target))continue;let html=read(target);if(html.includes('data-notebook-release')||html.includes('data-compatibility-redirect')||html.includes('http-equiv="refresh"'))continue;
  html=html.replace(/<link[^>]*data-notebook-catalog[^>]*>/g,'').replace(/<aside class="notebook-product-note"[\s\S]*?<\/aside>/g,'').replace(/<img class="catalog-brand-mark"[^>]*>/g,'');
  html=html.replace(/<body([^>]*)>/,(all,attrs)=>{if(/class="/.test(attrs))return '<body'+attrs.replace(/class="([^"]*)"/,(_,v)=>'class="'+[...new Set((v+' catalog-notebook').split(/\s+/))].join(' ')+'"')+'>';return '<body class="catalog-notebook"'+attrs+'>';});
  html=html.replace('</head>',`<link data-notebook-catalog rel="stylesheet" href="${base}catalog-notebook.css"></head>`);
@@ -98,7 +98,7 @@ for(const name of new Set([...manifest,...added])){
  if(!name.endsWith('.html'))continue;
  const local=preview&&fs.existsSync(path.join(preview,name))?path.join(preview,name):path.join(root,name);
  if(!fs.existsSync(local))throw Error('Missing public page: '+name);
- let html=read(local);const redirect=/http-equiv=["']refresh/i.test(html);
+ let html=read(local);const redirect=html.includes('data-compatibility-redirect')||/http-equiv=["']refresh/i.test(html);
  inventory.push({path:name,kind:redirect?'redirect':/admin|app\//.test(name)?'operate':/consult|booking|status|configure/.test(name)?'inquiry':/travel-|privacy|company|reviews|food-map/.test(name)?'read':'travel'});
  if(redirect)continue;
  html=html.replace(/<link[^>]*data-notebook-white[^>]*>/g,'').replace(/<script[^>]*data-notebook-white[^>]*><\/script>/g,'');
