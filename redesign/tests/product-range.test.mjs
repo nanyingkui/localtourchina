@@ -4,9 +4,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {DURATION_IDS,TIER_IDS,getPlan} from '../brand-upgrade/product-range-data.mjs';
-import {rangePayload,inquiryHref,renderRange,renderSelectDetail} from '../brand-upgrade/product-range.mjs';
+import {guideRate} from '../brand-upgrade/service-rate-labels.mjs';
+import {rangePayload,inquiryHref,renderRange,renderSelectDetail,renderSelectedPlan} from '../brand-upgrade/product-range.mjs';
 const root=path.resolve(import.meta.dirname,'../..');
 const runtime=fs.readFileSync(path.join(root,'redesign/brand-upgrade/product-range.js'),'utf8');
+const standardRates={
+ classic: {3:[95,89,79,81,76,74,72],4:[119,111,89,93,89,86,83],5:[146,134,105,111,106,103,99]},
+ select: {3:[101,97,84,85,81,79,76],4:[126,116,96,99,94,91,89],5:[156,141,114,118,111,108,105]},
+ premium: {3:[115,112,97,97,94,90,88],4:[145,132,112,114,109,106,103],5:[181,162,134,136,130,126,122]},
+};
 const contextKey='ltc-product-range-context-v1';
 const preferenceKey='ltc-private-tour-preferences-v1';
 
@@ -18,27 +24,29 @@ for(const lang of ['ko','zh','en']){
    assert.equal(p.itinerary.length,n+1);
    assert.deepEqual(p.itinerary.map(d=>d.day),Array.from({length:n+1},(_,i)=>i+1));
    assert.equal(p.hotelNights,n);assert.equal(p.showCount,1);
+   assert.deepEqual(Object.keys(p.price), ['2','3','4','5','6','7','8','9','10']);
+   assert.deepEqual([2,3,4,5,6,8,10].map(count => p.price[count]/10000), standardRates[tier][n]);
+   for(let a=3;a<=10;a++){
+    if(a!==5)assert.ok(p.price[a]<=p.price[a-1]);
+    assert.ok(p.price[a]*a>p.price[a-1]*(a-1));
+    if(a>5 && a%2)assert.equal(p.price[a],p.price[a-1]);
+   }
+   const detail=renderSelectedPlan(lang,n,tier);
+   assert.ok(detail.includes(p.display.fiveGuestNote));
+   assert.ok(detail.includes((p.price[5]*5).toLocaleString('en-US')));
+   assert.doesNotMatch(detail,/4–5명|4–5人|4–5 guests/);
    if (tier === 'classic') {
-    const expectedRates = {3:[890000,790000,760000,740000,720000],4:[1050000,890000,870000,850000,830000],5:[1280000,1050000,1030000,1010000,980000]};
-    assert.deepEqual(Object.keys(p.price), ['2','3','4','5','6','7','8','9','10']);
-    assert.deepEqual([2,4,6,8,10].map(count => p.price[count]), expectedRates[n]);
-    for (const odd of [3,5,7,9]) {
-     assert.equal(p.price[odd], p.price[odd - 1]);
-     assert.ok(p.inquiryText.includes(`${odd - 1}–${odd}`));
-    }
+    assert.doesNotMatch(p.classic.rateLines.join(' '),/2–3/);
+    assert.equal(p.classic.rateLines.length,7);
+    assert.doesNotMatch(p.classic.rateLines.join(' '),/4–5/);
+    assert.ok(p.classic.rateLines[3].includes((p.price[5]*5).toLocaleString('en-US')));
+    for (const odd of [7,9]) assert.ok(p.inquiryText.includes(`${odd-1}–${odd}`));
     assert.match(p.classic.inclusions.join(' '), /VIP/);
     assert.ok(p.inquiryText.includes(p.classic.rateLines[4]));
     assert.ok(p.inquiryText.includes(p.classic.senior));
     assert.match(p.classic.senior, /60/);
     assert.match(p.classic.senior, /귀국 전 마지막|回国前行程安排的最后一餐|last included meal/);
     assert.doesNotMatch(p.classic.senior, /할인|减[58]万|save KRW/);
-   } else {
-    const expected = tier==='select'
-      ? {3:[97,84,81,79,76],4:[116,96,94,91,89],5:[142,114,111,108,105]}
-      : {3:[113,97,94,90,88],4:[138,113,109,106,103],5:[171,135,130,126,122]};
-    assert.deepEqual(Object.keys(p.price),['2','3','4','5','6','7','8','9','10']);
-    assert.deepEqual([2,4,6,8,10].map(size=>p.price[size]/10000),expected[n]);
-    for(const odd of [3,5,7,9])assert.equal(p.price[odd],p.price[odd-1]);
    }
    assert.equal(p.status,'quote-required');
    assert.equal(p.mealUpgrades,tier==='classic'?0:tier==='select'?n-1:'all');
@@ -71,7 +79,8 @@ for(const lang of ['ko','zh','en']){
   assert.equal((range.match(/data-plan-duration=/g)||[]).length,3);
   assert.equal((range.match(/data-plan-tier=/g)||[]).length,3);
   assert.match(range,/zhangjiajie-other-trips\.html/);
-  assert.doesNotMatch(range,/data-product-price|data-product-glance|experience45|₩[\d,]+/);
+  assert.ok(range.includes(guideRate(lang)));
+  assert.doesNotMatch(range.replace(guideRate(lang),''),/data-product-price|data-product-glance|experience45|₩[\d,]+/);
   assert.match(detail,/planNights=4&planTier=select/);
   assert.match(detail,/id="select-meals"/);
   assert.match(detail,/vehicle-nine-interior/);
@@ -254,7 +263,16 @@ test('a child changes the displayed price and outgoing quote to an adult subtota
 test('only the selected Classic price reaches the review, never another party’s rate',()=>{
  const c=consultation({query:'?trip=custom&planNights=3&planTier=classic&partySize=2'});
  c.submit();
- assert.match(c.message.value,/1인 89만 원 · 일행 합계 178만 원/);
+ assert.match(c.message.value,/1인 95만 원 · 일행 합계 190만 원/);
  assert.doesNotMatch(c.message.value,/4–5명|79만 원/);
  assert.equal(c.field.value,'');
+});
+
+test('alternate route requests never carry a price for the standard route',()=>{
+ for (const [nights,route] of [[4,'furong'],[5,'scenery']]) {
+  const c=consultation({query:'?trip=custom&planNights='+nights+'&planTier=classic&partySize=2&route='+route});
+  c.submit();
+  assert.doesNotMatch(c.chosen.innerHTML+c.message.value,/만 원|₩/);
+  assert.match(c.message.value,/부용진/);
+ }
 });

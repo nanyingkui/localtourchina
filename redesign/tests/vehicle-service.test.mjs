@@ -1,6 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import{referenceQuote,resolveReferenceQuote,canonicalItem,conditionText,formatReferenceQuote}from '../src/selections/catalog-config.mjs';
 const catalog=JSON.parse(fs.readFileSync(new URL('../../catalog-site/catalog.json',import.meta.url))),fixtures=JSON.parse(fs.readFileSync(new URL('./transport-public-fixtures.json',import.meta.url)));
+// Exercise the current display rules with the historical fixture shape. Raw
+// pre-revision-9 pair responses are checked separately in day-tour-transport.
+fixtures['forest-shared'].response.quote.pricingRevision=9;
 test('all new day and transfer quotes are server-only, preserve exact product and conditions',async()=>{
 for(const f of Object.values(fixtures))if(f.response.quote)f.response.quote.expiresOn='2099-01-01';const original=globalThis.fetch;try{for(const [id,f] of Object.entries(fixtures)){const r=catalog[f.request.productId];assert.equal(referenceQuote(r,f.request.conditions),null);let submitted;globalThis.fetch=async(url,o)=>{assert.equal(url,'/api/transport/quote');submitted=JSON.parse(o.body);return new Response(JSON.stringify(f.response));};const q=await resolveReferenceQuote(r,f.request.conditions);assert.deepEqual(submitted,f.request);assert.deepEqual(q,{...f.response,quote:{...f.response.quote,conditions:f.request.conditions}});for(const lang of ['ko','zh','en']){const display=formatReferenceQuote(q.quote,lang);assert.ok(display);const item=canonicalItem(r,lang,f.request.conditions,display);assert.equal(item.id,'product:'+r.id);assert.deepEqual(item.conditions,f.request.conditions);assert.doesNotMatch(JSON.stringify(item),/"costs"|"profit"|"margin"|"reserve"|"fees"/);}}}finally{globalThis.fetch=original;}});
 test('cross-zone, 9/14-seat, return time and service identity survive inquiry formatting',()=>{

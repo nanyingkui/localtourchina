@@ -12,6 +12,12 @@ export function validateTransport(r,old=r){
  if(Object.keys(r.routes).sort().join()!==Object.keys(old.routes).sort().join())throw Error('Keep routes');
  for(const [key,v] of Object.entries(r.routes)){if(v.id!==key)throw Error('Invalid route');for(const k of ['car9','car14'])num(v.rates[k],.01);if(JSON.stringify({...v,rates:undefined})!==JSON.stringify({...old.routes[key],rates:undefined}))throw Error('Keep route scope');}
  for(const id of TOURS){if(!r.tour_costs[id])throw Error('Missing costs');for(const v of Object.values(r.tour_costs[id]))num(v);}
+ // An older admin form must not silently discard the separate small-party basis.
+ if(old.pair_day&&!r.pair_day)throw Error('Missing pair rules');
+ if(r.pair_day){
+  for(const key of ['lunch','local_transport','canyon_bundle'])num(r.pair_day[key],.01);
+  for(const id of TOURS)num(r.tour_costs[id]['午餐']);
+ }
  for(const v of Object.values(r.overrides||{}))num(v,1);for(const k of ['city','wulingyuan'])num(r.shared_furong[k],.01);
  if(old.listed_tariffs&&!r.listed_tariffs)throw Error('Keep approved tariffs');
  for(const [key,t] of Object.entries(r.listed_tariffs||{})){const [route,period,car]=key.split('|');if(!r.routes[route]||!['day','overnight'].includes(period)||!['car9','car14','shared'].includes(car))throw Error('Invalid tariff');num(t.krw,1000);if(t.krw%1000)throw Error('Invalid tariff increment');num(t.minimum_profit,0);num(t.margin_floor,0,.6);}
@@ -25,7 +31,22 @@ export function transportMatrix(r,c){
  for(let n=guided?2:1;n<=(shared?8:(c.maxParty||30));n++){
   const guides=guided?Math.ceil(n/12):0;let [vehicles,car]=fleet(r,route,n,guides,vehicle),count=Object.values(vehicles).reduce((a,b)=>a+b,0),parts={'车辆':car};
   if(shared){if(!route.startsWith('furong-'))throw Error('Not a shared-seat route');parts={'拼车座位':route.split('-').filter(x=>['city','wulingyuan'].includes(x)).reduce((a,z)=>a+r.shared_furong[z],0)*n};vehicles={};count=0;}
-  if(guided){for(const [k,v] of Object.entries(r.tour_costs[r.routes[route].product_id]))parts[k]=v*n;parts['导游人工']=(n<=6?r.guide_small:r.guide_large)*guides;parts['导游餐补']=r.guide_meal*guides;}
+  if(guided){
+   const tour=r.routes[route].product_id;
+   const pair=n===2&&vehicle!=='car14'&&r.pair_day;
+   // The canyon driver-guide is one all-in service. Do not add a second
+   // guide, car or allowance. A separately requested larger van is distinct.
+   if(pair&&tour==='canyon')parts={'司兼导含车':pair.canyon_bundle};
+   else {
+    if(pair){
+     const local=route==='tianmen-city-city'||route==='forest-city-city'||route==='forest-wulingyuan-wulingyuan';
+     parts={'行程交通':local?pair.local_transport:Math.max(car,pair.local_transport)};
+    }
+    parts['导游人工']=(n<=6?r.guide_small:r.guide_large)*guides;
+    parts['导游餐补']=r.guide_meal*guides;
+   }
+   for(const [k,v] of Object.entries(r.tour_costs[tour]))parts[k]=(pair&&k==='午餐'?pair.lunch:v)*n;
+  }
   if(overnight){parts['隔日回程补费']=count*r.fenghuang_next_day;parts['司机住宿']=count*r.driver_other;}
   const direct=Object.values(parts).reduce((a,b)=>a+b,0),reserve=direct*r.reserve,unitN=guided||shared?n:1,floor=(direct+reserve)/(1-r.fees-r.margin_floor);
   let target=(direct+reserve)/(1-r.fees-r.target_margin);if(guided&&previous!==null)target=Math.max(target,(direct+reserve+previous+r.growth_floor)/(1-r.fees));

@@ -19,7 +19,7 @@ const profiles = {
   vehicle: {
     title: copy('좌석과 실내', '座椅与内部空间', 'Seats and space.'),
     scenes: [
-      scene('vehicle-nine-interior', copy('전용차량 실내 참고. 실제 차종은 예약 전에 확인해요.', '车辆内部参考，实际车型在预订前确认。', 'Reference vehicle interior. Confirm the actual vehicle before booking.')),
+      scene('vehicle-nine-interior', copy('차량 실내 참고 사진입니다. 실제 이동 방법은 예약 전에 확인해요.', '车辆内部参考，实际交通方式在预订前确认。', 'Sample vehicle interior. Confirm transport before booking.')),
       scene('vehicle-fourteen-interior', copy('여러 줄의 독립 좌석이 있는 차량 내부 참고.', '多排独立座椅的车厢参考。', 'Reference interior with rows of individual seats.')),
     ],
   },

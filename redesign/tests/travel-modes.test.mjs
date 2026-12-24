@@ -17,14 +17,20 @@ for(const [lang,prefix] of [['ko',''],['zh','zh/'],['en','en/']]){
 
   for(const file of ['index','trips']){
    const section=main(prefix+file+'.html');
-   // A single collapsed exit for guests with accommodation. Keep all
-   // standalone services and their controls off the main package surface.
+   // Couples get direct day-tour and guide links. Other guests keep the
+   // collapsed exit. Service calculators still live on their own pages.
+   const duo=section.match(/<div class="lt-duo" data-duo hidden>[\s\S]*?(?=<p class="lt-quote-help")/)?.[0];
+   assert.ok(duo);
+   assert.deepEqual([...duo.matchAll(/href="([^"]+)"/g)].map(m=>m[1].replaceAll('&amp;','&')),[
+    ...[1,2,3].map(days=>'/'+prefix+'day-tours.html?partySize=2&days='+days+'#two-days'),
+    '/'+prefix+(lang==='ko'?'korean-guide.html?partySize=2#service-config':'local-guide.html?partySize=2#quote'),
+   ]);
    const exit=section.match(/<details class="lt-split-choice">[\s\S]*?<\/details>/)?.[0];
    assert.ok(exit);
    assert.deepEqual([...exit.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),[
     '/'+prefix+'day-tours.html#two-days','/'+prefix+'tickets.html#'+(lang==='en'?'inquiry':'reservation')
    ]);
-   assert.doesNotMatch(section.replace(exit,''),/href="[^"]*\/(?:products|day-tours|day-charter|airport-transfer|korean-guide|online-guide|local-guide|tickets|independent-travel)\.html/);
+   assert.doesNotMatch(section.replace(exit,'').replace(duo,''),/href="[^"]*\/(?:products|day-tours|day-charter|airport-transfer|korean-guide|online-guide|local-guide|tickets|independent-travel)\.html/);
    assert.equal((section.match(/data-fare-tier="/g)||[]).length,9);
   }
   for(const file of ['free-travel','independent-travel','services','day-tours']){

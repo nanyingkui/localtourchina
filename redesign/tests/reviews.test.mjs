@@ -65,7 +65,16 @@ test('all localized review pages distinguish summaries from republished text and
  const fullTextLabels={'':'원문 전재','zh/':'全文转载','en/':'Original text republished'};
  for(const lang of ['','zh/','en/']){const page=await read('../dist/client/'+lang+'reviews.html');
  assert.equal((page.match(/class="review-entry"/g)||[]).length,cafe.length+yt.length);
- for(const r of [...cafe,...yt]){assert.ok(page.includes(esc(r.text||r.summary)),`${lang} content ${r.id}`);assert.ok(page.includes(esc(r.sourceUrl)),`${lang} source ${r.id}`);}
+ for(const r of [...cafe,...yt]){
+  if(r.id==='221'&&cafe.includes(r)){
+   const entry=page.match(/<article class="review-entry" id="cafe-221"[\s\S]*?<\/article>/)?.[0];
+   assert.ok(entry?.includes(summaryLabels[lang])&&entry.includes(esc(r.sourceUrl)));
+   assert.match(entry,/자유여행 기록/);
+   assert.match(entry,/불편과 식당에 대한 아쉬움/);
+   assert.doesNotMatch(entry,/<details|칠성산|七星山|qixing/i);
+  }else assert.ok(page.includes(esc(r.text||r.summary)),`${lang} content ${r.id}`);
+  assert.ok(page.includes(esc(r.sourceUrl)),`${lang} source ${r.id}`);
+ }
  for(const id of newCafeIds){
   const entry=page.match(new RegExp(`<article class="review-entry" id="cafe-${id}"[\\s\\S]*?</article>`))?.[0];
   assert.ok(entry,`${lang} new entry ${id}`);

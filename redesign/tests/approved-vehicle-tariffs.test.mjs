@@ -6,6 +6,24 @@ import {transportMatrix} from '../../supabase/functions/ltc-runtime/pricing.mjs'
 import {transportDisplay} from '../src/selections/transport-quote.mjs';
 
 const rules=()=>({routes:{'forest-city-city':{product_id:'forest',rates:{car9:100,car14:160}}},fees:.03,reserve:.08,target_margin:.3,margin_floor:.25,profit_floor:0,growth_floor:100,fx:{rates:{CNY:.005}},guide_small:100,guide_large:120,guide_meal:0,tour_costs:{forest:{tickets:10}},listed_tariffs:{'forest-city-city|day|car9':{krw:40000,minimum_profit:50,margin_floor:.15},'forest-city-city|day|car14':{krw:60000,minimum_profit:80,margin_floor:.15}}});
+test('two guests use one combined driver-guide or local rides, without changing charters or larger parties',()=>{
+ // Use a non-binding growth floor for this small synthetic cost fixture.
+ const r={...rules(),growth_floor:1};
+ r.tour_costs.forest['午餐']=12;
+ r.guide_meal=4;
+ r.routes['canyon-city-city']={product_id:'canyon',rates:{car9:150,car14:185}};
+ r.tour_costs.canyon={tickets:14,'午餐':12};
+ const changed={...r,pair_day:{lunch:9,local_transport:56,canyon_bundle:176}};
+ for(const vehicle of ['auto','car9','car14'])for(const route of Object.keys(r.routes)){
+  const c={vehicle,route,guided:true,maxParty:7};
+  const old=transportMatrix(r,c),rows=transportMatrix(changed,c);
+  assert.deepEqual(rows.slice(1),old.slice(1));
+  if(vehicle==='car14')assert.deepEqual(rows,old);
+  else if(route.startsWith('canyon'))assert.equal(rows[0].direct,176+2*(14+9));
+  else assert.equal(rows[0].direct,56+100+4+2*(10+9));
+  if(route.startsWith('forest'))assert.deepEqual(transportMatrix(changed,{...c,guided:false}),transportMatrix(r,{...c,guided:false}));
+ }
+});
 test('approved whole-vehicle tariff scales with vehicle count and retains fixed KRW under FX movement',()=>{
  const r=rules();for(const fx of [.005,.0051]){r.fx.rates.CNY=fx;for(const [vehicle,seats,rate]of [['car9',8,40000],['car14',13,60000]])for(const party of [1,8,9,13,14,30,99]){const row=transportMatrix(r,{route:'forest-city-city',vehicle,maxParty:party}).at(-1);assert.equal(row.totalKRW,Math.ceil(party/seats)*rate);assert.equal(row.safe,true);}}
 });

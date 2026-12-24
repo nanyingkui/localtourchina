@@ -42,7 +42,6 @@ def scenic_for(text):
 SCENE_NAMES = {
     'furong': r'부용진|芙蓉镇|Furong',
     'fenghuang': r'봉황(?:고성)?|퉈장|凤凰|沱江|Fenghuang|Tuo River',
-    'qixing': r'칠성산|七星山|Qixing Mountain',
     'huangshi': r'황석채|黄石寨|Huangshizhai',
     'goldenwhip': r'금편계|金鞭溪|Golden Whip Stream',
     'yuanjiajie': r'원가계|袁家界|Yuanjiajie',

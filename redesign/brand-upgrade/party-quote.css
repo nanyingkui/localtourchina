@@ -17,6 +17,17 @@
 .ltc-calm :is(.lt-price-scope,.lt-plan-terms) dt{font-weight:700}
 .ltc-calm :is(.lt-price-scope,.lt-plan-terms) dd{margin:0}
 .ltc-calm .lt-split-choice{margin-top:8px;border-top:1px solid var(--lt-color-line)}
+.ltc-wanderlog .lt-duo[hidden]{display:none}
+.ltc-wanderlog .lt-duo:not([hidden]){display:grid;gap:6px;text-align:start;color:var(--lt-color-ink);font-size:16px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.ltc-wanderlog .lt-duo-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
+.ltc-wanderlog .lt-duo a{display:flex;justify-content:center;align-items:center;min-height:48px;text-align:center;text-decoration:none;color:var(--lt-color-ink);border-radius:var(--lt-radius-control);padding:9px 4px;gap:3px}
+.ltc-wanderlog .lt-duo-days a{flex-direction:column;background:var(--lt-color-surface);border:1px solid var(--lt-color-line)}
+.ltc-wanderlog .lt-duo-days a[data-duo-days="2"]{background:var(--lt-color-accent-surface);border-color:var(--lt-color-action-compact)}
+.ltc-wanderlog .lt-duo a:hover,.ltc-wanderlog .lt-duo a:focus-visible{outline:2px solid var(--lt-color-accent-text);outline-offset:1px}
+.ltc-wanderlog .lt-duo a span{font-size:13px;line-height:1.4}
+.ltc-wanderlog .lt-duo a.lt-duo-guide{flex-wrap:wrap;gap:4px 12px;border:1px solid var(--lt-color-line)}
+.ltc-wanderlog .lt-duo-guide b,.ltc-wanderlog .lt-duo-days a[data-duo-days="2"] b{color:var(--lt-color-accent-text)}
+.ltc-wanderlog .lt-duo>strong:last-child{margin:10px 0 4px;padding-top:16px;border-top:1px solid var(--lt-color-line)}
 .ltc-calm .lt-split-choice summary{cursor:pointer;font-weight:650;padding-block:12px;min-height:46px}
 .ltc-calm .lt-split-choice a{display:inline-flex;margin-right:16px;align-items:center;min-height:46px;color:var(--lt-color-accent-text);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:540px){.ltc-calm :is(.lt-price-scope dl,.lt-plan-terms){display:block}.ltc-calm :is(.lt-price-scope,.lt-plan-terms) dt:not(:first-child){margin-top:8px}}

@@ -1,3 +1,4 @@
+import {cleanPairSelection} from './catalog-config.mjs';
 import {reviewWarnings} from './custom-trip.mjs';
 export function selectionIdentity(productId,kind){return 'product:'+productId+(kind==='furong'?':furong-transfer':'');}
 export const KEY='ltc-selections-v1';
@@ -10,6 +11,8 @@ export function readState(storage){
  let state;try{state=JSON.parse(raw);}catch{throw new SelectionError('CORRUPT');}
  if(state.version!==1||!Number.isInteger(state.revision)||state.revision<0||!Array.isArray(state.items)||state.items.length>40||new Set(state.items.map(x=>x.id)).size!==state.items.length||state.items.some(x=>!x.id||!x.title||!Number.isInteger(x.revision)||x.revision<1||typeof x.included!=='boolean'||!Array.isArray(x.fields)||typeof x.details!=='string'||typeof x.summary!=='string'||typeof x.kind!=='string'||typeof x.sourcePath!=='string'||!(x.amountKRW===null||Number.isSafeInteger(x.amountKRW)&&x.amountKRW>=0)))throw new SelectionError('CORRUPT');
  if(state.undo!==null&&(!state.undo?.item?.id||!Number.isInteger(state.undo.index)))throw new SelectionError('CORRUPT');
+ state.items=state.items.map(x=>cleanPairSelection(x));
+ if(state.undo?.item)state.undo.item=cleanPairSelection(state.undo.item);
  return state;
 }
 export function fingerprint(item){const {id,revision,createdAt,updatedAt,included,...content}=item;return JSON.stringify(content);}
@@ -20,7 +23,7 @@ export function totals(items){
 export function transition(current,action,now=new Date().toISOString()){
  const next=copy(current);let result;
  if(action.type==='save'){
-  const input=copy(action.item);
+  const input=cleanPairSelection(copy(action.item));
   if(!input.id||typeof input.title!=='string'||!input.title.trim()||input.title.length>160||!Array.isArray(input.fields)||typeof input.details!=='string'||input.details.length>18000||!(input.amountKRW===null||Number.isSafeInteger(input.amountKRW)&&input.amountKRW>=0))throw new SelectionError('INVALID');
   const i=next.items.findIndex(x=>x.id===input.id),existing=next.items[i];
   if(existing&&fingerprint(existing)===fingerprint(input))return {state:current,item:existing,unchanged:true};
@@ -60,7 +63,7 @@ export function commit(storage,action,expectedRevision){
 }
 export function requestText(items,lang='ko',allItems=items){
  const w=(ko,zh,en)=>lang==='zh'?zh:lang==='en'?en:ko;
- const selected=items.filter(x=>x.included),sum=totals(items);
+ const selected=items.filter(x=>x.included).map(x=>cleanPairSelection(x,lang)),sum=totals(selected);
  return [w('[로투차 · 선택 항목 상담]','【罗途查 · 所选项目咨询】','[LocalTourChina · selection inquiry]'),
  w('실제 문의·예약은 전송되지 않았습니다.','尚未发送真实咨询或预订。','No real inquiry or booking has been sent.'),
  ...selected.flatMap((item,i)=>['',`${i+1}. ${item.title}`,item.summary,item.kind==='question'?'':item.displayAmountText||item.quote?.priceLabel||(item.amountKRW===null?w('요금: 별도 문의','价格：待报价','Fare: quote required'):`KRW ${item.amountKRW.toLocaleString('en-US')}`),item.missing?.length?w('확인 필요: ','待补充：','Needs details: ')+item.missing.join(', '):'',item.details]),

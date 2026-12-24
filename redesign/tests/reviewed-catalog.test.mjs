@@ -38,8 +38,21 @@ test('unknown conditions and weaker conversion cannot masquerade as verified pac
 test('shared savings remain conditional, with no payable group total or client-entered combined size',()=>{
  for(const id of ['furong','fenghuang']){
   const q=referenceQuote(catalogue[id],{date:'2027-05-01',party:'2',mode:'shared',season:'regular',room:'standard'});
-  assert.equal(q.exampleParty,4);assert.equal(q.totalKRW,null);assert.ok(q.savingPerPersonKRW>0);
+  assert.equal(q.exampleParty,4);assert.equal(q.totalKRW,null);
+  assert.equal(q.savingPerPersonKRW,undefined);assert.equal(q.privatePerPersonKRW,undefined);
+  const three=referenceQuote(catalogue[id],{...q.conditions,party:'3'});
+  assert.ok(three.savingPerPersonKRW>0);
   for(const lang of ['ko','zh','en'])assert.ok(formatReferenceQuote(q,lang,fx).displayText);
+ }
+});
+test('revised long treks have no fixed price while the walking day is customized',()=>{
+ for(const id of ['trek45','trek56']){
+  const record=catalogue[id];
+  assert.equal(record.pricing.requires_manual_review,true);
+  assert.equal(record.pricing.policy,'quote_required');
+  assert.equal(record.pricing.scenario_rates,undefined);
+  for(const plan of record.plans)assert.equal(plan.days.filter(d=>d.code==='custom_walk').length,1);
+  for(const party of ['2','4'])assert.equal(referenceQuote(record,{date:'2027-04-12',party,mode:'private',arrival:'late',departure:'night',season:'regular',room:'standard'}),null);
  }
 });
 test('guide base excludes direct overtime and uncosted extras',()=>{
@@ -131,4 +144,21 @@ test('guide display separates direct overtime from the base and includes it once
   }
  }
  assert.equal(referenceQuote(record,{...conditions,party:'13',endTime:'17:00'}),null);
+});
+
+test('two-person rail and Fenghuang overnight trips keep the request but retire unconfirmed private totals',async()=>{
+ const {resolveReferenceQuote,mergeSelection}=await import('../src/selections/catalog-config.mjs');
+ for(const id of ['furong','fenghuang','56fh']){
+  const record=catalogue[id],conditions={date:'2027-01-15',party:'2',mode:'private',arrival:'late',departure:'night',season:'regular',room:'standard'};
+  assert.equal(referenceQuote(record,conditions),null);
+  assert.deepEqual(await resolveReferenceQuote(record,conditions),{status:'pair_review',quote:null});
+  assert.ok(referenceQuote(record,{...conditions,party:'3'}).totalKRW>0);
+  const stale={totalKRW:555555,displayText:'555555'};
+  const item=canonicalItem(record,'ko',conditions,stale);
+  const merged=mergeSelection(record,'ko',item,{...item,amountKRW:555555,quote:stale,details:'555555'},false);
+  for(const x of [item,merged]){
+   assert.equal(x.amountKRW,null);assert.equal(x.quote,null);assert.doesNotMatch(x.details,/555555/);
+   assert.deepEqual(x.conditions,conditions);
+  }
+ }
 });

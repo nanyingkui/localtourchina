@@ -3,9 +3,9 @@
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const unescape = value => String(value ?? '').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&nbsp;/g,' ');
 const words = {
- ko:{home:'홈',packages:'단독 패키지',free:'자유여행',trips:'일정·요금',services:'필요한 서비스',days:'하루·1박 투어',prepare:'여행 준비',stories:'여행 후기',contact:'카카오톡 상담',menu:'메뉴',close:'닫기',language:'언어 선택',nav:'주 메뉴',breadcrumb:'현재 위치',all:'전체 여행·서비스',inquiry:'여행 상담',serviceInquiry:'서비스 문의',brand:'로투차 홈',logo:'로투차 주황 모자 로고',search:'전체 상품 찾기'},
- zh:{home:'首页',packages:'独立小团 Package',free:'自由行',trips:'行程与价格',services:'单项服务',days:'一日与短线',prepare:'出行攻略',stories:'游客评价',contact:'微信咨询',menu:'菜单',close:'关闭',language:'切换语言',nav:'主导航',breadcrumb:'当前位置',all:'全部产品与服务',inquiry:'旅行咨询',serviceInquiry:'服务咨询',brand:'罗途查首页',logo:'罗途查橙帽品牌标志',search:'查找全部产品'},
- en:{home:'Home',packages:'Private packages',free:'Independent travel',trips:'Trips & prices',services:'Local services',days:'Day & overnight tours',prepare:'Travel guide',stories:'Reviews',contact:'WhatsApp',menu:'Menu',close:'Close',language:'Choose language',nav:'Main navigation',breadcrumb:'You are here',all:'All trips & services',inquiry:'Trip enquiry',serviceInquiry:'Service enquiry',brand:'LocalTour China home',logo:'LocalTour China orange-hat logo',search:'Find all products'}
+ ko:{home:'홈',packages:'단독 패키지',free:'자유여행',trips:'일정·요금',services:'필요한 서비스',days:'1~3일 투어',prepare:'여행 준비',stories:'여행 후기',contact:'카카오톡 상담',menu:'메뉴',close:'닫기',language:'언어 선택',nav:'주 메뉴',breadcrumb:'현재 위치',all:'전체 여행·서비스',inquiry:'여행 상담',serviceInquiry:'서비스 문의',brand:'로투차 홈',logo:'로투차 주황 모자 로고',search:'전체 상품 찾기'},
+ zh:{home:'首页',packages:'独立小团 Package',free:'自由行',trips:'行程与价格',services:'单项服务',days:'一至三日游',prepare:'出行攻略',stories:'游客评价',contact:'微信咨询',menu:'菜单',close:'关闭',language:'切换语言',nav:'主导航',breadcrumb:'当前位置',all:'全部产品与服务',inquiry:'旅行咨询',serviceInquiry:'服务咨询',brand:'罗途查首页',logo:'罗途查橙帽品牌标志',search:'查找全部产品'},
+ en:{home:'Home',packages:'Private packages',free:'Independent travel',trips:'Trips & prices',services:'Local services',days:'1–3 day tours',prepare:'Travel guide',stories:'Reviews',contact:'WhatsApp',menu:'Menu',close:'Close',language:'Choose language',nav:'Main navigation',breadcrumb:'You are here',all:'All trips & services',inquiry:'Trip enquiry',serviceInquiry:'Service enquiry',brand:'LocalTour China home',logo:'LocalTour China orange-hat logo',search:'Find all products'}
 };
 const links = {packages:'index.html',free:'free-travel.html',days:'day-tours.html',trips:'trips.html',services:'services.html',prepare:'independent-travel.html',stories:'reviews.html'};
 const rootPath = (name,lang) => `${lang==='ko'?'':'/'+lang}/${name}`;
@@ -80,7 +80,7 @@ const headerLogoSrcset='/assets/brand/header-orange-hat-96.webp 96w, /assets/bra
 export function serviceShortcuts(lang){
  const t=(ko,zh,en)=>({ko,zh,en})[lang];
  const u=file=>rootPath(file,lang);
- return `    <a href="${u('day-tours.html')}">${t('하루투어','一日游','Day tours')}</a>
+ return `    <a href="${u('day-tours.html')}">${t('1~3일 투어','一至三日游','1–3 day tours')}</a>
     <a href="${u('airport-transfer.html#service-config')}">${t('공항 픽업','接送机','Airport')}</a>
     <a href="${u('day-charter.html#service-config')}">${t('차량','包车','Cars')}</a>
     <a href="${u(lang==='en'?'tickets.html#inquiry':'tickets.html#reservation')}">${t('입장권','门票','Tickets')}</a>

@@ -1,6 +1,6 @@
 // Canonical public product content from owner-supplied product-range-comparison.html
 // and select-4n5d-client.html (2026-12-10). These are proposals, not confirmed inventory.
-import {classicPackage} from './classic-package.mjs';
+import {classicPackage,partyTariff,fiveGuestNote} from './classic-package.mjs';
 export const DURATION_IDS = Object.freeze([3, 4, 5]);
 export const TIER_IDS = Object.freeze(['classic', 'select', 'premium']);
 const keys = ['guide', 'vehicle', 'meals', 'show', 'massage'];
@@ -8,7 +8,7 @@ const COPY = {
   "ko": {
     "eyebrow": "우리 일행만의 장가계",
     "title": "여행 기간을 고르고, 편안함을 더하세요.",
-    "intro": "클래식으로도 여행의 기본은 갖춥니다. 셀렉트는 식사·이동·공연을, 프리미엄은 전체 구성을 높입니다.",
+    "intro": "세 코스 모두 우리 일행만 한국어로 안내해요. 식사와 공연 좌석, 마사지 구성을 비교해 보세요.",
     "chooseDuration": "먼저, 며칠 머무를까요?",
     "chooseTier": "어떤 구성이 잘 맞을까요?",
     "compare": "세 가지 구성 비교",
@@ -37,7 +37,7 @@ const COPY = {
     "routeNote": "늦은 도착과 약 23시 출국을 기준으로 한 참고 일정입니다. 항공편에 따라 첫날과 마지막 날부터 조정합니다.",
     "difference": "구성의 차이",
     "guide": "가이드",
-    "vehicle": "차량",
+    "vehicle": "교통",
     "meals": "포함 식사",
     "show": "공연",
     "massage": "마사지",
@@ -67,7 +67,7 @@ const COPY = {
       {
         "id": "select",
         "label": "셀렉트",
-        "summary": "식사와 이동을 더 편안하게"
+        "summary": "식사와 공연 좌석 업그레이드"
       },
       {
         "id": "premium",
@@ -79,7 +79,7 @@ const COPY = {
   "zh": {
     "eyebrow": "只属于你们的张家界",
     "title": "先选旅行时长，再选舒适配置。",
-    "intro": "经典已经是一套完整旅行。精选升级用餐、乘车和演出体验，尊享进一步提升整体配置。",
+    "intro": "三档均由韩语导游单独带团，可以按餐食、演出票档和按摩安排选择。",
     "chooseDuration": "先选住几晚",
     "chooseTier": "哪一种配置更适合你们？",
     "compare": "比较三档配置",
@@ -108,7 +108,7 @@ const COPY = {
     "routeNote": "以下按晚到、约23:00返程拟定。航班不同时，先调整首尾日。",
     "difference": "配置区别",
     "guide": "导游",
-    "vehicle": "车辆",
+    "vehicle": "交通",
     "meals": "已含正餐",
     "show": "演出",
     "massage": "按摩",
@@ -150,7 +150,7 @@ const COPY = {
   "en": {
     "eyebrow": "Zhangjiajie, with your own group",
     "title": "Choose your stay. Then choose your comforts.",
-    "intro": "Classic covers a complete trip. Select upgrades meals, transport and show seats. Premium raises the overall service level.",
+    "intro": "Every tier includes a Korean-speaking guide for your group only. Compare meals, show seats and massages.",
     "chooseDuration": "How long would you like to stay?",
     "chooseTier": "Which service level suits your group?",
     "compare": "Compare the three service levels",
@@ -179,7 +179,7 @@ const COPY = {
     "routeNote": "These examples assume a late arrival and a departure around 23:00. We adjust the first and last days around your actual flights.",
     "difference": "What changes",
     "guide": "Guide",
-    "vehicle": "Vehicle",
+    "vehicle": "Transport",
     "meals": "Included meals",
     "show": "Show",
     "massage": "Massage",
@@ -228,8 +228,8 @@ const ROWS = {
         "명소 설명과 일정 안내"
       ],
       [
-        "인원과 짐에 맞춘 차량",
-        "청결한 차량과 실제 좌석 확인"
+        "일정 내 이동비 포함",
+        "인원과 짐에 맞춰 이동 방법 확인"
       ],
       [
         "기본 포함 식사",
@@ -250,8 +250,8 @@ const ROWS = {
         "가족·부모님 동행 등 요청 사항 반영"
       ],
       [
-        "편안한 여행 차량",
-        "실제 좌석과 공간의 차이를 확인"
+        "일정 내 이동비 포함",
+        "승하차와 짐을 고려해 이동 방법 확인"
       ],
       [
         "포함 식사 중 {meals}회 업그레이드",
@@ -272,8 +272,8 @@ const ROWS = {
         "실제 담당자와 경력을 견적에 안내"
       ],
       [
-        "벤츠 또는 14인승 구성",
-        "실제 차종·좌석·편의 사양 확인"
+        "일정 내 이동비 포함",
+        "구간별 이동 방법과 좌석 확인"
       ],
       [
         "모든 포함 식사 업그레이드",
@@ -296,8 +296,8 @@ const ROWS = {
         "讲解与行程服务"
       ],
       [
-        "干净适配的车辆",
-        "按人数与行李确认实际座椅"
+        "行程内交通费已含",
+        "按人数与行李确认交通方式"
       ],
       [
         "标准正餐",
@@ -318,8 +318,8 @@ const ROWS = {
         "结合家庭、长辈等出行偏好"
       ],
       [
-        "舒适旅行车",
-        "明确实际座椅与空间提升"
+        "行程内交通费已含",
+        "结合上下车和行李需求确认交通安排"
       ],
       [
         "升级{meals}顿已含正餐",
@@ -340,8 +340,8 @@ const ROWS = {
         "实际人选与经历在报价中列明"
       ],
       [
-        "奔驰或14座配置",
-        "具体实车、座椅与设施列明"
+        "行程内交通费已含",
+        "逐段确认交通方式和座位"
       ],
       [
         "全部已含正餐升级",
@@ -364,8 +364,8 @@ const ROWS = {
         "Sight explanations and itinerary support"
       ],
       [
-        "Vehicle matched to your group",
-        "Clean vehicle; seats and luggage space checked"
+        "Itinerary transport costs included",
+        "Confirm transport for your group and luggage"
       ],
       [
         "Standard included meals",
@@ -386,8 +386,8 @@ const ROWS = {
         "Requests for families and older travellers considered"
       ],
       [
-        "A more comfortable touring vehicle",
-        "Actual seating and extra space specified"
+        "Itinerary transport costs included",
+        "Check boarding and luggage needs before booking"
       ],
       [
         "{meals} included meals upgraded",
@@ -408,8 +408,8 @@ const ROWS = {
         "The assigned guide and experience listed in your quote"
       ],
       [
-        "Mercedes or a 14-seat vehicle",
-        "Actual model, seating and amenities specified"
+        "Itinerary transport costs included",
+        "Confirm transport and seating for each leg"
       ],
       [
         "All included meals upgraded",
@@ -504,7 +504,7 @@ const DETAILS = {
     "common": [
       "항공편과 입장·이동 시간을 확인한 뒤 실제 방문 순서를 조정합니다. 마지막 날 황룡동·대협곡 동시 방문은 약 23시 출국편 예시이며, 더 이른 항공편에는 그대로 적용하지 않습니다.",
       "호텔 지점·객실·조식, 어린이 입장권과 식사, 별도 객실은 실제 조건을 견적에 명시합니다. 총 정식 식사 횟수는 날짜별로 확인합니다.",
-      "실제 가이드, 차량, 공연 티켓과 예약 시간을 확인한 뒤 견적을 안내합니다. 항공권, 개인 쇼핑과 미확정 추가 소비는 포함하지 않습니다."
+      "두 분이 천문산이나 삼림공원에 가실 때 가까운 구간은 차량을 호출할 수 있어요. 가이드, 이동 방법, 공연 티켓과 예약 시간을 확인한 뒤 견적을 안내합니다. 항공권, 개인 쇼핑과 미확정 추가 소비는 포함하지 않습니다."
     ],
     "select": [
       "식사 업그레이드는 기존 포함 식사를 바꾸며, 식사 횟수를 추가하지 않습니다.",
@@ -512,7 +512,7 @@ const DETAILS = {
     ],
     "premium": [
       "하이디라오·고급 양식은 업그레이드된 포함 식사에 각각 1회 이상 배치하는 구성입니다. 실제 식당과 이용 시간을 먼저 확인합니다.",
-      "14인승이라는 이유만으로 고급 차량을 의미하지 않습니다. 실제 차종, 좌석과 편의 사양을 견적에 명시합니다.",
+      "구간별 이동 방법은 일행과 짐에 맞춰 견적에 명시합니다.",
       "마사지는 80분씩 두 차례입니다. 한 번의 160분 이용으로 바꾸지 않으며, 각각의 예약 시간을 확인합니다."
     ],
     "shortPremium": "3박 4일 프리미엄은 마사지 두 차례를 위한 시간을 확인합니다. 항공편상 여유가 없으면 일정이나 기간을 먼저 조정한 뒤 견적을 안내합니다.",
@@ -522,7 +522,7 @@ const DETAILS = {
     "heroCaption": "금편계 풍경 참고 사진입니다. 실제 모습은 날씨와 계절에 따라 달라집니다.",
     "shared": [
       "주요 일정과 {nights}박 숙박",
-      "한국어 가이드와 차량 이동",
+      "우리 일행 전담 한국어 가이드와 일정 내 이동비 포함",
       "견적에 명시한 입장권·식사",
       "매력상서 공연 1회와 등급별 마사지"
     ],
@@ -530,7 +530,7 @@ const DETAILS = {
     "localLife": "시장, 자연 속 카페, 차 체험, 보광선사, 계곡 산책, 현지 간식 중 관심 있는 것을 알려주세요. 동선과 시간을 확인하고, 포함되는 장소·내용·참여 인원은 견적에 적습니다.",
     "quote": [
       "호텔 지점·객실·숙박과 조식 조건",
-      "실제 차량과 한국어 가이드 범위",
+      "구간별 이동 방법과 한국어 가이드 범위",
       "날짜별 입장권과 포함 식사",
       "업그레이드 메뉴와 횟수",
       "공연 티켓과 마사지 전체 시간",
@@ -549,7 +549,7 @@ const DETAILS = {
     "common": [
       "按实际航班、入园和交通调整顺序。末日黄龙洞、大峡谷和送机以约23:00航班为参考，不能直接套用于更早航班。",
       "酒店分店、房型、早餐、儿童票餐及特殊房间按实际条件写入报价。正餐总次数逐日确认。",
-      "实际导游、车辆、演出票档及预约时段确认后提供报价。机票、个人购物和未确认的增选消费不包含。"
+      "两人游览天门山或森林公园时，短途可安排叫车。导游、交通方式、演出票档及预约时段确认后提供报价。机票、个人购物和未确认的增选消费不包含。"
     ],
     "select": [
       "正餐升级替换原已含餐次，不额外增加餐次。",
@@ -557,7 +557,7 @@ const DETAILS = {
     ],
     "premium": [
       "海底捞、高端西餐各至少1顿，计入已含正餐；实际餐厅与用餐时段需确认。",
-      "14座本身不等于豪华，报价中写清实际车型、座椅和设施。",
+      "各段交通方式按人数和行李安排，写入报价。",
       "按摩为两次80分钟，分别确认预约时段，不按一次160分钟替代。"
     ],
     "shortPremium": "三晚四天尊享需安排两次完整按摩。若航班留下的时间不足，先调整路线或时长，再确认报价。",
@@ -567,7 +567,7 @@ const DETAILS = {
     "heroCaption": "金鞭溪景观参考，实际景色随天气与季节变化。",
     "shared": [
       "主要路线与{nights}晚住宿",
-      "韩语导游与对应车辆接送",
+      "含本团专属韩语导游及行程内交通费",
       "报价中列明的门票与餐次",
       "魅力湘西演出1次及对应按摩"
     ],
@@ -575,7 +575,7 @@ const DETAILS = {
     "localLife": "可以告诉我们对市场、山野咖啡、品茶、普光禅寺、溪边散步或当地小吃的兴趣。先检查路线和时间，具体包含的店家、项目、份数与参加人数写入报价。",
     "quote": [
       "酒店分店、房型、住宿与早餐条件",
-      "实际车辆与韩语导游范围",
+      "各段交通方式与韩语导游服务范围",
       "每天的门票与已含餐次",
       "升级菜单与次数",
       "演出票档和按摩完整时长",
@@ -594,7 +594,7 @@ const DETAILS = {
     "common": [
       "We adjust the order after checking flights, entry slots and transfers. The final-day cave, canyon and airport combination assumes a flight around 23:00 and cannot automatically fit an earlier departure.",
       "Hotel property, room, breakfast, child tickets and meals, and separate rooms are specified in the quote. The total number of main meals is checked day by day.",
-      "Your guide, vehicle, show category and appointment times are confirmed before the quote. Flights, personal shopping and unconfirmed extras are not included."
+      "For two guests, we may book rides for short trips around Tianmen Mountain or Forest Park. We confirm your guide, transport, show category and appointment times before quoting. Flights, personal shopping and unconfirmed extras are not included."
     ],
     "select": [
       "Meal upgrades replace meals already included; they do not add extra meal sittings.",
@@ -602,7 +602,7 @@ const DETAILS = {
     ],
     "premium": [
       "At least one Haidilao meal and one upscale Western meal are part of the included upgraded meals. Actual restaurants and dining times are checked first.",
-      "A 14-seat capacity alone does not mean a luxury vehicle. The quote specifies the model, seating and amenities.",
+      "Your quote lists transport for each leg based on group size and luggage.",
       "Massage means two separate 80-minute appointments, not one 160-minute session. Both appointment times must be confirmed."
     ],
     "shortPremium": "A three-night Premium trip needs time for both massage appointments. If the flights leave too little time, we discuss changing the route or trip length before quoting.",
@@ -612,7 +612,7 @@ const DETAILS = {
     "heroCaption": "Golden Whip Stream reference photo. The scenery varies with weather and season.",
     "shared": [
       "Main itinerary and {nights} hotel nights",
-      "Korean-speaking guide and vehicle transfers",
+      "A Korean-speaking guide for your group only and transport costs for the listed itinerary",
       "Admission tickets and meals listed in the quote",
       "One Charming Xiangxi show and the selected massage arrangements"
     ],
@@ -620,7 +620,7 @@ const DETAILS = {
     "localLife": "Tell us if you are interested in a market, a countryside café, tea, Puguang Temple, a streamside walk or local snacks. We check the route and time first, then list any included venue, item, portion and participant count in the quote.",
     "quote": [
       "Hotel property, room, nights and breakfast terms",
-      "Actual vehicle and Korean-speaking guide scope",
+      "Transport for each leg and Korean-speaking guide services",
       "Admission tickets and included meals by day",
       "Upgrade menus and meal counts",
       "Show category and full massage duration",
@@ -686,7 +686,7 @@ const SELECT4 = {
     "mealIntro": "아래는 메뉴 제안입니다. 식당과 메뉴를 확인해 견적에 기재하며, 참고 메뉴가 예약 완료를 의미하지는 않습니다.",
     "localLife": "시장, 자연 속 카페, 차 체험, 보광선사, 계곡 산책, 현지 간식 중 관심 있는 것을 알려주세요. 셀렉트는 커피·차·간식 중 한 가지 체험을 구성하는 방향이며 장소, 포함 내용과 참여 인원을 확인해 견적서에 적습니다.",
     "localLifeExample": "예를 들어 정해진 음료 한 잔, 또는 설명을 듣고 차를 우려 마시는 체험입니다. 이동 동선과 시간을 먼저 확인해 하루에 무리하게 몰아넣지 않습니다.",
-    "inquiry": "장가계 4박 5일 셀렉트 구성을 문의합니다. 여행 날짜, 인원과 항공편에 맞춰 날짜별 일정, 실제 호텔·차량, 식사 업그레이드 3회 메뉴, 공연 티켓, 마사지 전체 시간, 현지 체험의 포함 내용을 확인한 뒤 전체 견적을 안내해 주세요."
+    "inquiry": "장가계 4박 5일 셀렉트 구성을 문의합니다. 여행 날짜, 인원과 항공편에 맞춰 날짜별 일정, 숙소와 구간별 이동 방법, 식사 업그레이드 3회 메뉴, 공연 티켓, 마사지 전체 시간, 현지 체험의 포함 내용을 확인한 뒤 전체 견적을 안내해 주세요."
   },
   "zh": {
     "subtitle": "看山水，也把用餐、乘车和休息安排好。",
@@ -736,7 +736,7 @@ const SELECT4 = {
     "mealIntro": "以下是菜单方向，餐厅与菜品确认后写入本团报价；参考菜例不代表已经预订。",
     "localLife": "可表达市场、山野咖啡、品茶、普光禅寺、溪边散步或本地小吃的兴趣。精选拟落实一项咖啡、茶或小吃体验，具体店家、包含内容和参加人数确认后写入报价。",
     "localLifeExample": "例如一杯约定饮品，或有讲解与冲泡内容的品茶体验。先检查路线和时间，不把所有选项挤在同一天。",
-    "inquiry": "我想了解张家界四晚五天精选方案。请结合我的日期、人数和航班，确认每日行程、实际酒店车辆、三顿升级菜单、演出票档、按摩完整时长及当地体验包含内容，再提供整团报价。"
+    "inquiry": "我想了解张家界四晚五天精选方案。请结合我的日期、人数和航班，确认每日行程、实际酒店和各段交通方式、三顿升级菜单、演出票档、按摩完整时长及当地体验包含内容，再提供整团报价。"
   },
   "en": {
     "subtitle": "Enjoy the scenery, with care for meals, transfers and time to rest.",
@@ -786,7 +786,7 @@ const SELECT4 = {
     "mealIntro": "These are menu ideas, not reserved meals. Confirmed restaurants and dishes are listed in your group’s quote.",
     "localLife": "Share your interest in a market, countryside café, tea, Puguang Temple, a streamside walk or local snacks. Select proposes one coffee, tea or snack experience, with the venue, included items and participants listed after confirmation.",
     "localLifeExample": "For example, one agreed drink or a tea session with explanation and brewing. We check the route and timing first rather than fitting every option into one day.",
-    "inquiry": "I would like to ask about the Zhangjiajie 4-night / 5-day Select plan. Please use my dates, party size and flights to confirm the daily itinerary, actual hotel and vehicle, three upgraded meal menus, show ticket category, full massage duration and included local experience, then provide a whole-group quote."
+    "inquiry": "I would like to ask about the Zhangjiajie 4-night / 5-day Select plan. Please use my dates, party size and flights to confirm the daily itinerary, hotel and transport for each leg, three upgraded meal menus, show ticket category, full massage duration and included local experience, then provide a whole-group quote."
   }
 };
 
@@ -807,24 +807,22 @@ export function copyFor(lang = 'ko') {
   return clone(COPY[normalizeLang(lang)]);
 }
 
-// Public retail tariffs in KRW per full-fare traveller, indexed by even group size.
+// Public retail estimates in KRW per full-fare traveller by party size.
 const upgradeRates = {
   select: {
-    3: {2: 970000, 4: 840000, 6: 810000, 8: 790000, 10: 760000},
-    4: {2: 1160000, 4: 960000, 6: 940000, 8: 910000, 10: 890000},
-    5: {2: 1420000, 4: 1140000, 6: 1110000, 8: 1080000, 10: 1050000},
+    3: {2: 1010000, 3: 970000, 4: 840000, 5: 850000, 6: 810000, 8: 790000, 10: 760000},
+    4: {2: 1260000, 3: 1160000, 4: 960000, 5: 990000, 6: 940000, 8: 910000, 10: 890000},
+    5: {2: 1560000, 3: 1410000, 4: 1140000, 5: 1180000, 6: 1110000, 8: 1080000, 10: 1050000},
   },
   premium: {
-    3: {2: 1130000, 4: 970000, 6: 940000, 8: 900000, 10: 880000},
-    4: {2: 1380000, 4: 1130000, 6: 1090000, 8: 1060000, 10: 1030000},
-    5: {2: 1710000, 4: 1350000, 6: 1300000, 8: 1260000, 10: 1220000},
+    3: {2: 1150000, 3: 1120000, 4: 970000, 5: 970000, 6: 940000, 8: 900000, 10: 880000},
+    4: {2: 1450000, 3: 1320000, 4: 1120000, 5: 1140000, 6: 1090000, 8: 1060000, 10: 1030000},
+    5: {2: 1810000, 3: 1620000, 4: 1340000, 5: 1360000, 6: 1300000, 8: 1260000, 10: 1220000},
   },
 };
 
 function upgradeTariff(nights, tier) {
-  const rates = {...upgradeRates[tier][nights]};
-  for (const odd of [3,5,7,9]) rates[odd] = rates[odd - 1];
-  return rates;
+  return partyTariff(upgradeRates[tier][nights]);
 }
 
 export const hotelPolicy = {
@@ -836,7 +834,7 @@ export const hotelPolicy = {
 function displayRate(lang, tier, krw) {
   const short = lang === 'ko' ? `${krw / 10000}만 원` : lang === 'zh' ? `${krw / 10000}万韩元` : `KRW ${krw.toLocaleString('en-US')}`;
   const basis = {
-    ko: '성인 4명 · 2인 1실 · 일반 시즌 · 1인 요금 · 항공권 별도',
+    ko: '성인 4명 · 2인실 2개 · 일반 시즌 · 1인 요금 · 항공권 별도',
     zh: '4位成人 · 2间双人房 · 常规日期 · 每人价格 · 机票另购',
     en: 'Per person for 4 adults sharing 2 rooms, regular dates. Flights extra.',
   }[lang];
@@ -850,7 +848,7 @@ function displayRate(lang, tier, krw) {
     zh: '如需全程景观房，可咨询包含该房型的整团总价。',
     en: 'Ask for a full package quote with view rooms throughout.',
   }[lang] : '';
-  return {short, basis, note: [hotel, view].filter(Boolean).join(' ')};
+  return {short, basis, fiveGuestNote: fiveGuestNote(lang), note: [hotel, view].filter(Boolean).join(' ')};
 }
 
 /**
@@ -878,7 +876,7 @@ const planIntros = {
     premium: ['황석채와 금편계를 걸은 뒤엔 저녁 식탁에 둘러앉아요. 포함된 식사는 모두 업그레이드하고 80분 마사지도 두 번 받습니다.', '走过黄石寨和金鞭溪，晚上围桌好好吃饭。已含正餐全部升级，四晚里还有两次80分钟按摩。', 'After walking Huangshizhai and Golden Whip Stream, sit down to dinner together. Every included main meal is upgraded, with two 80-minute massages during the trip.'],
   },
   5: {
-    classic: ['보봉호에서는 배를 타고 칠성산에서는 절벽길을 걸어요. 부용진의 밤 풍경까지 보고 장가계 숙소로 돌아옵니다.', '在宝峰湖坐船，到七星山走崖边步道。芙蓉镇留到晚上，看过瀑布亮灯，再回张家界住。', 'Take a boat across Baofeng Lake and walk the cliffs at Qixing Mountain. Stay in Furong for the evening lights before returning to Zhangjiajie.'],
+    classic: ['황석채에서 내려와 보봉호 유람선을 탑니다. 부용진에 가는 날은 폭포에 불이 켜지는 모습을 보고 장가계 숙소로 돌아와요.', '黄石寨下山后，坐船游宝峰湖。另一天去芙蓉镇，看过瀑布亮灯，再回张家界住。', 'Take a boat across Baofeng Lake after visiting Huangshizhai. On another day, watch the waterfall light up in Furong before returning to Zhangjiajie.'],
     select: ['황석채를 본 날은 오후를 여유롭게 보내요. 부용진에서는 불 밝힌 폭포를 보고 돌아오고, 여행 중 네 끼는 업그레이드해요.', '看过黄石寨，下午留得宽松些。另一天去芙蓉镇看瀑布夜色，五晚里有四顿正餐升级。', 'Enjoy an easy afternoon after Huangshizhai and a separate evening by the falls in Furong. Four included meals get an upgrade.'],
     premium: ['부용진 불빛을 보고 장가계로 돌아오는 밤은 쉬어 가요. 다른 날에 80분 마사지를 두 번 나누어 받고, 공연은 가장 높은 티켓 등급으로 봅니다.', '芙蓉镇看灯的那天，回张家界就休息。两次80分钟按摩留给其他日子，演出选所看场次的最高票档。', 'Head back to your hotel after the lights come on in Furong. Two 80-minute massages fit on other days, and the show comes with its highest ticket tier.'],
   },
@@ -912,17 +910,16 @@ export function getPlan(lang = 'ko', nights = 4, tier = 'select') {
     const thirdDay = itinerary[2];
     if (nights === 5) thirdDay.title = {ko: '황석채', zh: '黄石寨', en: 'Huangshizhai'}[lang];
     thirdDay.title += ' · ' + pack.lakeDay;
-    if (nights === 5) itinerary[4].title = pack.mountainDay + ' · ' + itinerary[4].title;
   }
   const conditions = [hotelPolicy[lang], ...d.common, ...(d[tier] || [])];
   if (nights === 3 && tier === 'premium') conditions.push(d.shortPremium);
   if (nights === 5) conditions.push(d.furong);
   const summary = planIntros[nights][tier][{ko:0,zh:1,en:2}[lang]];
   const request = lang === 'ko'
-    ? `${title} 구성을 문의합니다. 여행 날짜, 인원과 항공편에 맞춰 날짜별 일정, 실제 호텔·차량, 식사 구성, 공연 티켓과 마사지 전체 시간을 확인한 뒤 전체 견적을 안내해 주세요.`
+    ? `${title} 구성을 문의합니다. 여행 날짜, 인원과 항공편에 맞춰 날짜별 일정, 숙소와 구간별 이동 방법, 식사 구성, 공연 티켓과 마사지 전체 시간을 확인한 뒤 전체 견적을 안내해 주세요.`
     : lang === 'zh'
-      ? `我想了解${title}方案。请结合日期、人数和航班，确认每日行程、实际酒店车辆、正餐配置、演出票档与按摩完整时长，再提供整团报价。`
-      : `I would like to ask about the ${title} plan. Please confirm the daily itinerary, actual hotel and vehicle, meal arrangements, show ticket and full massage duration for my dates, party size and flights, then provide a whole-group quote.`;
+      ? `我想了解${title}方案。请结合日期、人数和航班，确认每日行程、实际酒店和各段交通方式、正餐配置、演出票档与按摩完整时长，再提供整团报价。`
+      : `I would like to ask about the ${title} plan. Please confirm the daily itinerary, hotel and transport for each leg, meal arrangements, show ticket and full massage duration for my dates, party size and flights, then provide a whole-group quote.`;
   const inquiryText = `${s ? s.inquiry : request}\n\n${upgrades.map(item => `${item.label}: ${item.title} — ${item.description}`).join('\n')}`;
   const shared = d.shared.map(item => fill(item, nights));
   if (pack) shared[shared.length - 1] = pack.inclusions[2];

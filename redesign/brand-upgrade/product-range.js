@@ -115,13 +115,14 @@
   if(partySize && Number.isInteger(Number(partySize)))partySize=String(Number(partySize));
   const hasParty=Boolean(partySize);
   const partyLabel=partySize==='11+'?t('만 15세 이상 11명 이상','15岁及以上，11人及以上','11 or more guests aged 15+'):hasParty?t('만 15세 이상 '+partySize+'명','15岁及以上 '+partySize+'人',partySize+(partySize==='1'?' guest':' guests')+' aged 15+'):'';
-  const unit=preferredHotel?null:p.price[partySize];
+  const unit=customScope?null:p.price[partySize];
   const family=Number(children?.value)>0;
   const totalLabel=family?t('만 15세 이상 소계 ','15岁及以上小计 ','Subtotal for ages 15+ '):t('일행 합계 ','整团合计 ','Group total ');
   const amount=unit?[t('1인 ','每人 ','Per person ')+formatRate(unit),totalLabel+formatRate(unit*Number(partySize))].join(' · '):t('일행 전체 견적 문의','咨询整团报价','Request a group quote');
   const childNote=family?t('어린이 요금은 별도 확인 후 더해요.','儿童费用另核后计入总价。','Children’s costs will be quoted separately.'):'';
-  const quoteSummary=[partyLabel,amount,childNote].filter(Boolean).join(' · ');
-  reviewQuote=[unit?t('홈페이지 참고 요금','官网参考价','Website estimate')+' · '+amount:'',childNote,customScope?groundRequest:p.scope.route,
+  const roomNote=unit && partySize==='5' ? p.display.fiveGuestNote : '';
+  const quoteSummary=[partyLabel,amount,childNote,roomNote].filter(Boolean).join(' · ');
+  reviewQuote=[unit?t('홈페이지 참고 요금','官网参考价','Website estimate')+' · '+amount:'',childNote,roomNote,customScope?groundRequest:p.scope.route,
    t('일행 전체 요금과 포함 내역, 현장 추가 비용, 결제·취소 조건을 알려 주세요.','请确认整团总价、包含项目、现场另付费用和付款退改条件。','Please confirm the group total, inclusions, on-site extras, payment and cancellation terms.')].filter(Boolean).join('\n');
   const chosen=document.querySelector('#chosen-route');
   if(chosen){

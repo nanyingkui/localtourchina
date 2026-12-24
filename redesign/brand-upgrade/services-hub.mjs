@@ -23,7 +23,7 @@ export function serviceOptions(lang){
  const t=(ko,zh,en)=>words(lang,ko,zh,en);
  const item=(path,label,shortLabel,note)=>({href:local(lang,path),label,shortLabel,note});
  return [
-  item('day-tours.html',t('하루·1박 투어','一日游与短线','Day and overnight tours'),t('하루·1박 투어','短线游','Short tours'),t('삼림공원이나 천문산에서 하루, 봉황고성에서 1박 2일.','森林公园或天门山玩一天，凤凰古城住一晚。','Spend a day at the Forest Park or Tianmen, or stay overnight in Fenghuang.')),
+  item('day-tours.html',t('장가계 1~3일 투어','张家界一至三日游','Zhangjiajie tours for 1–3 days'),t('1~3일 투어','短线游','Short tours'),t('삼림공원과 천문산은 하루씩, 여유가 있다면 대협곡까지.','森林公园、天门山各一天，有空再去大峡谷。','Pick the Forest Park or Tianmen for a day, combine both or add the canyon.')),
   item(lang==='ko'?'korean-guide.html#service-config':'local-guide.html#quote',t('현지 가이드','当地导游','Local guides'),t('가이드','导游','Guide'),guideRate(lang)),
   item('airport-transfer.html#service-config',t('공항 픽업·샌딩','机场接送','Airport transfers'),t('공항 픽업·샌딩','接送机','Airport'),t('공항에서 숙소까지, 또는 귀국일에 공항까지.','从机场到住处，或返程时送到机场。','Choose a ride to your hotel or back to the airport.')),
   item('day-charter.html#service-config',t('전용 차량','按天包车','Private car for the day'),t('전용 차량','包车','Car hire'),t('출발할 숙소와 그날의 이동 경로를 정해 보세요.','选择当天从哪家酒店出发、走哪条路线。','Choose your pickup area and route for the day.')),
@@ -33,7 +33,7 @@ export function serviceOptions(lang){
 }
 export function renderServicesHub(lang,{dayToursOnly=false}={}){
  const t=(ko,zh,en)=>words(lang,ko,zh,en),u=f=>local(lang,f);
- const title=dayToursOnly?t('하루·1박 투어','一日游与短线','Day and overnight tours'):t('가이드·차량·입장권, 필요한 것만','导游、用车、门票，按需选择','Guides, transport and tickets — just what you need');
+ const title=dayToursOnly?t('장가계 1~3일 투어','张家界一至三日游','Zhangjiajie tours for 1–3 days'):t('가이드·차량·입장권, 필요한 것만','导游、用车、门票，按需选择','Guides, transport and tickets — just what you need');
  const intro=dayToursOnly?t('가고 싶은 곳을 골라 일정과 포함 항목을 확인하세요. 봉황고성은 현지에서 하룻밤 묵는 일정이에요.','选好目的地，查看行程和包含项目。凤凰古城路线会在当地住一晚。','Choose a destination to see the itinerary and inclusions. The Fenghuang trip includes an overnight stay.'):t('필요한 서비스를 누르면 요금과 예약 조건을 바로 확인할 수 있어요.','直接选择需要的服务，查看费用和预订条件。','Choose a service to see prices and booking conditions.');
  const careFeature=dayToursOnly?'':`<section class="calm-care-feature" id="service-care" aria-labelledby="service-care-title"><div><p class="calm-overline">Local Tour Care <small>${t('한중 소통 지원','韩中沟通协助','Korean–Chinese communication support')}</small></p><h2 id="service-care-title">${t('중국 병원·약국 이용, 소통이 필요할 때.','在中国联系医院、药房，需要沟通时。','Help communicating with hospitals and pharmacies in China.')}</h2><p>${t('진료 예약과 약국 문의 과정의 한국어·중국어 소통과 안내 번역을 돕습니다.','协助看诊预约与药房咨询过程中的韩中沟通和信息翻译。','Support with Korean–Chinese communication and translation when asking about appointments and pharmacy procedures.')}</p><ul aria-label="${t('지원 내용','协助内容','Support offered')}"><li>${t('이용 상담','咨询沟通','Enquiry support')}</li><li>${t('통역·번역','韩中翻译','Interpretation and translation')}</li><li>${t('기관 연락 지원','机构联系协助','Contact coordination')}</li></ul></div><a class="calm-care-action" data-sensitive-inquiry href="${lang==='zh'?'/care/zh/':'/care/'}">${t('Care 서비스 보기','查看 Care 服务','View Care services (in Korean)')} <span aria-hidden="true">↗</span></a></section>`;
  const covers={forest:'pine',tianmen:'summits',canyon:'bridge',furong:'falls',fenghuang:'fenghuang'};

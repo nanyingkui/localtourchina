@@ -92,15 +92,15 @@ const details = {
   },
   'trek45': {
     tags: ['trek','forest'], photo: null,
-    ko: ['칠성산까지 이어지는 걷기', '황석채·금편계에 칠성산 하루 추가', '연속 산길 일정 · 평소 걷는 정도를 먼저 상담', '시내 호텔 4박 · 지점·객실은 확인', '늦은 도착형은 황룡동·대협곡 제외'],
-    zh: ['一路走到七星山', '黄石寨、金鞭溪之外增加七星山一天', '连续山地步行，先沟通平时步行能力', '市区酒店4晚，门店和房型需确认', '晚到方案不含黄龙洞、大峡谷'],
-    en: ['Keep walking, all the way to Qixing Mountain', 'Adds a Qixing Mountain day to Huangshizhai and Golden Whip Stream', 'Consecutive mountain-walking days; discuss your usual activity first', '4 city-hotel nights; confirm property and room', 'Late-arrival plans omit the cave and canyon'],
+    ko: ['산길과 계곡을 걷는 4박 5일', '황석채 전망길과 금편계 물길', '연속 산길 일정 · 평소 걷는 정도를 먼저 상담', '시내 호텔 4박 · 지점·객실은 확인', '늦은 도착형은 황룡동·대협곡 제외'],
+    zh: ['四晚五天，走过山路与溪谷', '黄石寨观景道与金鞭溪沿溪步道', '连续山地步行，先沟通平时步行能力', '市区酒店4晚，门店和房型需确认', '晚到方案不含黄龙洞、大峡谷'],
+    en: ['Five days of mountain and stream scenery', 'Huangshizhai viewpoints and a walk beside Golden Whip Stream', 'Consecutive mountain-walking days; discuss your usual activity first', '4 city-hotel nights; confirm property and room', 'Late-arrival plans omit the cave and canyon'],
   },
   'trek56': {
     tags: ['trek','town','forest'], photo: 'photos/furong-riverside-evening.jpg',
-    ko: ['충분히 걷고, 부용진의 밤까지', '황석채·금편계·칠성산과 부용진', '연속 산길과 마을 계단 · 야경 뒤 늦은 복귀', '시내 호텔 5박 · 부용진 숙박 없음', '트레킹에 야경 추가 · 늦은 도착형은 동굴·협곡 제외'],
-    zh: ['走进山路，也看到芙蓉镇夜色', '黄石寨、金鞭溪、七星山，再加芙蓉镇', '连续山路和古镇台阶，夜景后较晚返回', '市区酒店5晚，不住芙蓉镇', '徒步加夜景，晚到方案不含洞穴、峡谷'],
-    en: ['Walk the trails, then see Furong after dark', 'Huangshizhai, Golden Whip Stream, Qixing Mountain and Furong', 'Consecutive mountain paths and town steps; a later return after dark', '5 city-hotel nights; no Furong overnight', 'Trekking plus the old-town lights; late-arrival plans omit cave and canyon'],
+    ko: ['충분히 걷고, 부용진의 밤까지', '황석채·금편계와 부용진', '연속 산길과 마을 계단 · 야경 뒤 늦은 복귀', '시내 호텔 5박 · 부용진 숙박 없음', '트레킹에 야경 추가 · 늦은 도착형은 동굴·협곡 제외'],
+    zh: ['走进山路，也看到芙蓉镇夜色', '黄石寨、金鞭溪与芙蓉镇', '连续山路和古镇台阶，夜景后较晚返回', '市区酒店5晚，不住芙蓉镇', '徒步加夜景，晚到方案不含洞穴、峡谷'],
+    en: ['Walk the trails, then see Furong after dark', 'Huangshizhai, Golden Whip Stream and Furong', 'Consecutive mountain paths and town steps; a later return after dark', '5 city-hotel nights; no Furong overnight', 'Trekking plus the old-town lights; late-arrival plans omit cave and canyon'],
   },
 };
 

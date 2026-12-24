@@ -1,8 +1,13 @@
 import {runtimeFetch} from './runtime-api.mjs';
-import {transportLines,transportMissing,transportDisplay} from './transport-quote.mjs';
+import {transportLines,transportMissing,transportDisplay,retiredPairQuote} from './transport-quote.mjs';
 import {vehicleServiceQuote,vehicleConditionLines,vehicleMissing} from './vehicle-service.mjs';
 // Reference prices mirror the existing catalogue. No inferred price for larger/shared parties.
 export const pick=(lang,ko,zh,en)=>lang==='zh'?zh:lang==='en'?en:ko;
+// A private party of two needs the day's train/transfer or overnight
+// arrangements checked. A shared example may still use its own group rate.
+export function needsPairConfirmation(id,conditions){
+ return ['furong','fenghuang','56fh'].includes(id)&&Number(conditions?.party)===2;
+}
 export function referenceQuote(record,conditions){
  const n=Number(conditions.party),p=record.pricing;
  // An old catalogue may still be in the browser when a tour moves to manual review.
@@ -32,10 +37,14 @@ export function referenceQuote(record,conditions){
  if(p.minimum_party&&n<p.minimum_party||p.maximum_reference_party&&n>p.maximum_reference_party)return null;
  if(conditions.mode==='shared'){
   if(record.discovery?.group!=='nearby')return null;
-  const exampleParty=Math.max(4,n),table=p.season_rates?.[conditions.season]||p.rates;
-  const per=table?.[exampleParty],privatePer=table?.[n];if(!per||!privatePer)return null;
+  const exampleParty=Math.max(4,n),table=p.season_rates?p.season_rates[conditions.season||'regular']:p.rates;
+  const per=table?.[exampleParty];
+  if(!per)return null;
+  if(needsPairConfirmation(record.id,conditions))return {basis:'shared-example',productId:record.id,exampleParty,ownParty:n,perPersonKRW:per,totalKRW:null,fxCnyFloor:p.fx_cny_floor,conditions:{...conditions}};
+  const privatePer=table?.[n];if(!privatePer)return null;
   return {basis:'shared-example',exampleParty,ownParty:n,perPersonKRW:per,privatePerPersonKRW:privatePer,savingPerPersonKRW:Math.max(0,privatePer-per),totalKRW:null,fxCnyFloor:p.fx_cny_floor,conditions:{...conditions}};
  }
+ if(needsPairConfirmation(record.id,conditions))return null;
  const rates=p.rates||{};
  let per=p.price||rates[n];
  const scenario=conditions.arrival+'_'+conditions.departure;
@@ -48,10 +57,15 @@ export function referenceQuote(record,conditions){
 export async function resolveReferenceQuote(record,conditions){
  if(record.pricing.policy==='transport_server'){
   if(!conditions.date||!conditions.party||!conditions.mode||transportMissing(record,conditions,'en').length)return {status:'missing',quote:null};
-  const response=await runtimeFetch('/api/transport/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({productId:record.id,conditions}),signal:AbortSignal.timeout(15000)});
+  // The guided form omits this tariff key. Preserve explicit keys on legacy quotes.
+  const request=record.pricing.service_type==='day_tour'&&!conditions.vehicleType?{...conditions,vehicleType:'auto'}:conditions;
+  const response=await runtimeFetch('/api/transport/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({productId:record.id,conditions:request}),signal:AbortSignal.timeout(15000)});
   if(!response.ok)throw Error('Quote temporarily unavailable');
-  const result=await response.json();if(result.quote)result.quote.conditions={...conditions};return result;
+  const result=await response.json();
+  if(result.quote&&retiredPairQuote(record.id,conditions,result.quote))return {status:'pending',quote:null};
+  if(result.quote)result.quote.conditions={...conditions};return result;
  }
+ if(needsPairConfirmation(record.id,conditions)&&conditions.mode==='private')return {status:'pair_review',quote:null};
  if(record.pricing.policy!=='dated_package')return {status:'ok',quote:referenceQuote(record,conditions)};
  if(!conditions.date||!conditions.party||!conditions.hotel)return {status:'missing',quote:null};
  const response=await runtimeFetch('/api/package34/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(conditions),signal:AbortSignal.timeout(10000)});
@@ -62,9 +76,9 @@ export function conditionText(c,lang,record=null){
  const w=(...x)=>pick(lang,...x),transport=record?.pricing?.policy==='vehicle_service'||(record?.pricing?.policy==='transport_server'&&record.pricing.service_type!=='day_tour');
  const labels={endDate:['마지막 이용일','服务结束日','Last service date'],servicePlace:['미팅 장소·호텔·도시','集合地点、酒店与城市','Meeting place, hotel and city'],language:['안내 언어','服务语言','Service language'],startTime:['시작 시간','开始时间','Start time'],endTime:['종료 시간','结束时间','End time'],guideRole:['서비스 종류','服务类型','Service type'],guidePreference:['희망 가이드','意向导游','Preferred guide'],transport:['교통 준비','交通安排','Transport'],tickets:['입장권','门票安排','Tickets'],guideMeals:['가이드 식사','导游用餐','Guide meals'],serviceScope:['구체적인 요청','具体需求','Specific help']};
  const values={ko:['한국어','韩语','Korean'],zh:['중국어','中文','Chinese'],en:['영어 (가능 여부 확인)','英语（待确认）','English (subject to availability)'],tour:['여행 안내','旅行向导','Tour guiding'],daily:['일상 통역','生活翻译','Everyday interpreting'],business:['비즈니스 통역','商务翻译','Business interpreting'],own:['직접 준비','自行安排','Already arranged'],taxi:['택시·디디','出租车 / 网约车','Taxi / ride hail'],request:['견적 필요','需要报价','Quote needed'],provided:['일행과 함께 제공','随团提供','Provided with our group'],quote:['식대 포함 견적 요청','需含餐补报价','Include meal allowance']};
- const extra=Object.entries(labels).filter(([key])=>c[key]&&!(transport&&key==='startTime')).map(([key,label])=>w(...label)+': '+(values[c[key]]?w(...values[c[key]]):c[key]));
+ const extra=Object.entries(labels).filter(([key])=>c[key]&&!((transport||record?.pricing?.service_type==='day_tour')&&key==='startTime')).map(([key,label])=>w(...label)+': '+(values[c[key]]?w(...values[c[key]]):c[key]));
  if(record?.pricing?.policy==='vehicle_service')extra.push(...vehicleConditionLines(c,lang));
- if(record?.pricing?.policy==='transport_server')extra.push(...transportLines(c,lang));
+ if(record?.pricing?.policy==='transport_server')extra.push(...transportLines(c,lang,record));
  const hotel=record?.pricing?.hotelOptions?.find(h=>h.id===c.hotel);
  if(c.hotel)extra.push(w('호텔','酒店','Hotel')+': '+(hotel?.names?.[lang]||c.hotel));
  if(c.departure)extra.push(w('출발 항공편','返程航班时段','Departure flight')+': '+(c.departure==='night'?w('늦은 저녁','深夜','Late night'):w('오후','下午','Afternoon')));
@@ -72,7 +86,8 @@ export function conditionText(c,lang,record=null){
  return [c.date&&`${w('날짜','日期','Date')}: ${c.date}`,c.party&&`${w('우리 일행','同行人数','Our party')}: ${c.party} ${w('명','人','guests')}`,c.mode&&(transport?w('차량 이용 방식','用车方式','Transfer type')+': '+(c.mode==='shared'?w('합승 좌석','拼车座位','Shared seats'):w('우리 일행 전용','本团专车','Private vehicle')):w('출발 방식','出发方式','Departure')+': '+(c.mode==='shared'?w('합류 희망','申请拼团','Join a group'):w('우리 일행 단독','独立出发','Private departure'))),c.arrival&&w('도착','抵达','Arrival')+': '+(c.arrival==='late'?w('늦은 도착','晚到','Late arrival'):w('정오 무렵 도착','中午抵达','Midday arrival')),c.room&&w('객실','房间','Rooms')+': '+(c.room==='extra'?w('추가 객실 요청','额外房间','Extra rooms requested'):w('2인 1실','双人一间','Twin sharing')),...extra,c.notes&&w('추가 요청','补充要求','Requests')+': '+c.notes].filter(Boolean).join('\n');
 }
 export function canonicalItem(record,lang,conditions={},quote=null){
- if(quote?.basis==='benchmark-from'||record.pricing.policy==='competitor_usd_from')quote=null;
+ if(retiredPairQuote(record.id,conditions,quote)||quote?.basis==='benchmark-from'||record.pricing.policy==='competitor_usd_from'||record.pricing.requires_manual_review)quote=null;
+ if(needsPairConfirmation(record.id,conditions)&&(conditions.mode!=='shared'||quote?.basis!=='shared-example'||quote?.privatePerPersonKRW!=null||quote?.savingPerPersonKRW!=null))quote=null;
  const w=(...x)=>pick(lang,...x),text=conditionText(conditions,lang,record);
  const missing=record.pricing.policy==='transport_server'?transportMissing(record,conditions,lang):record.pricing.policy==='vehicle_service'?vehicleMissing(record,conditions,lang):[];
  if(record.pricing.policy==='dated_package'&&!conditions.hotel)missing.push(w('호텔','酒店','Hotel'));
@@ -82,14 +97,26 @@ export function canonicalItem(record,lang,conditions={},quote=null){
  if(record.discovery?.group==='packages'&&!conditions.arrival)missing.push(w('도착 시간','抵达时间','Arrival timing'));
  return {id:'product:'+record.id,productId:record.id,title:record.locales[lang].title,sourcePath:record.paths[lang],kind:'catalog',language:lang,conditions,quote,fields:Object.entries(conditions).map(([name,value])=>({id:'catalog-'+name,name,value:String(value),type:'text',checked:false})),summary:text.replaceAll('\n',' · ')||w('조건을 선택한 뒤 견적 확인','选择条件后确认报价','Choose conditions for a quote'),details:[text,quote?.displayText, w('최종 요금·가능 여부·포함 사항은 상담 후 확정합니다.','最终价格、可用情况及包含项须客服确认。','Final price, availability and inclusions require confirmation.')].filter(Boolean).join('\n'),amountKRW:quote?.unit==='guide-day'?(quote.estimatedSpendKRW??null):(quote?.totalKRW??null),missing};
 }
+// Rebuild cached text as well as clearing totals, even when offline. Keep user
+// choices and notes, but never copy a retired quote from the previous summary.
+export function cleanPairSelection(item,lang=item.language||'ko'){
+ const id=item.productId||item.quote?.productId||item.id?.replace(/^product:/,'');
+ const c=item.conditions||item.quote?.conditions||{};
+ if(!retiredPairQuote(id,c,item.quote))return item;
+ const record={id,pricing:{policy:'transport_server',service_type:'day_tour'}};
+ const text=conditionText(c,lang,record);
+ const pending=pick(lang,'두 분 요금은 다시 확인해 주세요.','双人价格须重新核对。','Please recheck the price for two.');
+ return {...item,quote:null,amountKRW:null,displayAmountText:null,summary:text.replaceAll('\n',' · '),
+  details:text+'\n'+pending,missing:(item.missing||[]).filter(x=>!['차량','车型','Vehicle'].includes(x))};
+}
 export function mergeSelection(record,lang,incoming,existing,configured){
  if(existing&&(!configured||!incoming.fields.length)){
   // Retain the saved travel conditions, but rebuild text that contained the retired price.
-  if(existing.quote?.basis==='benchmark-from'){
+  if(existing.quote?.basis==='benchmark-from'||record.pricing.requires_manual_review||needsPairConfirmation(record.id,existing.conditions)){
    const clean=canonicalItem(record,lang,existing.conditions||{});
    return {...existing,quote:null,amountKRW:null,details:clean.details};
   }
-  return {...existing};
+  return {...cleanPairSelection(existing,lang)};
  }
  return incoming;
 }
@@ -106,7 +133,7 @@ export function formatReferenceQuote(input,lang,fx){
   if(lang!=='ko'&&(!(fx?.rates?.[currency]>0)||!fx.date))return null;
   const rate=lang==='ko'?1:fx.rates[currency];q.displayLanguage=lang;
   q.priceLabel=w(`${q.exampleParty}명 합류 시 1인 ${fmt(q.perPersonKRW*rate)}`,`${q.exampleParty}人成团时每人 ${fmt(q.perPersonKRW*rate)}`,`${fmt(q.perPersonKRW*rate)} each if ${q.exampleParty} guests join`);
-  q.displayText=q.priceLabel+' · '+(q.savingPerPersonKRW>0?w(`우리 ${q.ownParty}명 단독 출발보다 1인 ${fmt(q.savingPerPersonKRW*rate)} 절약 가능.`, `比我方${q.ownParty}人独立出发每人可省 ${fmt(q.savingPerPersonKRW*rate)}。`, `Potential saving of ${fmt(q.savingPerPersonKRW*rate)} each versus a private departure for your ${q.ownParty}.`):w('추가 합류 시 요금을 다시 확인합니다.','如有更多客人合流，再确认可减金额。','Any further joining guests require a revised saving estimate.'))+' '+w('예시이며 할인 확정이 아닙니다. 같은 날짜·일정의 합류 인원과 자원을 확인한 뒤 최종 금액을 안내합니다. 합류가 성사되지 않으면 단독 요금 또는 날짜 변경을 협의합니다.', '这是成团参考，不代表优惠已确认。客服落实同日同线人数及资源后确认总价；未成团时再协商独立出发价格或改期。', 'An example, not a confirmed discount. Staff confirm the same-date group and resources before quoting the total. If the group does not form, agree a private price or another date.');
+  q.displayText=q.priceLabel+' · '+(q.ownParty===2?w('두 분만 출발할 때의 요금은 별도로 확인해요.', '两人独立出发的费用另核。', 'A private departure for two needs a separate quote.'):q.savingPerPersonKRW>0?w(`우리 ${q.ownParty}명 단독 출발보다 1인 ${fmt(q.savingPerPersonKRW*rate)} 절약 가능.`, `比我方${q.ownParty}人独立出发每人可省 ${fmt(q.savingPerPersonKRW*rate)}。`, `Potential saving of ${fmt(q.savingPerPersonKRW*rate)} each versus a private departure for your ${q.ownParty}.`):w('추가 합류 시 요금을 다시 확인합니다.','如有更多客人合流，再确认可减金额。','Any further joining guests require a revised saving estimate.'))+' '+w('예시이며 할인 확정이 아닙니다. 같은 날짜·일정의 합류 인원과 자원을 확인한 뒤 최종 금액을 안내합니다. 합류가 성사되지 않으면 단독 요금 또는 날짜 변경을 협의합니다.', '这是成团参考，不代表优惠已确认。客服落实同日同线人数及资源后确认总价；未成团时再协商独立出发价格或改期。', 'An example, not a confirmed discount. Staff confirm the same-date group and resources before quoting the total. If the group does not form, agree a private price or another date.');
   if(lang!=='ko')q.displayText+=' '+w('환율 기준일: ','汇率日期：','Exchange rate dated: ')+fx.date;
   return q;
  }

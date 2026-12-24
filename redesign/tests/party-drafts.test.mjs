@@ -84,7 +84,7 @@ test('a new price group never borrows the previous family, and returning restore
   assert.doesNotMatch(four.review(),/June|Twin|Old|어린이 1/);
   four.type('wishes','New request');
   const two=load(store,plan(2));
-  assert.match(two.review(),/만 15세 이상 소계 232만 원/);
+  assert.match(two.review(),/만 15세 이상 소계 252만 원/);
   assert.match(two.review(),/어린이 1: 8 세, 126 cm, 추가 침대·객실 희망/);
   assert.match(two.review(),/Old request/);
   assert.match(two.review(),/Old question/);
@@ -179,4 +179,23 @@ test('only an explicit valid package and party change may switch drafts',()=>{
   assert.equal(page.elements.wishes.value,'First note');
   const pending=load(session({...old,childAge0:''}),plan(2));
   assert.equal(pending.nodes['#review-step'].hidden,true);
+});
+
+test('five full fares use the dedicated quote and explain the extra room and seats in all languages',()=>{
+  const store=session({wishes:'Family trip'});
+  for(const [lang,total,room,seat] of [
+    ['ko',/일행 합계 495만 원/,/세 번째 객실/,/차량 좌석/],
+    ['zh',/整团合计 495万韩元/,/第3间房/,/车辆座位/],
+    ['en',/Group total KRW 4,950,000/,/third room/,/vehicle seating/],
+  ]){
+    const page=load(store,plan(5),lang);
+    for(const text of [page.review(),page.nodes['#chosen-route'].innerHTML]){
+      assert.match(text,total);
+      assert.match(text,room);
+      assert.match(text,seat);
+    }
+  }
+  const four=load(store,plan(4),'ko');
+  assert.match(four.review(),/일행 합계 384만 원/);
+  assert.doesNotMatch(four.review(),/495만 원|세 번째 객실/);
 });

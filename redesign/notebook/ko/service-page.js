@@ -1,5 +1,14 @@
 (()=>{
 const S=window.Services,id=document.body.dataset.service;let state=S.read(id),pending=0,controller;
+if(id==='guide'){
+ const query=new URLSearchParams(location.search);
+ const party=query.get('partySize'),days=query.get('days');
+ if(/^[2-7]$/.test(party)){
+  state.fields.party=party;
+  state.fields.days=/^[1-3]$/.test(days)?days:'1';
+  if(!S.valid(state))state.quote=null;
+ }
+}
 if(new URLSearchParams(location.search).get('view')==='full')document.body.classList.add('full-view');
 const direction=new URLSearchParams(location.search).get('direction');if(id==='airport'&&['pickup','dropoff'].includes(direction)&&state.fields.direction!==direction){state.fields.direction=direction;state.quote=null;S.save(state);}
 const select=(name,label,options)=>`<label>${label}<select name="${name}">${Object.entries(options).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>`;

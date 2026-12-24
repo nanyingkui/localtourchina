@@ -18,7 +18,11 @@
     const nights = home?.dataset.selectedNights || range?.querySelector('[data-plan-duration][aria-pressed=true]')?.dataset.planDuration || 4;
     const selected = home?.dataset.selectedTier || range?.querySelector('[data-plan-tier][aria-pressed=true]')?.dataset.planTier || 'select';
     const who = n === 11 ? local('11명 이상','11人及以上','11+ guests') : local(n+'명',n+'人',n+(n===1?' guest':' guests'));
-    const rooms = n===4 ? local('2인실 2개','2间双人房','2 twin/double rooms') : local('2인 1실 기준','按双人入住','Twin sharing');
+    const rooms = n===4 ? local('2인실 2개','2间双人房','2 twin/double rooms')
+      : n===5 ? local('세 번째 객실·좌석 확인','需确认第3间房和座位','Third room and seating to confirm')
+      : local('2인 1실 기준','按双人入住','Twin sharing');
+    const fiveGuestNote=local('4명은 2인실 2개 기준이에요. 5명은 세 번째 객실과 차량 좌석을 추가로 확인해 일행 전체 일정에 맞춰 견적을 드려요.','4人按两间双人房计算。5人需另核第3间房和车辆座位，再结合整团行程确认报价。','Four guests share two twin or double rooms. For five, we check a third room and vehicle seating before confirming the quote for the whole itinerary.');
+    document.querySelectorAll('[data-five-guest-note]').forEach(el=>el.hidden=n!==5);
     const basis = who+' · '+rooms+' · '+local('일반 시즌 · 1인 요금','常规日期 · 每人价格','Regular dates · per person');
     const enquire = n===1 ? local('1인 단독 견적 문의','单人独立成团询价','Request a solo quote') : local('인원별 견적 문의','按人数询价','Request a group quote');
     function quote(tier, duration=nights) {
@@ -61,6 +65,7 @@
     }
     const selectedQuote = quote(selected);
     if(fares){
+      fares.querySelector('[data-duo]').hidden=n!==2;
       fares.querySelectorAll('[data-group-count]').forEach(button=>{
         button.setAttribute('aria-pressed',String(Number(button.dataset.groupCount)===n));
       });
@@ -94,7 +99,7 @@
       const name=compare && fares.querySelector('[data-series="'+compare+'"]').textContent;
       const count=Number(nights)-1;
       const features={
-        classic:local('한국어 가이드 · 전용 차량 · VIP석 공연','韩语导游 · 独立用车 · VIP 演出','Korean-speaking guide · Private vehicle · VIP show'),
+        classic:local('한국어 가이드 · 일정 내 이동비 · VIP석 공연','韩语导游 · 行程内交通费 · VIP 演出','Korean-speaking guide · Itinerary transport · VIP show'),
         select:local('식사 '+count+'회 업그레이드 · 90분 마사지 1회','升级 '+count+' 餐 · 90 分钟按摩 1 次',count+' upgraded meals · One 90-minute massage'),
         premium:local('포함 식사 모두 업그레이드 · 80분 마사지 2회','所含正餐全部升级 · 80 分钟按摩 2 次','All included main meals upgraded · Two 80-minute massages')
       };
@@ -109,8 +114,9 @@
         dt.textContent=label;dd.textContent=value;return [dt,dd];
       }));
       const check=fares.querySelector('[data-fare-check]');
-      check.textContent=n===2 && Number(nights)>=4
+      check.textContent=n===2
         ? local('2인 예상가예요. 날짜별 객실·차량·입장권을 확인한 후 최종 견적을 드려요.','双人参考价，按日期核实客房、车辆和门票后确认最终报价。','Estimate for two. Final price depends on room, vehicle and ticket availability for your dates.')
+        : n===5 ? fiveGuestNote
         : n%2 && !custom ? local('홀수 인원은 객실 배정에 따라 1인실 추가 요금이 생길 수 있어요.','奇数人数需确认分房，单人房可能有补差。','Odd group sizes may need a single-room supplement.') : '';
       check.hidden=!check.textContent;
       const pair=fares.querySelector('[data-pair-link]');
@@ -195,8 +201,8 @@
       if(target){event.preventDefault();target.focus();}
     });
     fares.addEventListener('click',event=>{
-      const choice=event.target.closest('button');
-      if(!choice || choice.hasAttribute('data-copy-plan'))return;
+      const choice=event.target.closest('[data-group-count],[data-fare-tier]');
+      if(!choice)return;
       const {groupCount,fareNights,fareTier}=choice.dataset;
       if(groupCount){
         picker.value=groupCount;
@@ -211,9 +217,9 @@
       }
       update();
       // A choice reveals the next action even on narrow phones without a second tap.
-      const next=groupCount ? fares.querySelector('table') : (home||range).querySelector('.wl-planner-actions,.pr-bottom');
+      const next=groupCount ? fares.querySelector(groupCount==='2'?'[data-duo]':'table') : (home||range).querySelector('.wl-planner-actions,.pr-bottom');
       if(next && event.detail===0){
-        const focus=groupCount ? fares.querySelector('[data-fare-tier][aria-pressed="true"]') : next.querySelector('a');
+        const focus=groupCount && groupCount!=='2' ? fares.querySelector('[data-fare-tier][aria-pressed="true"]') : next.querySelector('a');
         focus?.focus({preventScroll:true});
       }
       if(next && next.getBoundingClientRect().bottom > window.innerHeight-16){

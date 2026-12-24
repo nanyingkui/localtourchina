@@ -7,8 +7,8 @@ export function tripScope(lang, nights, tier, pack, shared, upgrades) {
     : nights===4
       ? (pack ? t('황석채와 금편계에 보봉호 유람선까지 포함해요.','黄石寨、金鞭溪，另含宝峰湖游船。','Huangshizhai, Golden Whip Stream and a Baofeng Lake cruise.')
               : t('황석채와 금편계를 여유롭게 둘러봐요. 보봉호는 클래식에만 들어가요.','黄石寨和金鞭溪慢慢走。宝峰湖游船仅经典档包含。','More time at Huangshizhai and Golden Whip Stream. Only Classic includes the lake cruise.'))
-      : (pack ? t('보봉호 유람선과 칠성산을 거쳐 부용진 야경까지 봐요.','含宝峰湖游船、七星山和芙蓉镇夜景。','Includes a Baofeng Lake cruise, Qixing Mountain and Furong at night.')
-              : t('황석채를 본 뒤 여유로운 오후, 다른 날엔 부용진 야경을 즐겨요. 보봉호와 칠성산은 빠져요.','黄石寨后留出轻松的下午，另一天看芙蓉镇夜景。不含宝峰湖和七星山。','A slower afternoon after Huangshizhai and an evening in Furong on another day. No Baofeng Lake or Qixing Mountain.'));
+      : (pack ? t('보봉호에서 배를 타고, 다른 날엔 부용진 야경을 봐요.','含宝峰湖游船和芙蓉镇夜游，分两天安排。','Enjoy a Baofeng Lake cruise and an evening in Furong on separate days.')
+              : t('황석채를 본 뒤 여유로운 오후, 다른 날엔 부용진 야경을 즐겨요. 보봉호 유람선은 클래식에만 포함돼요.','黄石寨后留出轻松的下午，另一天看芙蓉镇夜景。宝峰湖游船仅经典档包含。','A slower afternoon after Huangshizhai and an evening in Furong on another day. Only Classic includes the lake cruise.'));
   const benefits=upgrades.filter(i=>['meals','show','massage'].includes(i.key)).map(i=>i.title);
   const included = [shared[0],shared[1],shared[2],...benefits].join(' · ');
   const separate=t('항공권, 비자, 여행자보험, 개인 경비와 별도로 요청한 선택 항목','机票、签证、旅行保险、个人消费及另选项目','Flights, visas, travel insurance, personal spending and optional extras');

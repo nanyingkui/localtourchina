@@ -5,7 +5,7 @@ import {mediaImage} from './media-assets.mjs';
 const scenes = {
   '34': photos.tianmen, '45': archive.forest[0], '56': archive.furong[2],
   '56fh': archive.fenghuang[0], '45furong': archive.furong[0],
-  trek34: archive.huangshi[0], trek45: archive.qixing[0], trek56: archive.qixing[1],
+  trek34: archive.huangshi[0], trek45: archive.tianzi[2], trek56: archive.furong[4],
   forest: archive.yuanjiajie[0], tianmen: photos.tianmen, canyon: archive.canyon[0],
   furong: photos.waterfall, fenghuang: archive.fenghuang[1],
 };

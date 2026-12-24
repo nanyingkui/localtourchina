@@ -5,7 +5,7 @@ import {makeCustomItem,reviewWarnings,SERVICE_OPTIONS,serviceLabel} from './cust
 import {draftKey,readDraft,writeDraft,clearDraft,activeDraft} from './drafts.mjs';
 import {copyChannelBrief} from './chat-handoff.mjs';
 import {contactChannel} from './contact-channels.mjs';
-import {canonicalItem,conditionText,referenceQuote,formatReferenceQuote,latestExchangeRates} from './catalog-config.mjs';
+import {needsPairConfirmation,canonicalItem,conditionText,referenceQuote,formatReferenceQuote,latestExchangeRates} from './catalog-config.mjs';
 import {channelBrief} from './channel-brief.mjs';
 const lang=document.documentElement.lang.startsWith('zh')?'zh':document.documentElement.lang==='en'?'en':'ko';
 const w=(ko,zh,en)=>lang==='zh'?zh:lang==='en'?en:ko;
@@ -13,7 +13,7 @@ const channel=contactChannel(lang);
 let catalog={};try{const response=await runtimeFetch('/customer-catalog.json');if(response.ok)catalog=await response.json();}catch{}
 function readCatalogState(){
  const current=readState(localStorage);
- const clear=item=>{const record=catalog[item.productId||item.id?.replace(/^product:/,'')];if(!record?.pricing?.requires_manual_review&&!(['vehicles','tickets','local-guide'].includes(record?.id)&&item.catalogRevision!==record.revision))return item;return {...item,quote:null,amountKRW:null,details:item.kind==='catalog'?canonicalItem(record,lang,item.conditions||{},null).details:item.details.split('\n').filter(line=>!/(예상.*금액|예상.*비용|预计金额|預計金額|Estimated.*(?:price|total)|KRW|₩)/i.test(line)).join('\n')+'\n'+w('요금: 변경된 조건으로 다시 확인','价格：须按最新条件重新确认','Price: recheck against the current conditions')};};
+ const clear=item=>{const record=catalog[item.productId||item.id?.replace(/^product:/,'')];if(!needsPairConfirmation(item.productId||record?.id||item.id?.replace(/^product:/,''),item.conditions)&&!record?.pricing?.requires_manual_review&&!(['vehicles','tickets','local-guide'].includes(record?.id)&&item.catalogRevision!==record.revision))return item;return {...item,quote:null,amountKRW:null,details:item.kind==='catalog'&&record?canonicalItem(record,lang,item.conditions||{},null).details:(item.details||'').split('\n').filter(line=>!/(예상.*금액|예상.*비용|预计金额|預計金額|Estimated.*(?:price|total)|KRW|₩)/i.test(line)).join('\n')+'\n'+w('요금: 변경된 조건으로 다시 확인','价格：须按最新条件重新确认','Price: recheck against the current conditions')};};
  current.items=current.items.map(clear);if(current.undo?.item)current.undo.item=clear(current.undo.item);return current;
 }
 const localize=item=>{

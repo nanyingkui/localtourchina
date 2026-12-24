@@ -2,7 +2,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const cafe=JSON.parse(await fs.readFile(path.join(root,'src/reviews.json'),'utf8')).sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt));
+const cafe=JSON.parse(await fs.readFile(path.join(root,'src/reviews.json'),'utf8')).map(item=>{
+ // This independent visitor's full route includes a destination we do not
+ // offer. Keep the unedited source on file and link it from an editorial summary.
+ if(item.id!=='221')return item;
+ return {...item,publicationMode:'summary_only',text:'',photos:[],
+  summary:'로투차 유튜브와 카페를 참고해 직접 준비한 4박 5일 자유여행 기록입니다. 관광지 입장권을 예매하고 디디택시와 기차로 이동한 경험, 이동과 대기 중 겪은 불편과 식당에 대한 아쉬움을 담았습니다.'};
+}).sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt));
 const youtube=JSON.parse(await fs.readFile(path.join(root,'src/youtube-reviews.json'),'utf8'));
 const cafeSync=JSON.parse(await fs.readFile(path.join(root,'src/reviews-sync.json'),'utf8'));
 const sameIds=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&new Set(a).size===a.length&&new Set(b).size===b.length&&a.every(id=>b.includes(id));
