@@ -10,6 +10,16 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_URL = 'https://znfcmancrhymrdnlowuh.supabase.co/functions/v1/ltc-runtime/customer-catalog.json'
 PUBLIC_FIELDS = {'id', 'paths', 'locales', 'pricing', 'discovery', 'revision', 'plans', 'late_departure_plans', 'archived'}
+PRIVATE_PRICING_FIELDS = {'markup_rate', 'source_unit_price', 'internal_pre_dec24'}
+
+
+def has_private_pricing(value):
+    if isinstance(value, dict):
+        return any(key in PRIVATE_PRICING_FIELDS or has_private_pricing(item)
+                   for key, item in value.items())
+    if isinstance(value, list):
+        return any(has_private_pricing(item) for item in value)
+    return False
 
 
 def validate_catalog(rows):
@@ -33,6 +43,8 @@ def validate_catalog(rows):
             paths.add(path)
         if not isinstance(record.get('pricing'), dict) or not record.get('discovery', {}).get('group'):
             raise ValueError(f'Missing product pricing or discovery fields: {key}')
+        if has_private_pricing(record['pricing']):
+            raise ValueError(f'Private pricing fields are not allowed in the public catalogue: {key}')
     serialized = json.dumps(rows, ensure_ascii=False)
     if any(field in serialized for field in ('采购成本', '整团利润', 'planning_cost', 'direct_cost', 'service_role')):
         raise ValueError('Private data is not allowed in the public catalogue')

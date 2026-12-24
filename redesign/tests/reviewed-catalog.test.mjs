@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {referenceQuote,formatReferenceQuote,canonicalItem} from '../src/selections/catalog-config.mjs';
+import {execFileSync} from 'node:child_process';
+import {referenceQuote,formatReferenceQuote,canonicalItem,mergeSelection} from '../src/selections/catalog-config.mjs';
 import {contactChannel} from '../src/selections/contact-channels.mjs';
 const catalogue=JSON.parse(fs.readFileSync(new URL('../../catalog-site/catalog.json',import.meta.url)));
 const fx={date:'2026-11-13',rates:{CNY:.0049897,USD:.00074787}};
@@ -41,14 +42,66 @@ test('shared savings remain conditional, with no payable group total or client-e
   for(const lang of ['ko','zh','en'])assert.ok(formatReferenceQuote(q,lang,fx).displayText);
  }
 });
-test('guide base excludes direct overtime and uncosted extras; Hainan is a benchmark not profit',()=>{
+test('guide base excludes direct overtime and uncosted extras',()=>{
  const c={mode:'private',party:'2',date:'2026-12-08',language:'ko',guideRole:'tour',startTime:'09:00',endTime:'17:00',guideMeals:'provided'};
  const guide=referenceQuote(catalogue['local-guide'],c);assert.equal(guide.totalKRW,220000);assert.equal(guide.overtimeHoursPerDay,2);assert.equal(guide.directGuideOvertimeKRW,20000);
  assert.equal(referenceQuote(catalogue['local-guide'],{...c,guideMeals:'quote'}),null);
- for(const id of ['sanya-44','sanya-45','sanya-48','sanya-49']){
-  const q=referenceQuote(catalogue[id],{date:'2027-05-01',mode:'private',party:'4'});for(const lang of ['ko','zh','en']){const out=formatReferenceQuote(q,lang,fx);assert.equal(out.totalKRW,null);assert.ok(out.displayAmount>0)}
- }
  assert.equal(contactChannel('zh').id,'nanyingkui');assert.match(contactChannel('en').url,/wa.me/);assert.match(contactChannel('ko').url,/kakao/);
+});
+
+test('all four Sanya tours require a manual quote without benchmark fields',()=>{
+ for(const id of ['sanya-44','sanya-45','sanya-48','sanya-49']){
+  const record=catalogue[id];
+  assert.equal(record.pricing.policy,'quote_required',id);
+  assert.equal(record.pricing.requires_manual_review,true,id);
+  for(const key of ['markup_rate','source_unit_price','source_currency','source_url','source_checked_at','internal_pre_dec24']){
+   assert.ok(!Object.hasOwn(record.pricing,key),id+' leaked '+key);
+  }
+  for(const mode of ['private','shared']){
+   const c={date:'2027-05-01',mode,party:'4'};
+   assert.equal(referenceQuote(record,c),null,id);
+   for(const lang of ['ko','zh','en'])assert.equal(canonicalItem(record,lang,c).amountKRW,null);
+  }
+ }
+});
+
+test('retired Sanya records and saved benchmark quotes cannot reappear in selections or inquiry text',()=>{
+ const stale={...catalogue['sanya-44'],pricing:{policy:'competitor_usd_from',source_unit_price:100,markup_rate:.05,requires_manual_review:false}};
+ const current={...stale,pricing:{policy:'quote_required',requires_manual_review:true}};
+ const c={date:'2027-05-01',mode:'private',party:'4',notes:'Keep this request'};
+ const cached={basis:'benchmark-from',sourceUnitUSD:100,markupRate:.05,displayText:'Retired price USD 105',perPersonKRW:141000,totalKRW:null};
+ assert.equal(referenceQuote(stale,c),null);
+ for(const lang of ['ko','zh','en']){
+  assert.equal(formatReferenceQuote(cached,lang,fx),null);
+  const clean=canonicalItem(current,lang,c,cached);
+  const saved={...clean,quote:cached,amountKRW:141000,details:cached.displayText};
+  const restored=mergeSelection(current,lang,canonicalItem(current,lang),saved,false);
+  for(const item of [clean,restored]){
+   assert.equal(item.amountKRW,null);
+   assert.equal(item.quote,null);
+   assert.doesNotMatch(item.details,/Retired price/);
+   assert.match(item.details,/Keep this request/);
+  }
+ }
+});
+
+test('catalogue export rejects private pricing fields, including nested snapshots',()=>{
+ execFileSync('python3',['-B','-c',`
+import runpy
+validate = runpy.run_path('scripts/export-catalog.py')['validate_catalog']
+record = dict(id='34', locales=dict.fromkeys(('ko','zh','en'),{}),
+              paths={lang:'/'+lang+'.html' for lang in ('ko','zh','en')},
+              discovery={'group':'packages'}, pricing={'pricingRevision':1,'hotelOptions':['a']})
+validate({'34':record})
+for key in ('markup_rate','source_unit_price','internal_pre_dec24'):
+    for item in ({key:0}, {'options':[{key:{}}]}):
+        try:
+            validate({'34':dict(record,pricing={**record['pricing'],**item})})
+        except ValueError as err:
+            assert 'Private' in str(err)
+        else:
+            raise AssertionError('Private pricing field accepted: '+key)
+`],{cwd:new URL('../../',import.meta.url)});
 });
 
 test('standalone Furong transfer does not replace airport hire and is unique across languages',async()=>{

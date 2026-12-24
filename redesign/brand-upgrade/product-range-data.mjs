@@ -32,7 +32,7 @@ const COPY = {
     "recommended": "추천 구성",
     "durationLabel": "여행 기간",
     "tierLabel": "여행 구성",
-    "sameRoute": "같은 기간에는 주요 일정이 같습니다. 차이는 차량, 가이드, 식사, 공연과 마사지 구성입니다.",
+    "sameRoute": "4박과 5박은 등급에 따라 방문지도 달라요. 날짜별 일정과 포함 내역을 함께 확인하세요.",
     "sharedTitle": "세 가지 구성에 공통으로",
     "routeNote": "늦은 도착과 약 23시 출국을 기준으로 한 참고 일정입니다. 항공편에 따라 첫날과 마지막 날부터 조정합니다.",
     "difference": "구성의 차이",
@@ -103,7 +103,7 @@ const COPY = {
     "recommended": "推荐配置",
     "durationLabel": "旅行时长",
     "tierLabel": "旅行配置",
-    "sameRoute": "同一时长的主要路线相同，差别在车辆、导游、正餐、演出和按摩配置。",
+    "sameRoute": "4晚和5晚的景点也随档次变化，请对照每日行程和包含项目。",
     "sharedTitle": "三档共同包含",
     "routeNote": "以下按晚到、约23:00返程拟定。航班不同时，先调整首尾日。",
     "difference": "配置区别",
@@ -174,7 +174,7 @@ const COPY = {
     "recommended": "Suggested option",
     "durationLabel": "Length of stay",
     "tierLabel": "Service level",
-    "sameRoute": "The main route is shared within each trip length. Vehicle, guide, meals, show seats and massage arrangements differ.",
+    "sameRoute": "On four- and five-night trips, stops vary by tier. Compare the itinerary and inclusions.",
     "sharedTitle": "Included in all three plans",
     "routeNote": "These examples assume a late arrival and a departure around 23:00. We adjust the first and last days around your actual flights.",
     "difference": "What changes",
@@ -883,6 +883,7 @@ const planIntros = {
     premium: ['부용진 불빛을 보고 장가계로 돌아오는 밤은 쉬어 가요. 다른 날에 80분 마사지를 두 번 나누어 받고, 공연은 가장 높은 티켓 등급으로 봅니다.', '芙蓉镇看灯的那天，回张家界就休息。两次80分钟按摩留给其他日子，演出选所看场次的最高票档。', 'Head back to your hotel after the lights come on in Furong. Two 80-minute massages fit on other days, and the show comes with its highest ticket tier.'],
   },
 };
+import {tripScope} from './trip-scope.mjs';
 export function getPlan(lang = 'ko', nights = 4, tier = 'select') {
   lang = normalizeLang(lang);
   nights = normalizeNights(nights);
@@ -930,7 +931,7 @@ export function getPlan(lang = 'ko', nights = 4, tier = 'select') {
     lang, nights, days: nights + 1, tier, id: `${nights}n${nights + 1}d-${tier}`,
     title, durationLabel: duration.label, durationSummary: duration.summary, tierLabel: level.label,
     summary, intro: s ? s.intro : c.intro, partyLabel: pack?.party ?? c.party, status: 'quote-required', statusLabel: c.status,
-    shared, upgrades, itinerary,
+    shared, upgrades, itinerary, scope: tripScope(lang,nights,tier,pack,shared,upgrades),
     mealUpgrades: tier === 'classic' ? 0 : tier === 'select' ? nights - 1 : 'all',
     meals: s ? clone(s.meals) : [], mealIntro: s ? s.mealIntro : '', mealSchedule: s ? s.mealSchedule : d.mealSchedule,
     guideDescription: d.guide, localLife: s ? s.localLife : d.localLife,

@@ -11,13 +11,9 @@ async function showExamples(){
     const record=records[card.dataset.productCard];
     if(!slot||!record)continue;
     const policy=record.pricing;
-    if(!policy.scenario_rates&&!policy.season_rates&&policy.policy!=='competitor_usd_from')continue;
+    if(policy.requires_manual_review||(!policy.scenario_rates&&!policy.season_rates))continue;
     const quote=formatReferenceQuote(referenceQuote(record,example),lang,fx);
     if(!quote)continue;
-    if(quote.basis==='benchmark-from'){
-      slot.textContent=quote.priceLabel;
-      continue;
-    }
     const basis=policy.scenario_rates
       ? w('일반 시즌 · 4명 · 늦은 도착·심야 귀국 · 2인 1실','常规日期 · 4人 · 晚到深夜返 · 两人一间','Regular dates · 4 guests · late arrival and late return · twin sharing')
       : w('일반 시즌 · 4명 단독','常规日期 · 4人独立成团','Regular dates · 4 private guests');

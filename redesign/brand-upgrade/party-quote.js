@@ -9,6 +9,7 @@
   const range = document.querySelector('[data-product-range]');
   const homePlans = home ? JSON.parse(home.querySelector('[data-home-planner-data]').textContent).plans : null;
   const fares = document.querySelector('[data-fare-picker]');
+  const scopes=fares && JSON.parse(fares.querySelector('[data-fare-scopes]').textContent);
   const initial = new URLSearchParams(location.search).get('partySize');
   const valid = value => /^(?:[1-9]|10|11)$/.test(value);
   const format = n => local((n/10000)+'만 원', (n/10000)+'万韩元', 'KRW '+n.toLocaleString('en-US'));
@@ -98,7 +99,24 @@
         premium:local('포함 식사 모두 업그레이드 · 80분 마사지 2회','所含正餐全部升级 · 80 分钟按摩 2 次','All included main meals upgraded · Two 80-minute massages')
       };
       const difference=extra>0?local(name+'보다 일행 전체 '+format(extra)+' 추가','比'+name+'整团多 '+format(extra),format(extra)+' more than '+name+' for the group'):'';
-      feature.textContent=[difference,features[selected]].filter(Boolean).join(' · ');
+      const each=extra>0?local('1인 +','每人 +','Per person +')+format(extra/n):'';
+      feature.textContent=[difference,each,features[selected]].filter(Boolean).join(' · ');
+      const scope=scopes[nights+'-'+selected];
+      fares.querySelector('[data-fare-route]').textContent=scope.route;
+      const terms=fares.querySelector('[data-fare-terms]');
+      terms.replaceChildren(...scope.rows.flatMap(([label,value])=>{
+        const dt=document.createElement('dt'),dd=document.createElement('dd');
+        dt.textContent=label;dd.textContent=value;return [dt,dd];
+      }));
+      const check=fares.querySelector('[data-fare-check]');
+      check.textContent=n===2 && Number(nights)>=4
+        ? local('2인 예상가예요. 날짜별 객실·차량·입장권을 확인한 후 최종 견적을 드려요.','双人参考价，按日期核实客房、车辆和门票后确认最终报价。','Estimate for two. Final price depends on room, vehicle and ticket availability for your dates.')
+        : n%2 && !custom ? local('홀수 인원은 객실 배정에 따라 1인실 추가 요금이 생길 수 있어요.','奇数人数需确认分房，单人房可能有补差。','Odd group sizes may need a single-room supplement.') : '';
+      check.hidden=!check.textContent;
+      const pair=fares.querySelector('[data-pair-link]');
+      const url=new URL(pair.href,location.href);
+      url.searchParams.set('partySize',n);
+      pair.href=url.pathname+url.search+url.hash;
       const summary=choice.dataset.fareLabel+'\n'+selectedQuote.total;
       if(result.textContent!==summary){
         const title=document.createElement('span');
@@ -217,7 +235,8 @@
       const message=[local('여행 예상 요금','参考团费','Estimated trip price'),total,perPerson,
         fares.querySelector('[data-fare-value]').textContent,
         unit ? fares.querySelector('.lt-fare-guidance span').textContent : fares.querySelector('.lt-quote-help').textContent,
-        fares.querySelector('small.lt-fare-note').textContent,trip.href].filter(Boolean).join('\n');
+        fares.querySelector('[data-fare-route]').textContent,fares.querySelector('[data-fare-check]').textContent,
+        ...scopes[choice.dataset.fareNights+'-'+choice.dataset.fareTier].rows.map(row=>row.join(' · ')),trip.href].filter(Boolean).join('\n');
       let timer;
       try{
         await Promise.race([

@@ -69,7 +69,7 @@ function groupRateList(p) {
 }
 export function renderSelectedPlan(lang,nights=4,tier='select',onSelectDetail=false){
  const t=(ko,zh,en)=>words(lang,ko,zh,en),p=getPlan(lang,nights,tier);
- return `${onSelectDetail?'':routeOpening(p)}${itinerarySection(p,onSelectDetail)}<div id="pr-route-cost">${p.classic ? classicDetails(p.classic) : `<section class="pr-conditions"><h2>${esc(p.title)}</h2><strong data-party-tier="${tier}">${esc(p.display.short)}</strong><p data-party-total>${esc(p.display.basis)}</p><p>${esc(p.display.note)}</p>${groupRateList(p)}<ul>${p.upgrades.map(item => `<li>${esc(item.title)}</li>`).join('')}</ul></section>`}</div><section class="pr-conditions" aria-labelledby="pr-confirm-title"><h2 id="pr-confirm-title">${t('예약 전에 함께 확인할 내용','预订前，一起确认这些细节','What we confirm before booking')}</h2><ul>${p.conditions.map(s=>`<li>${esc(s)}</li>`).join('')}</ul><details><summary>${t('견적서에 적을 항목 보기','查看正式报价会列明的项目','What your quote will specify')}</summary><ul>${p.quoteChecklist.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></details></section>`;
+ return `${onSelectDetail?'':routeOpening(p)}${itinerarySection(p,onSelectDetail)}<div id="pr-route-cost">${p.classic ? classicDetails(p.classic) : `<section class="pr-conditions"><h2>${esc(p.title)}</h2><strong data-party-tier="${tier}">${esc(p.display.short)}</strong><p data-party-total>${esc(p.display.basis)}</p><p>${esc(p.display.note)}</p>${groupRateList(p)}<p>${esc(p.scope.route)}</p><dl class="lt-plan-terms">${p.scope.rows.map(([key,value])=>`<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`).join('')}</dl><details><summary>${t('가이드부터 마사지까지 자세히 보기','查看导游、用车和各项升级细节','Guide, vehicle and upgrade details')}</summary><ul>${p.upgrades.map(item => `<li><strong>${esc(item.title)}</strong> · ${esc(item.description)}</li>`).join('')}</ul></details></section>`}</div><section class="pr-conditions" aria-labelledby="pr-confirm-title"><h2 id="pr-confirm-title">${t('예약 전에 함께 확인할 내용','预订前，一起确认这些细节','What we confirm before booking')}</h2><ul>${p.conditions.map(s=>`<li>${esc(s)}</li>`).join('')}</ul><details><summary>${t('견적서에 적을 항목 보기','查看正式报价会列明的项目','What your quote will specify')}</summary><ul>${p.quoteChecklist.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></details></section>`;
 }
 function tierCards(lang,nights=4,active='select'){
  const t=(ko,zh,en)=>words(lang,ko,zh,en);
@@ -94,7 +94,7 @@ function tierCards(lang,nights=4,active='select'){
 }
 function comparison(lang,nights){
  const t=(ko,zh,en)=>words(lang,ko,zh,en),plans=TIER_IDS.map(tier=>getPlan(lang,nights,tier));
- return `<details class="pr-full-comparison"><summary>${t('가이드·차량·식사·공연·마사지 전체 비교','展开比较导游、车辆、餐食、演出与按摩','Compare guides, vehicles, meals, shows and massage')}</summary><div class="pr-compare-columns">${plans.map(p=>`<section data-tier-identity="${p.tier}"><h3>${esc(p.tierLabel)}</h3><dl>${p.upgrades.map(r=>`<div><dt>${esc(r.title)}</dt><dd>${esc(r.description)}</dd></div>`).join('')}</dl></section>`).join('')}</div></details>`;
+ return `<details class="pr-full-comparison"><summary>${t('가이드·차량·식사·공연·마사지 전체 비교','展开比较导游、车辆、餐食、演出与按摩','Compare guides, vehicles, meals, shows and massage')}</summary><div class="pr-compare-columns">${plans.map(p=>`<section data-tier-identity="${p.tier}"><h3>${esc(p.tierLabel)}</h3><p>${esc(p.scope.route)}</p><dl>${p.upgrades.map(r=>`<div><dt>${esc(r.title)}</dt><dd>${esc(r.description)}</dd></div>`).join('')}</dl></section>`).join('')}</div></details>`;
 }
 export function renderRange(lang){
  const t=(ko,zh,en)=>words(lang,ko,zh,en),p=getPlan(lang,4,'select');

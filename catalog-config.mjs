@@ -1,1 +1,1 @@
-export * from '/assets/my-selections/a507491499a6/catalog-config.mjs';
+export * from '/assets/my-selections/514545600502/catalog-config.mjs';

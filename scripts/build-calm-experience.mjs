@@ -21,7 +21,7 @@ const manifest=new Set(JSON.parse(read('public-release-manifest.json')));
 const baseStyles=['journey-navigation.css','calm-system.css'];
 const travelFrames='travel-photo-frames.css';
 const infoPolish='info-page-polish.css';
-const assets=[...baseStyles,travelFrames,infoPolish,'calm-navigation.js','party-quote.js','party-quote.css','catalog-card-prices.mjs'];
+const assets=[...baseStyles,travelFrames,infoPolish,'calm-navigation.js','party-quote.js','party-quote.css','catalog-card-prices.mjs','two-days.mjs','two-days.css'];
 const infoPages=new Set([
  'independent-travel','independent-city','travel-info','travel-library','travel-help',
  'travel-care','food-map','flights','company','privacy','travel-safety',
@@ -217,6 +217,10 @@ for(const name of [...manifest]){
   return fs.existsSync(path.join(root,pathname.replace(/^\//,'')))?anchor:'';
  });
  const styles=[...baseStyles];
+ if(page==='day-tours'){
+  styles.push('two-days.css');
+  html=html.replace('</body>',`<script type="module" src="${base}two-days.mjs"></script></body>`);
+ }
  if(html.includes('data-party-size') && ['index','products','trips','zhangjiajie-select-4n5d'].includes(page)){
   styles.push('party-quote.css');
   html=html.replace('</body>',`<script type="application/json" data-party-rates>${JSON.stringify(partyRates(lang))}</script><script defer src="${base}party-quote.js"></script></body>`);

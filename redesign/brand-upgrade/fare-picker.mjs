@@ -26,6 +26,8 @@ export function farePicker(lang){
   }).join('');
   return `<tr><th scope="row"><span class="lt-day-scene"><img alt="" loading="lazy" width="52" height="46" src="/assets/landscapes/${scenicRoute[n]}-192.webp"><span>${c.days[i]}<small>${c.route[i]}</small></span></span></th>${cells}</tr>`;
  }).join('');
+ const scopes=Object.fromEntries(DURATION_IDS.flatMap(n=>TIER_IDS.map(t=>[n+'-'+t,getPlan(lang,n,t).scope])));
+ const base=lang==='ko'?'/':'/'+lang+'/';
  return `<div class="lt-fares" data-fare-picker hidden>
   <div class="lt-size-heading"><strong>${c.people}</strong> <small>${c.age}</small></div>
   <div class="lt-group" role="group" aria-label="${c.people} · ${c.age}">${sizes}</div>
@@ -36,8 +38,17 @@ export function farePicker(lang){
    <button type="button" data-copy-plan><span>${{ko:'요금·일정 복사',zh:'复制价格和行程',en:'Copy trip & price'}[lang]}</span></button>
   </div>
   <small class="lt-fare-value" data-fare-value></small>
+  <script type="application/json" data-fare-scopes>${JSON.stringify(scopes).replace(/</g,'\\u003c')}</script>
+  <div class="lt-price-scope">
+   <div data-fare-route></div><strong data-fare-check hidden></strong>
+   <details><summary>${scopes['4-select'].heading}</summary><dl data-fare-terms></dl></details>
+  </div>
   <span class="lt-fare-note" data-copy-status role="status"></span>
   <textarea data-copy-fallback hidden readonly aria-label="${c.price}"></textarea>
   <small class="lt-fare-note">${c.extra}</small>
+  <details class="lt-split-choice"><summary>${{ko:'숙소를 이미 예약하셨나요?',zh:'已经订好酒店？',en:'Already booked a hotel?'}[lang]}</summary>
+   <a data-pair-link href="${base}day-tours.html#two-days">${{ko:'이틀만 견적 보기',zh:'只算核心两天',en:'Price two days'}[lang]} →</a>
+   <a href="${base}tickets.html#${lang==='en'?'inquiry':'reservation'}">${{ko:'입장권만 보기',zh:'只订门票',en:'Tickets only'}[lang]} →</a>
+  </details>
  </div>`;
 }

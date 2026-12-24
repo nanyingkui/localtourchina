@@ -1,0 +1,22 @@
+.party-quote{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center;margin:.75rem 0;color:#34383c}
+.party-quote label{display:inline-flex;align-items:center;gap:.4rem;font:inherit;font-weight:650}
+.party-quote small{font-size:.82rem;line-height:1.45;color:#575e63}
+.party-quote select{min-height:44px;min-width:5rem;padding:.4rem .55rem;border:1px solid #9fa5aa;border-radius:.65rem;background:#fff;color:inherit;font:inherit}
+.party-quote select:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.trip-alternatives{display:grid;gap:3px;margin:.8rem 0;max-width:100%;color:#34383c;font-size:.94rem;line-height:1.5}
+.trip-alternatives>a,.trip-alternatives summary,.trip-alternatives li a{display:block;width:fit-content;max-width:100%;padding:10px 0;overflow-wrap:anywhere}
+.trip-alternatives summary{cursor:pointer;display:list-item;font-weight:600}
+.trip-alternatives a{text-decoration:underline;text-underline-offset:.2em}
+.trip-alternatives ul{margin:0;padding:0 0 0 1.3rem}
+.ltc-calm .lt-price-scope,.ltc-calm .lt-split-choice{
+ font-size:14px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;color:var(--lt-color-ink);text-align:start;
+}
+.ltc-calm .lt-price-scope strong:not([hidden]){display:block;margin-top:8px;color:var(--lt-color-accent-text)}
+.ltc-calm .lt-price-scope summary{font-weight:650;cursor:pointer;padding-block:12px;min-height:46px}
+.ltc-calm :is(.lt-price-scope dl,.lt-plan-terms){display:grid;grid-template-columns:minmax(72px,22%) 1fr;gap:10px;margin:0 0 12px;padding:16px;background:var(--lt-color-surface);border-radius:var(--lt-radius-control);text-align:start;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.ltc-calm :is(.lt-price-scope,.lt-plan-terms) dt{font-weight:700}
+.ltc-calm :is(.lt-price-scope,.lt-plan-terms) dd{margin:0}
+.ltc-calm .lt-split-choice{margin-top:8px;border-top:1px solid var(--lt-color-line)}
+.ltc-calm .lt-split-choice summary{cursor:pointer;font-weight:650;padding-block:12px;min-height:46px}
+.ltc-calm .lt-split-choice a{display:inline-flex;margin-right:16px;align-items:center;min-height:46px;color:var(--lt-color-accent-text);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:540px){.ltc-calm :is(.lt-price-scope dl,.lt-plan-terms){display:block}.ltc-calm :is(.lt-price-scope,.lt-plan-terms) dt:not(:first-child){margin-top:8px}}

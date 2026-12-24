@@ -97,7 +97,7 @@ function navLinks(lang,name,trail,mobile=false) {
   return `<div class="ltc-nav-branch" data-journey-branch="${key}"${active?' data-active-branch':''}><a class="ltc-nav-primary" href="${href}"${current}${key==='prepare'?' data-independent-nav':''}>${w[key]}</a>${quick}</div>`;
  }).join('');
 }
-function contact(lang) {
+export function contact(lang) {
  return lang==='ko'?'https://pf.kakao.com/_hvrmn/chat':lang==='zh'?'/zh/travel-safety.html?channel=wechat':'https://wa.me/821055722601';
 }
 function renderHeader(html,name,lang,trail) {

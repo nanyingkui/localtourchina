@@ -17,7 +17,14 @@ for(const [lang,prefix] of [['ko',''],['zh','zh/'],['en','en/']]){
 
   for(const file of ['index','trips']){
    const section=main(prefix+file+'.html');
-   assert.doesNotMatch(section,/href="[^"]*\/(?:products|day-tours|day-charter|airport-transfer|korean-guide|online-guide|local-guide|tickets|independent-travel)\.html/);
+   // A single collapsed exit for guests with accommodation. Keep all
+   // standalone services and their controls off the main package surface.
+   const exit=section.match(/<details class="lt-split-choice">[\s\S]*?<\/details>/)?.[0];
+   assert.ok(exit);
+   assert.deepEqual([...exit.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),[
+    '/'+prefix+'day-tours.html#two-days','/'+prefix+'tickets.html#'+(lang==='en'?'inquiry':'reservation')
+   ]);
+   assert.doesNotMatch(section.replace(exit,''),/href="[^"]*\/(?:products|day-tours|day-charter|airport-transfer|korean-guide|online-guide|local-guide|tickets|independent-travel)\.html/);
    assert.equal((section.match(/data-fare-tier="/g)||[]).length,9);
   }
   for(const file of ['free-travel','independent-travel','services','day-tours']){

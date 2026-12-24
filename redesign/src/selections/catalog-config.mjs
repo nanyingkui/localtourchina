@@ -5,17 +5,13 @@ import {vehicleServiceQuote,vehicleConditionLines,vehicleMissing} from './vehicl
 export const pick=(lang,ko,zh,en)=>lang==='zh'?zh:lang==='en'?en:ko;
 export function referenceQuote(record,conditions){
  const n=Number(conditions.party),p=record.pricing;
+ // An old catalogue may still be in the browser when a tour moves to manual review.
+ if(p.requires_manual_review||p.policy==='competitor_usd_from')return null;
  if(p.policy==='vehicle_service')return vehicleServiceQuote(record,conditions);
  if(['dated_package','transport_server'].includes(p.policy))return null; // Private, date-specific costing is server-owned.
  if(!Number.isInteger(n)||n<1||n>99||!conditions.mode)return null;
  const date=conditions.date;
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)return null;
- // Route-specific manual quotes are distinct from supplier-independent benchmark prices.
- if(p.requires_manual_review)return null;
- if(p.policy==='competitor_usd_from'){
-  if(conditions.mode!=='private'||!(p.source_unit_price>0))return null;
-  return {basis:'benchmark-from',sourceUnitUSD:p.source_unit_price,markupRate:p.markup_rate,rounding:p.rounding,sourceCheckedAt:p.source_checked_at,sourceUrl:p.source_url,unit:'adult-from',totalKRW:null,conditions:{...conditions}};
- }
  if(p.unit==='guide-day'){
   const start=Date.parse(conditions.date),end=Date.parse(conditions.endDate||conditions.date),days=(end-start)/86400000+1;
   const minutes=s=>/^\d{2}:\d{2}$/.test(s||'')?Number(s.slice(0,2))*60+Number(s.slice(3)):NaN;
@@ -46,7 +42,8 @@ export function referenceQuote(record,conditions){
  if(p.scenario_rates)per=p.scenario_rates[conditions.season]?.[scenario]?.[n];
  else if(p.season_rates)per=p.season_rates[conditions.season||'regular']?.[n];
  if(!per)return null;
- return {perPersonKRW:per,totalKRW:per*n,basis:p.price?'from':'reference',currency:'KRW',fxCnyFloor:p.fx_cny_floor,validUntil:p.valid_until,nights:p.nights,scenario,conditions:{...conditions}};
+ const previous=p.scenario_rates?.[conditions.season]?.[scenario]?.[n-1];
+ return {productId:record.id,checkPartyRate:Boolean(previous&&per>previous),perPersonKRW:per,totalKRW:per*n,basis:p.price?'from':'reference',currency:'KRW',fxCnyFloor:p.fx_cny_floor,validUntil:p.valid_until,nights:p.nights,scenario,conditions:{...conditions}};
 }
 export async function resolveReferenceQuote(record,conditions){
  if(record.pricing.policy==='transport_server'){
@@ -75,6 +72,7 @@ export function conditionText(c,lang,record=null){
  return [c.date&&`${w('날짜','日期','Date')}: ${c.date}`,c.party&&`${w('우리 일행','同行人数','Our party')}: ${c.party} ${w('명','人','guests')}`,c.mode&&(transport?w('차량 이용 방식','用车方式','Transfer type')+': '+(c.mode==='shared'?w('합승 좌석','拼车座位','Shared seats'):w('우리 일행 전용','本团专车','Private vehicle')):w('출발 방식','出发方式','Departure')+': '+(c.mode==='shared'?w('합류 희망','申请拼团','Join a group'):w('우리 일행 단독','独立出发','Private departure'))),c.arrival&&w('도착','抵达','Arrival')+': '+(c.arrival==='late'?w('늦은 도착','晚到','Late arrival'):w('정오 무렵 도착','中午抵达','Midday arrival')),c.room&&w('객실','房间','Rooms')+': '+(c.room==='extra'?w('추가 객실 요청','额外房间','Extra rooms requested'):w('2인 1실','双人一间','Twin sharing')),...extra,c.notes&&w('추가 요청','补充要求','Requests')+': '+c.notes].filter(Boolean).join('\n');
 }
 export function canonicalItem(record,lang,conditions={},quote=null){
+ if(quote?.basis==='benchmark-from'||record.pricing.policy==='competitor_usd_from')quote=null;
  const w=(...x)=>pick(lang,...x),text=conditionText(conditions,lang,record);
  const missing=record.pricing.policy==='transport_server'?transportMissing(record,conditions,lang):record.pricing.policy==='vehicle_service'?vehicleMissing(record,conditions,lang):[];
  if(record.pricing.policy==='dated_package'&&!conditions.hotel)missing.push(w('호텔','酒店','Hotel'));
@@ -85,15 +83,20 @@ export function canonicalItem(record,lang,conditions={},quote=null){
  return {id:'product:'+record.id,productId:record.id,title:record.locales[lang].title,sourcePath:record.paths[lang],kind:'catalog',language:lang,conditions,quote,fields:Object.entries(conditions).map(([name,value])=>({id:'catalog-'+name,name,value:String(value),type:'text',checked:false})),summary:text.replaceAll('\n',' · ')||w('조건을 선택한 뒤 견적 확인','选择条件后确认报价','Choose conditions for a quote'),details:[text,quote?.displayText, w('최종 요금·가능 여부·포함 사항은 상담 후 확정합니다.','最终价格、可用情况及包含项须客服确认。','Final price, availability and inclusions require confirmation.')].filter(Boolean).join('\n'),amountKRW:quote?.unit==='guide-day'?(quote.estimatedSpendKRW??null):(quote?.totalKRW??null),missing};
 }
 export function mergeSelection(record,lang,incoming,existing,configured){
- if(existing&&!configured)return {...existing}; // Adding a saved catalogue card never erases its configured values.
- if(existing&&!incoming.fields.length)return {...existing};
+ if(existing&&(!configured||!incoming.fields.length)){
+  // Retain the saved travel conditions, but rebuild text that contained the retired price.
+  if(existing.quote?.basis==='benchmark-from'){
+   const clean=canonicalItem(record,lang,existing.conditions||{});
+   return {...existing,quote:null,amountKRW:null,details:clean.details};
+  }
+  return {...existing};
+ }
  return incoming;
 }
 
 // One presentation path for product forms, saved selections and inquiry text.
-// Benchmark starting prices never imply a party-size quote or a bookable total.
 export function formatReferenceQuote(input,lang,fx){
- if(!input)return null;
+ if(!input||input.basis==='benchmark-from')return null;
  if(input.basis==='transport-server')return transportDisplay(input,lang);
  const q={...input},w=(...v)=>pick(lang,...v),currency=lang==='zh'?'CNY':lang==='en'?'USD':'KRW';
  if(q.validUntil&&new Date().toISOString().slice(0,10)>q.validUntil)return null;
@@ -107,19 +110,6 @@ export function formatReferenceQuote(input,lang,fx){
   if(lang!=='ko')q.displayText+=' '+w('환율 기준일: ','汇率日期：','Exchange rate dated: ')+fx.date;
   return q;
  }
- if(q.basis==='benchmark-from'){
-  const rates=fx?.rates;
-  if(!(rates?.USD>0)||!(rates?.CNY>0)||!fx.date)return null;
-  const rawUSD=q.sourceUnitUSD*(1+q.markupRate);
-  const rate=currency==='USD'?1:currency==='KRW'?1/rates.USD:rates.CNY/rates.USD;
-  const step=q.rounding?.[currency]||1,amount=Math.ceil((rawUSD*rate-1e-9)/step)*step;
-  q.displayCurrency=currency;q.displayAmount=amount;q.displayLanguage=lang;
-  q.perPersonKRW=Math.ceil((rawUSD/rates.USD-1e-9)/1000)*1000;q.totalKRW=null;
-  q.fx={date:fx.date,rates:{...rates}};
-  q.priceLabel=w('성인 1인 '+fmt(amount,0)+'부터','成人每人 '+fmt(amount,0)+' 起','From '+fmt(amount,0)+' per adult');
-  q.displayText=q.priceLabel+' · '+w('전체 요금은 날짜·인원·픽업 지역 확인 후 안내합니다.','总价按日期、人数和接送区域确认。','The party total depends on dates, group size and pickup zone.')+' '+w('환율 기준일: ','汇率日期：','Exchange rate dated: ')+fx.date;
-  return q;
- }
  if(lang!=='ko'&&(!(fx?.rates?.[currency]>0)||!fx.date))return null;
  const rate=lang==='ko'?1:fx.rates[currency],unit=q.perUnitKRW??q.perPersonKRW;
  const label=q.unit==='vehicle'?w('차량 1대·이번 이동','每车／本次服务','Per vehicle, this service'):q.unit==='seat'?w('1인·이번 이동','每人／本次接送','Per person, this transfer'):q.unit==='guide-day'?w('가이드 1명·1일 6시간','每位导游每天6小时','Per guide, per 6-hour day'):q.unit==='group'?w('한 팀·한 여행','每团一次旅行','Per group, per trip'):w('성인 1인','每位成人','Per adult');
@@ -127,9 +117,15 @@ export function formatReferenceQuote(input,lang,fx){
  q.displayText=label+' '+fmt(unit*rate)+(q.basis==='from'?w('부터','起',' from'):'')+' · '+w('참고 합계','参考合计','Reference total')+' '+fmt(q.totalKRW*rate);
  if(lang!=='ko'){q.fx={date:fx.date,rate,currency};q.displayText+=' · '+w('환율 기준일: ','汇率日期：','Exchange rate dated: ')+fx.date;}
  if(q.nights&&q.basis!=='dated-package'){
-  const [arrival,departure]=q.scenario.split('_');
-  const meals=q.mealCount??(2*(q.nights-1)+(arrival==='early'?2:0)+(departure==='night'?2:1));
-  q.displayText+=' · '+w(`시내 기본 호텔 ${q.nights}박·조식 / 중·석식 ${meals}회. 실제 항공편·호텔·추가 요청에 따라 재견적합니다.`, `市区基础酒店${q.nights}晚含早／正餐${meals}次。实际航班、酒店或额外要求变化须重算。`, `${q.nights} city-hotel nights with breakfast / ${meals} lunches and dinners. Different flights, hotels or extra requests require a revised quote.`);
+  const hotel=q.productId==='56fh'
+    ? w('장가계 시내 4박과 봉황 1박, 조식 포함','张家界市区4晚和凤凰1晚，含早餐','4 nights in Zhangjiajie and 1 in Fenghuang, with breakfast')
+    : w(`시내 기본 호텔 ${q.nights}박·조식`,`市区基础酒店${q.nights}晚含早`,`${q.nights} city-hotel nights with breakfast`);
+  // Flight times alone cannot tell us which meals are served on travel days.
+  const meals=Number.isInteger(q.mealCount)
+    ? w(`중·석식 ${q.mealCount}회`,`正餐${q.mealCount}次`,`${q.mealCount} lunches and dinners`)
+    : w('포함 식사는 항공편에 맞춰 날짜별로 확인해요.','按航班逐日确认所含正餐。','Confirm included meals day by day against the flight times.');
+  q.displayText+=' · '+hotel+' · '+meals+' '+w('항공편이나 호텔, 추가 요청이 바뀌면 다시 견적합니다.','航班、酒店或额外要求变化须重算。','Different flights, hotels or extra requests require a revised quote.');
+  if(q.checkPartyRate)q.displayText+=' · '+w('이 인원에서는 1인 요금이 올라갑니다. 객실 수와 차량, 일행 전체 요금을 먼저 확인해 주세요.','此人数档人均价比少一位时高，预订前请核对房数、用车和整团总价。','At this party size the rate per person rises. Check room count, vehicle and group total before booking.');
  }
  if(q.basis==='dated-package'){
   q.displayText+=' · '+(q.hotelNames?.[lang]||'')+' · '+w(`${q.nights}박·조식 포함 / 중·석식 ${q.mealCount}회`,`${q.nights}晚含早／正餐${q.mealCount}次`,`${q.nights} nights with breakfast / ${q.mealCount} lunches and dinners`);

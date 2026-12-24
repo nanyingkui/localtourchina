@@ -121,7 +121,8 @@
   const amount=unit?[t('1인 ','每人 ','Per person ')+formatRate(unit),totalLabel+formatRate(unit*Number(partySize))].join(' · '):t('일행 전체 견적 문의','咨询整团报价','Request a group quote');
   const childNote=family?t('어린이 요금은 별도 확인 후 더해요.','儿童费用另核后计入总价。','Children’s costs will be quoted separately.'):'';
   const quoteSummary=[partyLabel,amount,childNote].filter(Boolean).join(' · ');
-  reviewQuote=[unit?t('홈페이지 참고 요금','官网参考价','Website estimate')+' · '+amount:'',childNote,customScope?groundRequest:''].filter(Boolean).join('\n');
+  reviewQuote=[unit?t('홈페이지 참고 요금','官网参考价','Website estimate')+' · '+amount:'',childNote,customScope?groundRequest:p.scope.route,
+   t('일행 전체 요금과 포함 내역, 현장 추가 비용, 결제·취소 조건을 알려 주세요.','请确认整团总价、包含项目、现场另付费用和付款退改条件。','Please confirm the group total, inclusions, on-site extras, payment and cancellation terms.')].filter(Boolean).join('\n');
   const chosen=document.querySelector('#chosen-route');
   if(chosen){
    const title=customScope?groundTitle:p.durationLabel+' · '+p.tierLabel;
@@ -129,7 +130,8 @@
    const notice=t('호텔 포함 · 항공권 별도. 날짜와 객실에 따라 최종 금액이 달라질 수 있어요.','含酒店，机票另购。最终金额按日期和房型确认。','Hotels included. Flights extra. Dates and room choices may affect the final price.');
    const back=customScope?'':`<a href="${prefix}trips.html?duration=${n}&amp;tier=${tier}${hasParty?'&amp;partySize='+(partySize==='11+'||Number(partySize)>10?'11':Number(partySize)):''}#selected-plan">${escape(t('일정·구성 다시 보기','返回行程与配置','Review itinerary and configuration'))} →</a>`;
    const pack=p.classic&&!customScope?p.classic:null;
-   const terms=pack?`<details><summary>${escape(pack.heading)}</summary><ul>${pack.rateLines.map(line=>`<li>${escape(line)}</li>`).join('')}</ul><p>${escape(pack.basis)}</p><p>${escape(pack.senior)}</p><ul>${pack.inclusions.map(line=>`<li>${escape(line)}</li>`).join('')}</ul></details>`:'';
+   const scope=customScope?'':`<details><summary>${escape(p.scope.heading)}</summary><p>${escape(p.scope.route)}</p>${p.scope.rows.map(([label,value])=>`<p><b>${escape(label)}</b> · ${escape(value)}</p>`).join('')}</details>`;
+   const terms=pack?`<details><summary>${escape(pack.heading)}</summary><ul>${pack.rateLines.map(line=>`<li>${escape(line)}</li>`).join('')}</ul><p>${escape(pack.basis)}</p><p>${escape(pack.senior)}</p><ul>${pack.inclusions.map(line=>`<li>${escape(line)}</li>`).join('')}</ul></details>`:scope;
    chosen.innerHTML=`<div class="pr-plan-context" data-tier-identity="${tier}"><h2>${escape(title)}</h2><p>${escape(description)}</p><p><strong>${escape(quoteSummary)}</strong></p><p>${escape(notice)}</p>${terms}${back}</div>`;
   }
   updateLanguageLinks(n,tier,true);

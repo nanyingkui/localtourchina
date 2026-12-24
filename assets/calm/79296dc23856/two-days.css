@@ -1,0 +1,22 @@
+.ltc-calm .lt-break:not([hidden]){
+ display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(16px,4vw,64px);align-items:start;
+ scroll-margin-top:100px;margin:0 auto 36px;padding:clamp(16px,3vw,32px);border-radius:var(--lt-radius-card);
+ color:var(--lt-color-ink);background:var(--lt-color-surface);overflow-wrap:anywhere;word-break:keep-all
+}
+.ltc-calm .lt-break h2{margin:0 0 12px;font-size:clamp(21px,2.4vw,30px);line-height:1.4}
+.ltc-calm .lt-break p{font-size:16px;line-height:1.6;margin:8px 0}
+.ltc-calm .lt-break :is([data-pair-scope],small){display:block;font-size:14px;line-height:1.6;color:var(--lt-color-muted)}
+.ltc-calm .lt-break a{display:inline-flex;align-items:center;min-height:46px;margin-right:14px;color:var(--lt-color-accent-text);font-size:15px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.ltc-calm .lt-break :is(label,.lt-break-form){min-width:0;display:block;font-size:14px;line-height:1.6}
+.ltc-calm .lt-break-fields{display:grid;grid-template-columns:1fr 2fr;gap:12px;margin-bottom:12px}
+.ltc-calm .lt-break :is(input,select,textarea,button){display:block;min-width:0;width:100%;min-height:48px;border:1px solid var(--lt-color-selected-border);border-radius:var(--lt-radius-control);background:var(--lt-color-canvas);color:var(--lt-color-ink);font:inherit;font-size:16px;line-height:1.4;padding:10px;margin-top:4px}
+.ltc-calm .lt-break [hidden]{display:none!important}
+.ltc-calm .lt-break button{cursor:pointer;margin:14px 0 10px;font-weight:650}
+.ltc-calm .lt-break button[data-pair-check]{background:var(--lt-color-action-compact);color:var(--lt-color-on-action);border-color:transparent}
+.ltc-calm .lt-break button:disabled{opacity:.65;cursor:progress}
+.ltc-calm .lt-break textarea{min-height:150px}
+.ltc-calm .lt-break [data-pair-total]{white-space:pre-line}
+.ltc-calm .lt-break [data-pair-lines]{white-space:pre-line;margin-block:8px}
+.ltc-calm .lt-break :is([data-pair-total],[data-pair-status]:not(:empty)){display:block;font-weight:700;font-size:17px;line-height:1.5;margin-block:8px}
+@media(max-width:760px){.ltc-calm .lt-break:not([hidden]){grid-template-columns:minmax(0,1fr);gap:12px}}
+@media(max-width:380px){.ltc-calm .lt-break-fields{grid-template-columns:minmax(0,1fr)}}
