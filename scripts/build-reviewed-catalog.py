@@ -22,6 +22,7 @@ for r in C.values():
 VERSION=hashlib.sha256((ROOT/'catalog-site/catalog.json').read_bytes()+b''.join(p.read_bytes() for p in sorted((ROOT/'redesign/src/selections').glob('*')) if p.is_file())+b''.join((ROOT/'redesign/public'/p).read_bytes() for p in ['tour-config.mjs','catalog-choice.js'])).hexdigest()[:12]
 ASSET=f'/assets/my-selections/{VERSION}/'
 CATALOG_ENTRY_VERSION=hashlib.sha256((ROOT/'redesign/public/catalog-entry.js').read_bytes()).hexdigest()[:12]
+CATALOG_LIVE_VERSION=hashlib.sha256((ROOT/'redesign/public/assets/catalog-live.mjs').read_bytes()).hexdigest()[:12]
 def publish(path,html,lang,alternates):
     html=apply_product_presentation(path,html,lang)
     html=re.sub(r'<script\b[^>]*\bsrc=[\"\']/?catalog-entry\.js(?:\?[^\"\']*)?[\"\'][^>]*></script>','',html)
@@ -34,7 +35,7 @@ def publish(path,html,lang,alternates):
     html=re.sub(r'<link[^>]+rel="(?:canonical|alternate)"[^>]*>','',html)
     html=apply_business_registration(path,html,lang,C)
     seo='<link rel="canonical" href="https://localtourchina.com'+path+'">'+''.join('<link rel="alternate" hreflang="'+k+'" href="https://localtourchina.com'+v+'">' for k,v in alternates.items())
-    html=html.replace('</head>',seo+'<script defer src="/catalog-entry.js?v='+CATALOG_ENTRY_VERSION+'"></script><script type="module" src="/assets/catalog-live.mjs"></script></head>',1)
+    html=html.replace('</head>',seo+'<script defer src="/catalog-entry.js?v='+CATALOG_ENTRY_VERSION+'"></script><script type="module" src="/assets/catalog-live.mjs?v='+CATALOG_LIVE_VERSION+'"></script></head>',1)
     # Cached HTML may keep old assets; content-addressed selection files are retained.
     for base in [DEST,ROOT]:
         target=base/path.lstrip('/');target.parent.mkdir(parents=True,exist_ok=True);target.write_text(html)
