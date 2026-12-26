@@ -34,6 +34,19 @@ export function aliasMetadata(name,html) {
  });
 }
 
+// Only adjust search alternates on indexable pages. The Korean URL comes
+// from the translated route map, since product slugs differ by language.
+// Keep the visible switcher, canonical and all localized destinations intact.
+export function searchLanguages(html) {
+ return html.replace(/<head\b[^>]*>[\s\S]*?<\/head>/i, head => {
+  const ko=head.match(/<link rel="alternate" hreflang="ko" href="([^"]+)"/)?.[1];
+  if(!ko?.startsWith(origin+'/') || !head.includes('hreflang="zh'))return head;
+  const localized=head.replace(/(<link rel="alternate" hreflang=")zh(?:-CN)?"/g, '$1zh-Hans"');
+  if(localized.includes('hreflang="x-default"'))return localized;
+  return localized.replace('</head>', '<link rel="alternate" hreflang="x-default" href="'+ko+'"></head>');
+ });
+}
+
 export function travelMetadata(root,dist){
  const files=JSON.parse(fs.readFileSync(path.join(root,'public-release-manifest.json'),'utf8'));
  const original=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
@@ -68,7 +81,7 @@ export function travelMetadata(root,dist){
   for(const [key,value] of Object.entries({title,description:desc,url,image:origin+'/assets/hero-jpg-1440.webp'})){
    if(value && !html.includes('property="og:'+key+'"'))tags.push('<meta property="og:'+key+'" content="'+escape(value)+'">');
   }
-  html=html.replace('</head>',tags.join('')+'</head>');
+  html=searchLanguages(html.replace('</head>',tags.join('')+'</head>'));
   for(const parent of [root,dist])fs.writeFileSync(path.join(parent,name),html);
  }
  const xml='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+[...urls].sort().map(url=>previous.get(url)||'<url><loc>'+url+'</loc></url>').join('\n')+'\n</urlset>\n';

@@ -18,7 +18,7 @@ export function cloudFilm(lang){
    <p class="lt-invite">${t('산 위에서 구름이 걷히길 기다리고, 저녁엔 한 상에 둘러앉아요.','在山顶等一等云开，天黑后围一桌吃顿热饭。','Wait for the clouds to lift. Come together over dinner.')}</p>
    <nav aria-label="${t('여행 방식','出行方式','Travel style')}" data-travel-mode="package">
     ${mode('#package-options',t('일정·요금 보기','查看行程与价格','Itineraries & prices'),t('우리 일행만 단독 여행','独立成团，不拼团','A private trip for your group'))}
-    ${mode(base+'services.html',t('필요한 서비스','按需服务','Local services'),t('픽업 · 차량 · 입장권','接送 · 包车 · 门票','Transfers · cars · tickets'))}
+    ${mode(base+'services.html',t('자유여행 서비스','按需服务','Local services'),t('가이드 · 픽업 · 입장권','接送 · 包车 · 门票','Transfers · cars · tickets'))}
    </nav>
   </div>
   <div class="lt-opening-foot">
