@@ -35,6 +35,16 @@ export function travelSnippets(name, html) {
     const tag = '<meta name="description" content="' + description + '">';
     const pattern = /<meta name="description"[^>]*>/;
     head = pattern.test(head) ? head.replace(pattern, tag) : head.replace('</head>', tag + '</head>');
+    // The form pages skip sitemap generation and its default social tags.
+    // Use static localized copy only, never the visitor's form values.
+    if (/^(?:(?:zh|en)\/)?(?:service-)?consultation\.html$/.test(name)) {
+      const heading = head.match(/<title>([^<]+)<\/title>/)?.[1];
+      for (const [key, value] of Object.entries({title: heading, description})) {
+        if (value && !head.includes('property="og:' + key + '"')) {
+          head = head.replace('</head>', '<meta property="og:' + key + '" content="' + value + '"></head>');
+        }
+      }
+    }
     return head.replace(/(<meta property="og:description" content=")[^"]*"/, '$1' + description + '"');
   });
 }

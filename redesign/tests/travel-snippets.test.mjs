@@ -34,6 +34,10 @@ test('trip and service contact forms stay out of the sitemap with separate local
       const head = html.split('</head>')[0];
       assert.equal(head.match(/<meta name="description"/g)?.length, 1);
       assert.match(description(head), channel);
+      for (const [key, value] of [['title', title(head)], ['description', description(head)]]) {
+        assert.equal(head.split('property="og:' + key + '"').length, 2);
+        assert.ok(head.includes('property="og:' + key + '" content="' + value + '"'));
+      }
       values.add(description(head));
       assert.equal(travelSnippets(name, html), html);
     }
