@@ -1,6 +1,8 @@
 // Only index real public landing pages. Retain curated text when present.
 import fs from 'node:fs';
 import path from 'node:path';
+import {normalizeTravelHeadings} from './travel-headings.mjs';
+import {travelSnippets} from './travel-snippets.mjs';
 
 const origin='https://localtourchina.com';
 const escape=s=>s.replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -40,12 +42,12 @@ export function travelMetadata(root,dist){
  for(const name of files){
   if(!name.endsWith('.html')||/^(?:app|admin|care|assets|travel-planner)\//.test(name))continue;
   const page=name.replace(/^(zh|en)\//,'');
-  if(/^(?:404|admin|privacy|inquiry-status|consultation|service-consultation)\.html$/.test(page))continue;
+  if(/^(?:404|admin|privacy|inquiry-status)\.html$/.test(page))continue;
   const file=path.join(root,name);
   const source=fs.readFileSync(file,'utf8');
-  let html=aliasMetadata(name,source);
+  let html=travelSnippets(name,normalizeTravelHeadings(name,aliasMetadata(name,source)));
   if(html!==source)for(const parent of [root,dist])fs.writeFileSync(path.join(parent,name),html);
-  if(/^(?:legacy-flow|configure)\.html$/.test(page))continue;
+  if(/^(?:legacy-flow|configure|consultation|service-consultation)\.html$/.test(page))continue;
   const url=origin+'/'+name;
   if(/http-equiv=["']refresh|<meta[^>]+noindex|location\.replace\(["'][^"']*products\.html/i.test(html))continue;
   const declared=html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
