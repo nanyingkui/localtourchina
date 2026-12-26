@@ -64,4 +64,5 @@ for name in files:
 
 # Strip camera locations from the staged copies, preserving the originals.
 subprocess.run(['node', str(root / 'scripts/package-photo-metadata.mjs')], check=True)
+subprocess.run(['node', str(root / 'scripts/publish-join-2027.mjs')], check=True)
 print('Packaged', len(files), 'public files')
