@@ -9,8 +9,8 @@ const site=path.join(repo,'_site');
 const asset=file=>path.join(repo,'redesign/join-2027',file);
 const html=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const json=v=>JSON.stringify(v).replaceAll('<','\\u003c');
-function stage(file) {
-  const buf=fs.readFileSync(asset(file)),id=createHash('sha256').update(buf).digest('hex').slice(0,12);
+function stage(file,buf=fs.readFileSync(asset(file))) {
+  const id=createHash('sha256').update(buf).digest('hex').slice(0,12);
   const name='/assets/join-2027/'+id+'-'+file;
   fs.mkdirSync(path.dirname(path.join(site,name)),{recursive:true});
   fs.writeFileSync(path.join(site,name),buf);return name;
@@ -45,12 +45,41 @@ for(const [i,lang] of locales.entries()){
   const money=n=>'₩'+n.toLocaleString('en-US');
   const lines=tours.map(t=>({...t,name:t.name[i],route:t.route[i],fees:t.fees[i],meet:t.meet[i]}));
   const link=(slug='')=>'/'+prefix+'day-tours.html'+(slug?'?join='+slug:'')+'#join-2027';
-  const cta=`<a class="ltj-link" href="${link()}">${tx.entry} · ₩80,000${['부터',' 起','+'][i]} →</a>`;
-  transform(prefix+'index.html', s=>insert(style(s),'<details class="lt-split-choice">',cta).replace(/(<div class="lt-nav-quick"[^>]*>)/,`$1<a href="${link()}">${tx.entry}</a>`));
-  transform(prefix+'services.html',s=>insert(style(s),'<section class="calm-service-grid"',cta));
+  const hours={forest:'6–7',tianmen:'4–5',canyon:'7–8',furong:'7'};
+  const glyph={
+    person:'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 10l2 2 4-5',
+    pass:'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4Z M15 5v3m0 3v2m0 3v3',
+    check:'m5 12 4 4 10-10',plus:'M5 12h14M12 5v14',close:'M6 6l12 12M18 6L6 18',
+    arrow:'M4 12h16m-6-6 6 6-6 6',shield:'M12 3 4 6v5q0 6 8 10 8-4 8-10V6Z M8 12l3 3 5-6',
+    pin:'M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12 M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+    date:'M3 6h18v15H3ZM3 11h18M7 3v5M17 3v5M7 16h3',
+    clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l4 2',
+    map:'M2 5l7-2 6 2 7-2v16l-7 2-6-2-7 2ZM9 3v16M15 5v16',
+    refresh:'M20 6v5h-5M4 18v-5h5M5 9a8 8 0 0 1 15 2M4 13a8 8 0 0 0 15 2'
+  };
+  const icon=id=>`<svg aria-hidden="true" class="lu-icon lu-${id}" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${glyph[id]}"/></svg>`;
+  const perks=`<div class="lu-perks"><span>${icon('person')}${tx.aloneOK}</span><span>${icon('pass')}${tx.optionalTicket}</span><span>${icon('shield')}${tx.noShop}</span></div>`;
+  const photos={forest:'travel-scenes/f01-2c81a1ed52-840',tianmen:'travel-scenes/t03-dbac54c77e-840',canyon:'landscapes/bridge-720',furong:'landscapes/falls-720'};
+  const pic=t=>`<img loading="lazy" width="360" height="230" src="/assets/${photos[t.id]}.webp" alt="">`;
+  const cards=choose=>`<div class="lu-cards">${lines.map(t=>{
+    const tag=choose?'button':'a',attr=choose?`type="button" data-j-route="${t.id}" aria-pressed="false"`:`href="${link(t.id)}"`;
+    return `<${tag} class="lu-card" ${attr}><span class="lu-photo">${pic(t)}
+      <span class="lu-duration">${icon('clock')}${hours[t.id]}${tx.timeUnit}</span>
+      <span class="lu-mark">${choose?icon('plus')+icon('check'):icon('arrow')}</span></span>
+      <span class="lu-text">${t.id==='forest'?`<span class="lu-tag">${tx.recommend}</span>`:''}<b>${t.name}</b><span class="lu-hook">${tx[t.id+'Hook']}</span>
+      <strong>${money(t.base)}</strong></span></${tag}>`;
+  }).join('')}</div>`;
+  const pair=choose=>`<div class="lu-pair"><div><span>${tx.suggestions}</span><b>${tx.pair}</b></div>
+    <div><strong>${money(lines[0].base+lines[1].base)}</strong><small>${tx.per}</small></div>
+    ${choose?`<button type="button" id="ltj-pair">${tx.both} ${icon('plus')}</button>`:`<a href="${link('forest,tianmen')}">${tx.both} ${icon('arrow')}</a>`}</div>`;
+  const entry=`<section class="lu-entry" aria-labelledby="lu-title"><div class="lu-top"><div><span class="lu-kicker">${tx.entry}</span><h2 id="lu-title">${tx.banner}</h2></div><a href="${link()}">${tx.see} ${icon('arrow')}</a></div>
+    ${perks}<p class="lu-rate">${tx.per}</p>${cards(false)}${pair(false)}</section>`;
+  transform(prefix+'index.html',s=>insert(style(s),'<section class="ed-shell wl-home-top"',entry));
+  transform(prefix+'services.html',s=>insert(style(s),'<section class="calm-service-grid"',entry)
+    .replace(/(<a class="calm-service-option" href="[^"]*day-tours\.html)">\s*<h2>[^<]+<\/h2>/,`$1#two-days"><h2>${tx.legacy}</h2>`));
   for(const t of lines){
     const file=prefix+(prefix?'tours/':'day-')+t.id+'.html';
-    transform(file,s=>insert(style(s),'<section class="jd-detail-intro">',`<aside class="ltj-ref"><a class="ltj-link" href="${link(t.id)}">${tx.entry} · ${money(t.base)} →</a><span>${tx.notice}</span></aside>`));
+    transform(file,s=>insert(style(s),'<section class="jd-detail-intro">',`<aside class="lu-alt"><a href="${link(t.id)}">${pic(t)}<span><b>${tx.joined} · ${money(t.base)}</b><small>${tx.per}</small><small>${tx.notice}</small></span>${icon('arrow')}</a></aside>`));
   }
   const qty=(key,n)=>`<div class="ltj-row"><label for="ltj-${key}">${tx[key]}</label><div class="ltj-step">
     <button type="button" data-delta="-1" data-age="${key}" aria-label="${tx[key]} · ${tx.remove}">−</button>
@@ -61,14 +90,13 @@ for(const [i,lang] of locales.entries()){
     const title=key==='tBasic'?tx.tBasic:key==='site'?tx.tk2:tx[key];
     const desc=key==='site'?tx.furongOut:tx[key+'Note'];
     const control=scope==='solo'?`<button type="button" data-note="Forest Park · ${html(title)}" data-pass="${key}" aria-pressed="false"`:`<label`;
-    return `${control} class="ltj-pass" data-key="${key}"><span class="ltj-pass-main">
+    return `${control} class="ltj-pass" data-key="${key}">${key==='all'?`<span class="lu-feature"><img loading="lazy" width="480" height="110" src="/assets/travel-scenes/f03-2cd6abe9d0-480.webp" alt=""><span>${tx.most}<b>${tx.standInfo}</b></span></span>`:''}<span class="ltj-pass-main">
        ${scope==='solo'?'<span class="ltj-dot"></span>':`<input type="radio" name="ltj-pass-${scope}" value="${key}" ${['own','site'].includes(key)?'checked':''}>`}
        <span class="ltj-name">${title} ${passLabel(key)}</span><strong data-price>${price}</strong></span>
        <span class="ltj-desc">${desc}</span>${key==='all'?`<span class="ltj-diff" data-diff>${scope==='solo'?tx.diff+' +'+money(prices['forest.all.adult']-prices['forest.two.adult']):''}</span>`:''}
        </${scope==='solo'?'button':'label'}>`;
   }
   const groups={forest:['all','two','basic','own'],tianmen:['escalator','tBasic','own'],canyon:['seven','own'],furong:['site']};
-  const details=lines.map(t=>`<div data-passes="${t.id}" hidden>${groups[t.id].map(k=>offer(k,t.id)).join('')}</div>`).join('');
   const standalone=`<div class="ltj-stand" id="ltj-stand">
     <div class="ltj-row"><strong>${tx.choices}</strong><small>${tx.adultRate} · KRW</small></div>
     ${['all','two','basic'].map(k=>offer(k,'solo',money(prices['forest.'+k+'.adult']))).join('')}
@@ -91,62 +119,105 @@ for(const [i,lang] of locales.entries()){
     if(!action)throw Error('No localised contact gate for '+lang);
     const chat=action.replace('"two_days"','"shared_2027"').replace('<a ','<a class="ltj-chat" ');
     const leg=id=>`<fieldset class="ltj-leg"><legend>${tx[id]}</legend>${[['none',0],['local',5000],['cross',15000]].map(([k,v])=>`<label><input type="radio" name="ltj-${id}" value="${v}" ${v?'':'checked'}><span>${tx[k]}</span><b>${v?money(v):'—'}</b></label>`).join('')}</fieldset>`;
-    const cards=lines.map((t,n)=>`<button type="button" data-j-route="${t.id}" aria-pressed="${n===0}"><img width="240" height="110" src="/assets/landscapes/${t.cover}-720.webp" alt=""><span>${t.name}</span><strong>${money(t.base)}</strong></button>`).join('');
-    const section=`<section class="ltj" id="join-2027" aria-labelledby="ltj-title">
-      <div class="ltj-row ltj-title"><h2 id="ltj-title"><span>2027</span> ${tx.title}</h2><a href="#two-days">${tx.package} →</a></div>
-      <p class="ltj-intro">${tx.intro}</p>
+    const party=`<div class="lu-party">${qty('adult',2)}<details><summary>${tx.other}</summary>${['discount','senior','child'].map(k=>qty(k,0)).join('')}</details></div>`;
+    const templates=lines.map(t=>{
+      const rail=t.id==='furong',forest=t.id==='forest';
+      const transfers=rail?'':`<small>${tx.eachWay} · ${tx.cab}</small><div class="ltj-legs">${leg('pick')+leg('back')}</div>`;
+      const pass=groups[t.id].map(k=>offer(k,t.id)).join('');
+      const form=`<article class="lu-day" data-route="${t.id}">
+        <header class="lu-day-title">${pic(t)}<div><h3>${t.name}</h3><small data-day-rate></small></div>
+        <button type="button" data-remove aria-label="${tx.removeTrip} · ${t.name}">${icon('close')}</button></header>
+        <div class="lu-meet">${icon('pin')}<span>${t.meet}</span></div>
+        <div class="lu-date"><label>${icon('date')}${tx.start}<input type="date" data-start required max="2027-12-31"></label>
+        <small>${tx.deadline}${t.lead}${tx.lead}</small></div>
+        <div class="lu-dates" data-feed></div>
+        <small class="lu-warning" data-warning role="status"></small>
+        <details class="lu-adjust"><summary data-adjust>${tx.changes}</summary><details class="lu-flex"><summary>${tx.flexible}</summary><label>${tx.end}<input type="date" data-last max="2027-12-31"></label><small>${tx.info}</small></details>
+        <label class="ltj-check"><input type="checkbox" data-own-pax>${tx.myPax}</label>
+        <div data-override hidden>${party}</div></details>
+        <details class="lu-tickets" ${forest?'open':''}><summary>${icon('pass')}${tx.pass}<span data-chosen></span></summary>
+        ${rail?'':`<small>${tx.partyRates}${forest?' · '+tx.forestCommon:''}</small>`}
+        ${pass}<small data-pass-warning></small></details>
+        <details class="lu-options"><summary>${rail?tx.meal:tx.options}<span data-options></span></summary>
+          <label class="ltj-check"><input type="checkbox" data-meal><span>${tx.meal} · ${tx.eat}</span></label>${transfers}</details>
+        <details class="lu-details"><summary>${tx.incl} · ${tx.exclude}</summary><p>${t.route}</p><small>${t.fees}</small></details>
+        <small class="lu-out">${tx[t.id+'Out']}</small>
+        ${forest?`<div data-repeat><button class="lu-light" type="button" data-add-park>${icon('plus')}${tx.repeat}</button><small>${tx.repeatNote}</small></div>`:''}
+        </article>`;
+      return `<template id="ltj-template-${t.id}">${form.replace(/(for|id|name)="ltj-/g,'$1="ltj-UID-'+t.id+'-')}</template>`;
+    }).join('');
+    const shared=`<section class="ltj" id="join-2027" aria-labelledby="home-services-title">
+      <span id="free-options"></span><div class="lu-top"><div><span class="lu-kicker">${tx.where}</span><h1 id="home-services-title">${tx.title}</h1></div>
+      <div class="lu-tabs" role="group" aria-label="${tx.mode}"><button type="button" id="ltj-join" aria-controls="ltj-app" aria-pressed="true">${tx.joined}</button>
+      <button type="button" id="ltj-private" aria-controls="ltj-private-panel" aria-pressed="false">${tx.exclusive}</button></div></div>
       <noscript>${lines.map(t=>`<p>${t.name} · ${money(t.base)} / ${tx.solo} ${money(t.base+t.extra)} · ${tx.deadline}${t.lead}${tx.lead}<br>${t.meet}<br>${t.route}<br>${t.fees}</p>`).join('')}<p>${tx.condition}</p>${chat}${tx.chat}</a></noscript>
       <div id="ltj-app" hidden>
-        <small>${tx.per}</small><div class="ltj-routes">${cards}</div>
-        <div class="ltj-brief"><strong id="ltj-meet"></strong><span id="ltj-in"></span></div>
-        <a class="ltj-skim" id="ltj-skim" href="#ltj-bill"><span id="ltj-running"></span><strong>${tx.jump} ↓</strong></a>
-        <form id="ltj-form" autocomplete="off">
+        ${perks}<div class="lu-top lu-copy"><h2>${tx.flexibleDays}</h2><span>${tx.per}</span></div>
+        ${cards(true)}${pair(true)}
+        <div class="lu-strip">${icon('map')}${tx.fixed}</div>
+        <form id="ltj-form" hidden novalidate>
           <div class="ltj-settings">
-            <div class="ltj-row"><h3>${tx.pax}</h3><b id="ltj-pax"></b></div>
-            ${qty('adult',1)}
-            <details id="ltj-ages"><summary>${tx.other}</summary>${['discount','senior','child'].map(k=>qty(k,0)).join('')}</details>
-            <p id="ltj-error" role="alert" hidden>${tx.invalidCount}</p>
-            <div class="ltj-section">
-              <div class="ltj-row"><h3 id="ltj-pass-title">${tx.pass}</h3><small id="ltj-price-label"></small></div>
-              <div id="ltj-passes" role="group" aria-labelledby="ltj-pass-title">${details}</div>
-              <small id="ltj-common"></small><small id="ltj-warn"></small>
-            </div>
-            <details class="ltj-section" id="ltj-options"><summary><span id="ltj-opt-title"></span> <small id="ltj-opt-sum"></small></summary>
-              <label class="ltj-check"><input type="checkbox" id="ltj-meal"><span>${tx.meal} · ${tx.eat}</span></label>
-              <div id="ltj-hotels"><small>${tx.eachWay}</small><div class="ltj-legs">${leg('pick')}${leg('back')}</div><small>${tx.cab}</small></div>
-            </details>
-            <details class="ltj-read"><summary>${tx.detail}</summary>
-              <p id="ltj-route"></p><p id="ltj-fees"></p><p>${tx.cost}</p><p>${tx.duration}</p><p>${tx.condition}</p>
-            </details>
+            <div class="lu-box" id="ltj-party"><div class="ltj-row"><h3>${tx.pax}</h3><small>${tx.sharedPax}</small></div>${party}</div>
+            <div class="ltj-row ltj-status"><small id="ltj-status" role="status">${tx.updating}</small><button type="button" id="ltj-refresh" aria-label="${tx.refresh}">${icon('refresh')}</button></div>
+            <div id="ltj-days"></div>
+            <a href="#join-2027" class="lu-light">${icon('plus')}${tx.startOver}</a>
           </div>
-          <div class="ltj-panel" id="ltj-bill">
-            <div class="ltj-row"><h3 id="ltj-name"></h3><small>${tx.price} · KRW</small></div>
+          <aside id="ltj-bill" class="lu-box" tabindex="-1">
+            <div class="ltj-row"><h3>${tx.mine}</h3><small id="ltj-count"></small></div>
             <div id="ltj-lines"></div>
-            <div class="ltj-total" aria-live="polite"><div class="ltj-row"><span id="ltj-caption"></span><strong id="ltj-sum"></strong></div>
-              <small id="ltj-each"></small><div id="ltj-extra" class="ltj-row"><span id="ltj-one"></span><strong id="ltj-max"></strong></div></div>
-            <div id="ltj-exclusions"></div>
-            <div class="ltj-date">
-              <div class="ltj-row"><label for="ltj-date">${tx.start}</label><small id="ltj-limit"></small></div>
-              <input id="ltj-date" type="date" required max="2027-12-31">
-              <div id="ltj-list"></div>
-              <div class="ltj-row ltj-status"><small id="ltj-status" role="status">${tx.updating}</small><button type="button" id="ltj-refresh" aria-label="${tx.refresh}" title="${tx.refresh}">↻</button></div>
-              <details id="ltj-flex"><summary>${tx.flexible}</summary><label for="ltj-last">${tx.end}</label><input id="ltj-last" type="date" max="2027-12-31"><small>${tx.info}</small></details>
-            </div>
+            <div class="ltj-row ltj-total" aria-live="polite"><b>${tx.joinedCost}</b><strong id="ltj-sum"></strong></div>
+            <div id="ltj-extra" hidden><div class="ltj-row"><span>${tx.plusAll}</span><b id="ltj-max"></b></div><small>${tx.split}</small></div>
+            <small id="ltj-exclusions">${tx.taxes}</small>
+            <small class="lu-warning" role="alert" id="ltj-error"></small>
             <label class="ltj-check"><input type="checkbox" id="ltj-agree" required><span>${tx.agree}</span></label>
-            <div class="ltj-actions"><button id="ltj-copy" type="submit">${tx.copy}</button>${chat}${tx.chat}</a></div>
+            <div class="ltj-actions"><button id="ltj-copy" type="submit">${tx.copy}</button>${chat.replace('<a ','<a id="ltj-chat" ')}${tx.chat}</a></div>
             <small id="ltj-feedback" role="status">${tx.explainer}</small>
             <details id="ltj-review"><summary>${tx.manual}</summary><textarea id="ltj-text" aria-label="${html(tx.manual)}" rows="10" readonly></textarea></details>
-            <a class="ltj-private" href="/${prefix}korean-guide.html">${tx.private}</a>
-          </div>
+          </aside>
+          <div id="ltj-dock"><div><small id="ltj-mini"></small><b id="ltj-running"></b></div><button type="button" id="ltj-next"></button></div>
         </form>
+        <div class="lu-toast" id="ltj-undo" hidden><span role="status">${tx.removed}</span><button type="button">${tx.undo}</button></div>
+        <details class="lu-rules"><summary>${tx.rules}</summary><p>${tx.condition}</p><p>${tx.duration}</p><p>${tx.cost}</p><p>${tx.cab}</p><small>${tx.when}</small></details>
       </div>
-      <script type="application/json" id="ltj-data">${json({lines,tx,lang,prices})}</script>
+      ${templates}<script type="application/json" id="ltj-data">${json({lines,tx,lang,prices})}</script>
       <script src="/assets/supabase-config.js"></script><script type="module" src="${moduleUrl}"></script>
     </section>`;
-    return insert(style(s),'<section class="lt-break" id="two-days"',section);
+    const from=s.indexOf('<header class="calm-hub-intro">'),first=s.indexOf('<section class="lt-break" id="two-days"'),end=s.indexOf('<aside class="calm-hub-help"');
+    if(from<0||first<=from||end<=first)throw Error('Private tours layout changed');
+    return style(s.slice(0,from)+shared+`<div id="ltj-private-panel"><p class="lu-private-label">${tx.privateHint}</p>`+s.slice(first,end)+'</div>'+s.slice(end));
   });
 }
 // Preserve the single original operator console and its authentication.
 fs.copyFileSync(path.join(repo,'redesign/public/assets/admin-join-2027.mjs'),path.join(site,'assets/admin-join-2027.mjs'));
-transform('admin.html',s=>s.replace(/<script type="module" src="\/assets\/admin-route\.mjs[^"]*"/,'<script data-ltc-join-release type="module" src="/assets/admin-route.mjs?v=join-2027a"'));
+transform('admin.html',s=>s.replace(/<script type="module" src="\/assets\/admin-route\.mjs[^"]*"/,'<script data-ltc-join-release type="module" src="/assets/admin-route.mjs?v=join-2027b"'));
 
+
+// Visitor layer 1.3 inherits the PWA's palette at build time. Never alter the
+// account, operator, Care or application shells and their release assets.
+const appStyles=fs.readFileSync(path.join(repo,'app/app.css'),'utf8');
+const palette=['forest','ink','muted','paper','line','orange','soft','curve'].map(key=>{
+  const value=appStyles.match(new RegExp('--'+key+':([^;}]+)'))?.[1];
+  if(!value)throw Error('Missing App colour or motion token '+key);
+  return '--lu-'+key+':'+value;
+}).join(';');
+const theme=stage('lotucha.css',Buffer.from(':root{'+palette+'}\n'+fs.readFileSync(asset('lotucha.css'),'utf8')));
+for(const name of JSON.parse(fs.readFileSync(path.join(repo,'public-release-manifest.json'),'utf8'))){
+  if(!name.endsWith('.html')||/^(?:zh\/|en\/)?(?:admin|app\/|care\/|account|inquiry-status|privacy|lotucha\/|auth|support)/.test(name))continue;
+  const file=path.join(site,name);
+  if(!fs.existsSync(file))continue;
+  const source=fs.readFileSync(file,'utf8');
+  if(!/<body[^>]*\bltc-wanderlog\b/.test(source)||!source.includes('data-journey-design')||source.includes('data-lotu-app'))continue;
+  const locale=locales.indexOf(name.split('/')[0]);
+  const i=locale===-1?0:locale;
+  const page=insert(source,'</head>',`<link rel="stylesheet" data-lotu-app="1.3.0" href="${theme}">`)
+    .replace(/(<div class="lt-nav-quick"[^>]*>\s*)<a href="([^"]*day-tours\.html)">[^<]*<\/a>/g,
+      `$1<a href="$2#join-2027">${copy.joined[i]}</a><a href="$2#two-days">${copy.legacy[i]}</a>`)
+    .replace(/(<div class="lt-duo"[^>]*>\s*<strong>)[^<]+/g,`$1${copy.legacy[i]}`)
+    .replace(/(<a data-pair-link [^>]+>)[^<]+/g,`$1${copy.legacy[i]} →`);
+  fs.writeFileSync(file,page);
+}
+// Refresh only the existing operator module chain after adding optional revisit slots.
+for(const [name,before,after] of [['admin-route.mjs','admin.js?v=join-2027a','admin.js?v=join-2027b'],['admin.js','admin-join-2027.mjs?v=1','admin-join-2027.mjs?v=2']]){
+  const file=path.join(site,'assets',name);
+  fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace(before,after));
+}
