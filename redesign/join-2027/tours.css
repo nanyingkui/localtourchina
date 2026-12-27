@@ -1,53 +1,142 @@
-/* Uses the existing journey design tokens. */
-#join-2027{scroll-margin-top:110px;margin:24px 0 48px;color:var(--lt-color-ink);font-size:16px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere;background:var(--lt-color-canvas)}
-#join-2027 *{box-sizing:border-box;min-width:0}
-#join-2027 [hidden]{display:none!important}
-#join-2027 :is(button,input,select,textarea){font:inherit;color:inherit;border:1px solid var(--lt-color-line);background:var(--lt-color-canvas);border-radius:var(--lt-radius-control);margin:0;max-width:100%}
-#join-2027 :is(button,select,summary){cursor:pointer}
-#join-2027 :is(button,input,select,a,summary){min-height:46px}
-#join-2027 :is(button,a){transition:background var(--lt-motion-change) var(--lt-motion-ease),border-color var(--lt-motion-change)}
-#join-2027 :is(button,a,input,summary,select,textarea):focus-visible,.ltj-link:focus-visible{outline:3px solid var(--lt-color-accent-text);outline-offset:3px}
-#join-2027 :is(a,summary),body a.ltj-link{color:var(--lt-color-accent-text);font-weight:600;text-decoration:underline;text-underline-offset:4px}
-#join-2027 :is(a,summary),body a.ltj-link{display:inline-flex;align-items:center}
+/* Shared tour and pass controls use the site's versioned Journey variables. */
+#join-2027,#ltj-stand,.ltj-read{
+ color:var(--lt-color-ink);font-size:16px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;text-align:left;
+ --edge:var(--lt-color-line);--accent:var(--lt-color-accent-text);--rounded:var(--lt-radius-control);
+}
+#join-2027{scroll-margin-top:96px;margin:24px 0 56px;background:var(--lt-color-canvas)}
+#join-2027 *,#ltj-stand *{box-sizing:border-box;min-width:0}
+#join-2027 [hidden],#ltj-stand [hidden],#join-2027 small:empty,#join-2027 #ltj-warn:empty,#join-2027 .ltj-diff:empty,#ltj-stand .ltj-diff:empty{display:none!important}
+#join-2027 :is(button,input,textarea),#ltj-stand button{
+ font:inherit;color:inherit;border:1px solid var(--edge);background:var(--lt-color-canvas);border-radius:var(--rounded);margin:0;max-width:100%;
+}
+#join-2027 :is(button,summary),#ltj-stand button,.ltj-read summary{cursor:pointer}
+#join-2027 :is(a,button,input,summary),.ltj-read summary{min-height:44px}
+#join-2027 :is(button,a,.ltj-pass),#ltj-stand button{transition:background var(--lt-motion-change) var(--lt-motion-ease),border-color var(--lt-motion-change)}
+#join-2027 :is(button,a,input,summary,textarea):focus-visible,#ltj-stand button:focus-visible,.ltj-read summary:focus-visible,.ltj-link:focus-visible{outline:3px solid var(--lt-color-accent-text);outline-offset:3px}
+#join-2027 a,body a.ltj-link{display:inline-flex;align-items:center;color:var(--lt-color-accent-text);font-weight:600;text-decoration:underline;text-underline-offset:4px}
 body a.ltj-link{min-height:48px;font-size:16px;line-height:1.4;padding:8px 0}
 .ltj-ref{grid-column:1/-1;display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap;padding-block:8px}
-.ltj-ref span,#join-2027 :is(small,.ltj-caption,#ltj-status){font-size:14px;color:var(--lt-color-muted);line-height:1.55}
-#join-2027 h2,#join-2027 h3{line-height:1.35;margin:0;color:inherit;font-weight:700}
+.ltj-ref span,#join-2027 small,#ltj-stand small,#ltj-stand .ltj-desc,#join-2027 .ltj-desc{display:block;font-size:14px;color:var(--lt-color-muted);line-height:1.5;font-weight:400}
+#join-2027 :is(h2,h3){line-height:1.35;margin:0;color:inherit;font-weight:700;letter-spacing:-.02em;text-align:left}
 #join-2027 h2{font-size:clamp(24px,3vw,30px)}
-#join-2027 h3{font-size:21px}
-#join-2027 p{margin:8px 0 12px;font-size:16px;line-height:1.65;color:inherit}
-#join-2027 .ltj-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
-#join-2027 .ltj-heading b,#join-2027 #ltj-solo{color:var(--lt-color-accent-text);font-weight:600}
-#join-2027 .ltj-routes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:8px 0 24px}
+#join-2027 h2 span,#join-2027 #ltj-pax{color:var(--accent)}
+#join-2027 h3{font-size:20px}
+#join-2027 p{margin:6px 0 12px;font-size:16px;line-height:1.65;color:inherit}
+#join-2027 .ltj-row,#ltj-stand .ltj-row{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+#join-2027 .ltj-title a,#join-2027 .ltj-private{font-size:14px;color:var(--lt-color-link)}
+#join-2027 .ltj-intro{margin:0 0 16px}
+#join-2027 .ltj-routes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:8px 0 16px}
 #join-2027 .ltj-routes button{padding:0 0 12px;overflow:hidden;display:flex;flex-direction:column;text-align:left}
-#join-2027 .ltj-routes img{display:block;width:100%;height:auto;aspect-ratio:2.2;object-fit:cover;margin-bottom:10px}
+#join-2027 .ltj-routes img{display:block;width:100%;height:auto;aspect-ratio:2.7;object-fit:cover;margin:0 0 8px}
 #join-2027 .ltj-routes span,#join-2027 .ltj-routes strong{padding:0 12px;line-height:1.4;font-weight:600}
-#join-2027 .ltj-routes strong{margin-top:auto;padding-top:5px;font-size:19px;font-weight:700}
-#join-2027 button[aria-pressed=true]{border-color:var(--lt-color-action-compact);box-shadow:inset 0 0 0 1px var(--lt-color-action-compact);background:var(--lt-color-accent-surface)}
-#join-2027 .ltj-routes button[aria-pressed=true] span:before{content:"✓ ";color:var(--lt-color-accent-text)}
-#join-2027 .ltj-body{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
-#join-2027 #ltj-meet{display:block;margin-top:8px}
-#join-2027 .ltj-live{padding-block:16px;margin:16px 0;border-block:1px solid var(--lt-color-line)}
-#join-2027 #ltj-list{display:grid;gap:6px}
+#join-2027 .ltj-routes strong{margin-top:auto;font-size:19px;font-weight:700}
+#join-2027 .ltj-routes button[aria-pressed=true] span:before{content:"✓ ";color:var(--accent)}
+#join-2027 .ltj-brief{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;padding:0 0 16px;border-bottom:1px solid var(--edge)}
+#join-2027 .ltj-brief span{color:var(--lt-color-muted);font-size:14px}
+#join-2027 .ltj-brief strong:before{display:inline-block;content:"";height:10px;width:10px;border:3px solid var(--accent);border-radius:50% 50% 50% 0;transform:rotate(-45deg);margin-right:9px}
+#join-2027 #ltj-skim{display:none}
+#join-2027 #ltj-form{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin:24px 0 0;padding:0;background:transparent;border:0}
+#join-2027 .ltj-settings{padding:0 0 12px}
+#join-2027 .ltj-settings label{font-size:16px}
+#join-2027 .ltj-step{display:flex;align-items:center;margin:4px 0}
+#join-2027 .ltj-step button{width:44px;height:44px;font-size:21px;line-height:1;padding:0;background:var(--lt-color-surface);border-radius:50%;border:0}
+#join-2027 .ltj-step input{width:50px;text-align:center;appearance:textfield;font-weight:700;padding:0;border:0}
+#join-2027 .ltj-step input::-webkit-inner-spin-button,#join-2027 .ltj-step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#join-2027 button:disabled{cursor:default;opacity:.58}
+#join-2027 summary,.ltj-read summary{list-style:none;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--lt-color-link)}
+#join-2027 summary::-webkit-details-marker,.ltj-read summary::-webkit-details-marker{display:none}
+#join-2027 summary:after,.ltj-read summary:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 5px 0 auto;flex:none}
+#join-2027 details[open]>summary:after,.ltj-read[open]>summary:after{transform:rotate(225deg);margin-top:5px}
+#join-2027 .ltj-section{border-top:1px solid var(--edge);padding-top:16px;margin-top:12px}
+#join-2027 #ltj-options{padding:4px 0;border-bottom:1px solid var(--edge)}
+#join-2027 #ltj-options summary,#ltj-stand .ltj-row>strong{color:var(--lt-color-ink);font-size:17px}
+#join-2027 #ltj-opt-sum{color:var(--accent);font-weight:600}
+#join-2027 .ltj-pass,#ltj-stand .ltj-pass{
+ cursor:pointer;display:block;width:100%;height:auto;text-align:left;margin:10px 0;padding:13px 16px 13px 14px;
+ background:var(--lt-color-canvas);border:1px solid var(--edge);border-radius:var(--rounded);white-space:normal;line-height:1.45;
+}
+#join-2027 .ltj-pass-main,#ltj-stand .ltj-pass-main{display:grid;grid-template-columns:18px 1fr auto;gap:4px 10px;align-items:center}
+#join-2027 .ltj-name,#ltj-stand .ltj-name{font-size:16px;font-weight:700;display:flex;gap:4px 8px;align-items:center;flex-wrap:wrap}
+#join-2027 .ltj-pass-main strong,#ltj-stand .ltj-pass-main strong{white-space:nowrap;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--lt-color-ink)}
+#join-2027 .ltj-badge,#ltj-stand .ltj-badge{padding:3px 9px;border-radius:var(--lt-radius-pill);color:var(--lt-color-on-action);background:var(--lt-color-action-compact);font-size:13px;line-height:1.45;font-weight:700}
+#join-2027 .ltj-desc,#ltj-stand .ltj-desc,#join-2027 .ltj-diff{margin:4px 0 0 28px}
+#join-2027 .ltj-diff{display:block;font-size:14px;font-weight:600;color:var(--accent)}
+#join-2027 input:is([type=radio],[type=checkbox]),#ltj-stand .ltj-dot{width:18px;min-height:18px;height:18px;flex:none;appearance:auto;accent-color:var(--lt-color-action-compact);cursor:pointer}
+#ltj-stand .ltj-dot{display:block;border-radius:50%;border:1px solid var(--lt-color-muted)}
+#ltj-stand [aria-pressed=true] .ltj-dot{border:5px solid var(--lt-color-action-compact)}
+#join-2027 button[aria-pressed=true],#join-2027 .ltj-pass.ltj-on,#ltj-stand button[aria-pressed=true]{border-color:var(--lt-color-action-compact);box-shadow:inset 0 0 0 1px var(--lt-color-action-compact);background:var(--lt-color-accent-surface)}
+@media(hover:hover){#join-2027 :is(.ltj-pass,button):hover,#ltj-stand button:hover{border-color:var(--lt-color-action-compact)}}
+#join-2027 #ltj-warn,#join-2027 #ltj-error{color:var(--accent);margin-top:4px}
+#join-2027 .ltj-check{display:flex;gap:10px;align-items:center;cursor:pointer;padding-block:12px;font-size:15px}
+#join-2027 .ltj-legs{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin:8px 0}
+#join-2027 fieldset{border:1px solid var(--edge);border-radius:var(--rounded);padding:6px 10px;margin:0}
+#join-2027 legend{font-size:15px;font-weight:600;padding-inline:4px}
+#join-2027 fieldset label{display:grid;align-items:center;grid-template-columns:18px 1fr auto;gap:6px;min-height:46px;cursor:pointer}
+#join-2027 fieldset :is(span,b){font-size:14px}
+#join-2027 .ltj-panel{background:var(--lt-color-surface);padding:24px;border-radius:var(--lt-radius-card);scroll-margin-top:130px}
+#join-2027 #ltj-lines{padding:16px 0}
+#join-2027 #ltj-lines .ltj-row{padding:3px 0;font-size:15px}
+#join-2027 #ltj-lines b,#join-2027 .ltj-total strong{white-space:nowrap;font-variant-numeric:tabular-nums;margin-left:auto}
+#join-2027 .ltj-total{border-top:1px solid var(--edge);padding-top:12px}
+#join-2027 #ltj-sum{font-size:26px;line-height:1.45;color:var(--accent)}
+#join-2027 #ltj-extra{font-size:14px;gap:2px 8px;margin-top:4px}
+#join-2027 #ltj-max{font-size:18px}
+#join-2027 #ltj-exclusions{margin:10px 0 16px}
+#join-2027 #ltj-exclusions small:before{content:"· ";font-weight:700}
+#join-2027 .ltj-date{border-top:1px solid var(--edge);padding-top:16px}
+#join-2027 .ltj-date label{font-weight:600}
+#join-2027 :is(input[type=date],textarea){border:1px solid var(--edge);width:100%;display:block;padding:10px;font-size:16px;margin:6px 0 4px;min-height:48px}
+#join-2027 .ltj-status{flex-wrap:nowrap;gap:8px}
+#join-2027 .ltj-status small{font-size:13px}
+#join-2027 #ltj-refresh{width:44px;height:44px;flex:none;font-size:22px;line-height:1;padding:0}
+#join-2027 #ltj-list{display:grid;gap:6px;margin-block:8px}
+#join-2027 #ltj-list:empty{display:none}
 #join-2027 #ltj-list button{font-weight:600;text-align:left;padding:10px 14px}
-#join-2027 #ltj-refresh{padding:6px 12px;font-size:14px}
-#join-2027 #ltj-form{padding:20px;margin:0;border-radius:var(--lt-radius-card);background:var(--lt-color-surface)}
-#join-2027 .ltj-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-block:12px}
-#join-2027 .ltj-fields label:last-child:nth-child(odd){grid-column:1/-1}
-#join-2027 label{display:block;font-size:14px;color:var(--lt-color-ink);font-weight:600}
-#join-2027 label :is(input:not([type=checkbox]),select),#join-2027 textarea{padding:8px;width:100%;font-weight:400;font-size:16px;display:block;margin-top:4px}
-#join-2027 small{display:block}
-#join-2027 .ltj-total{padding:12px 0 8px;margin-top:16px;border-top:1px solid var(--lt-color-line)}
-#join-2027 .ltj-total>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px}
-#join-2027 .ltj-total strong{font-size:24px}
-#join-2027 .ltj-consent{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;padding:10px 0}
-#join-2027 .ltj-consent input{accent-color:var(--lt-color-action-compact);display:block;width:20px;height:20px;min-height:20px;flex:none;appearance:auto}
 #join-2027 .ltj-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 #join-2027 #ltj-copy{background:var(--lt-color-action);color:var(--lt-color-on-action);font-size:19px;font-weight:700;padding:10px 16px;min-height:48px;border:0;flex:1 1 160px}
-#join-2027 #ltj-copy:disabled{color:var(--lt-color-muted);background:var(--lt-color-selected);cursor:default}
-#join-2027 summary::before{content:"＋";margin-right:6px}
-#join-2027 details[open] summary::before{content:"−"}
-#join-2027 #ltj-feedback:empty{display:none}
-@media(max-width:870px){#join-2027 .ltj-body{grid-template-columns:1fr;gap:16px}#join-2027 .ltj-routes{grid-template-columns:1fr 1fr;gap:8px}#join-2027 .ltj-routes span{font-size:15px}#join-2027 #ltj-form{padding:14px}}
-@media(max-width:520px){#join-2027 .ltj-fields{grid-template-columns:1fr}#join-2027 .ltj-routes span,#join-2027 .ltj-routes strong{padding-inline:8px}#join-2027 .ltj-actions>*{justify-content:center;width:100%}#join-2027 .ltj-routes img{aspect-ratio:2.45}}
-@media(prefers-reduced-motion:reduce){#join-2027 *{transition:none!important}}
+#join-2027 .ltj-chat{justify-content:center;text-decoration:none;font-size:16px;font-weight:700;flex:1 1 112px;min-height:48px;border:1px solid var(--lt-color-action-compact);border-radius:var(--rounded);padding:6px}
+#join-2027 #ltj-feedback{margin:8px 0;min-height:22px}
+#join-2027 .ltj-private{border-top:1px solid var(--edge);width:100%;margin-top:8px;padding-top:8px}
+#ltj-stand{padding:12px 0 8px}
+#config-forest .ltj-read{margin:8px 0 16px;border-block:1px solid var(--edge)}
+body #ltj-stand .ltj-pass{font-family:inherit;box-shadow:none;transform:none}
+#ltj-stand .ltj-diff{display:block;font-size:14px;margin:4px 0 0 28px;color:var(--accent);font-weight:600}
+#join-2027 #ltj-each{text-align:right}
+#join-2027 #ltj-running{font-variant-numeric:tabular-nums}
+#join-2027 #ltj-skim strong{flex-shrink:0}
+#join-2027 #ltj-pass-title{font-size:20px}
+#join-2027 #ltj-meet{flex:0 1 auto}
+#join-2027 .ltj-settings .ltj-pass:focus-within{outline:2px solid var(--lt-color-action-compact);outline-offset:2px}
+@media(max-width:1100px){#join-2027 .ltj-legs{grid-template-columns:1fr}}
+@media(max-width:870px){
+ #join-2027 #ltj-form{grid-template-columns:1fr;gap:8px;margin-top:12px}
+ #join-2027 .ltj-panel{padding:18px}
+ #join-2027 .ltj-routes{gap:8px}
+ #join-2027 .ltj-routes span{font-size:15px}
+ #join-2027 #ltj-skim{display:flex;position:sticky;top:0;z-index:3;background:var(--lt-color-canvas);padding:9px 0;gap:8px;justify-content:space-between;border-bottom:1px solid var(--edge);font-size:14px;text-decoration:none}
+ #join-2027 #ltj-skim span{font-weight:700;color:var(--lt-color-ink)}
+ #join-2027 .ltj-brief{padding-bottom:10px}
+ #join-2027 .ltj-pass,#ltj-stand .ltj-pass{padding:12px}
+}
+@media(max-width:630px){
+ #join-2027 .ltj-routes{grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}
+ #join-2027 .ltj-routes button{padding-bottom:8px}
+ #join-2027 .ltj-routes span,#join-2027 .ltj-routes strong{padding-inline:8px}
+ #join-2027 .ltj-routes img{aspect-ratio:3;margin-bottom:6px}
+ #join-2027 .ltj-routes strong{font-size:17px}
+ #join-2027 .ltj-title{gap:0}
+ #join-2027 .ltj-title a{min-height:38px}
+ #join-2027 .ltj-intro{margin:0 0 8px;font-size:14px}
+ #join-2027 .ltj-panel{padding:16px}
+ #join-2027 .ltj-section{margin-top:6px;padding-top:12px}
+ #join-2027 .ltj-pass-main,#ltj-stand .ltj-pass-main{column-gap:8px}
+ #join-2027 .ltj-desc,#ltj-stand .ltj-desc,#join-2027 .ltj-diff{margin-left:26px}
+}
+@media(max-width:420px){
+ #join-2027 .ltj-step{margin-left:auto}
+ #join-2027 .ltj-panel{padding:14px}
+ #join-2027 .ltj-pass,#ltj-stand .ltj-pass{padding:10px}
+ #join-2027 .ltj-pass-main strong,#ltj-stand .ltj-pass-main strong{font-size:16px}
+ #join-2027 .ltj-actions{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){#join-2027 *,#ltj-stand *{transition:none!important;scroll-behavior:auto!important}}

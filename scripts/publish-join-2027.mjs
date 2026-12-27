@@ -15,7 +15,18 @@ function stage(file) {
   fs.mkdirSync(path.dirname(path.join(site,name)),{recursive:true});
   fs.writeFileSync(path.join(site,name),buf);return name;
 }
-const css=stage('tours.css'),moduleUrl=stage('tours.mjs');
+const css=stage('tours.css'),moduleUrl=stage('tours.mjs'),standUrl=stage('passes.mjs');
+// Reuse only public retail prices, with the same age keys as the ticket page.
+function publicPrices(prefix){
+  const source=fs.readFileSync(path.join(site,prefix+'tickets.html'),'utf8');
+  const match=source.match(/const directPrices\s*=\s*(\{[^;]+?\});/);
+  if(!match)throw Error('Public ticket rate table missing');
+  return JSON.parse(match[1]);
+}
+const prices=publicPrices(''),zhPrices=publicPrices('zh/');
+for(const [key,value] of Object.entries(prices)){
+  if(!Number.isSafeInteger(value)||value<0||zhPrices[key]!==value)throw Error('Conflicting ticket prices '+key);
+}
 function transform(file,action){
   const filename=path.join(site,file),before=fs.readFileSync(filename,'utf8');
   if(before.includes('data-ltc-join-release'))return;
@@ -41,50 +52,95 @@ for(const [i,lang] of locales.entries()){
     const file=prefix+(prefix?'tours/':'day-')+t.id+'.html';
     transform(file,s=>insert(style(s),'<section class="jd-detail-intro">',`<aside class="ltj-ref"><a class="ltj-link" href="${link(t.id)}">${tx.entry} · ${money(t.base)} →</a><span>${tx.notice}</span></aside>`));
   }
+  const qty=(key,n)=>`<div class="ltj-row"><label for="ltj-${key}">${tx[key]}</label><div class="ltj-step">
+    <button type="button" data-delta="-1" data-age="${key}" aria-label="${tx[key]} · ${tx.remove}">−</button>
+    <input id="ltj-${key}" type="number" min="0" max="99" step="1" required inputmode="numeric" value="${n}">
+    <button type="button" data-delta="1" data-age="${key}" aria-label="${tx[key]} · ${tx.add}">+</button></div></div>`;
+  const passLabel=(key)=>key==='all'?`<span class="ltj-badge">${tx.preferred}</span>`:'';
+  function offer(key,scope,price=''){
+    const title=key==='tBasic'?tx.tBasic:key==='site'?tx.tk2:tx[key];
+    const desc=key==='site'?tx.furongOut:tx[key+'Note'];
+    const control=scope==='solo'?`<button type="button" data-note="Forest Park · ${html(title)}" data-pass="${key}" aria-pressed="false"`:`<label`;
+    return `${control} class="ltj-pass" data-key="${key}"><span class="ltj-pass-main">
+       ${scope==='solo'?'<span class="ltj-dot"></span>':`<input type="radio" name="ltj-pass-${scope}" value="${key}" ${['own','site'].includes(key)?'checked':''}>`}
+       <span class="ltj-name">${title} ${passLabel(key)}</span><strong data-price>${price}</strong></span>
+       <span class="ltj-desc">${desc}</span>${key==='all'?`<span class="ltj-diff" data-diff>${scope==='solo'?tx.diff+' +'+money(prices['forest.all.adult']-prices['forest.two.adult']):''}</span>`:''}
+       </${scope==='solo'?'button':'label'}>`;
+  }
+  const groups={forest:['all','two','basic','own'],tianmen:['escalator','tBasic','own'],canyon:['seven','own'],furong:['site']};
+  const details=lines.map(t=>`<div data-passes="${t.id}" hidden>${groups[t.id].map(k=>offer(k,t.id)).join('')}</div>`).join('');
+  const standalone=`<div class="ltj-stand" id="ltj-stand">
+    <div class="ltj-row"><strong>${tx.choices}</strong><small>${tx.adultRate} · KRW</small></div>
+    ${['all','two','basic'].map(k=>offer(k,'solo',money(prices['forest.'+k+'.adult']))).join('')}
+    ${lang==="en"?"<small>Choose a pass to add it to your enquiry. Choose it again to remove it.</small>":""}<small>${tx.forestCommon}</small><small>${tx.forestOut}</small>
+    <script type="module" src="${standUrl}"></script></div>`;
+  transform(prefix+'tickets.html',s=>{
+    const page=style(s);
+    if(lang==='en')return insert(page,'<section class="inquiry card"',standalone);
+    const start=page.indexOf('<div class="config-title">',page.indexOf('id="config-forest"'));
+    const end=page.indexOf('<div class="age-title">',start);
+    const afterTitle=page.indexOf('</div>',start)+6;
+    const old=page.slice(afterTitle,end);
+    const selector=old.match(/<div class="field"><label for="forestPackage">[\s\S]*?<\/select><\/div>/)?.[0];
+    if(!selector||start<0||end<0)throw Error('Ticket picker changed for '+lang);
+    const instructions=old.slice(0,old.indexOf(selector));
+    return page.slice(0,afterTitle)+selector+standalone+`<details class="ltj-read"><summary>${tx.follow}</summary>${instructions}</details>`+page.slice(end);
+  });
   transform(prefix+'day-tours.html',s=>{
     const action=s.match(/<a [^>]*data-contact-placement="two_days"[^>]*>/)?.[0];
     if(!action)throw Error('No localised contact gate for '+lang);
     const chat=action.replace('"two_days"','"shared_2027"').replace('<a ','<a class="ltj-chat" ');
-    const select=(id,label,options)=>`<label>${label}<select id="ltj-${id}">${options.map(([value,title])=>`<option value="${value}">${title}</option>`).join('')}</select></label>`;
-    const trip=[[0,tx.none],[5000,tx.local],[15000,tx.cross]];
-    const cards=lines.map((t,n)=>`<button type="button" data-j-route="${t.id}" aria-pressed="${n===0}"><img width="240" height="110" loading="lazy" src="/assets/landscapes/${t.cover}-720.webp" alt=""><span>${t.name}</span><strong>${money(t.base)}</strong></button>`).join('');
+    const leg=id=>`<fieldset class="ltj-leg"><legend>${tx[id]}</legend>${[['none',0],['local',5000],['cross',15000]].map(([k,v])=>`<label><input type="radio" name="ltj-${id}" value="${v}" ${v?'':'checked'}><span>${tx[k]}</span><b>${v?money(v):'—'}</b></label>`).join('')}</fieldset>`;
+    const cards=lines.map((t,n)=>`<button type="button" data-j-route="${t.id}" aria-pressed="${n===0}"><img width="240" height="110" src="/assets/landscapes/${t.cover}-720.webp" alt=""><span>${t.name}</span><strong>${money(t.base)}</strong></button>`).join('');
     const section=`<section class="ltj" id="join-2027" aria-labelledby="ltj-title">
-      <div class="ltj-heading"><div><b>${tx.entry}</b><h2 id="ltj-title">${tx.title}</h2></div><a href="#two-days">${tx.package} →</a></div>
-      <p>${tx.intro}</p>
+      <div class="ltj-row ltj-title"><h2 id="ltj-title"><span>2027</span> ${tx.title}</h2><a href="#two-days">${tx.package} →</a></div>
+      <p class="ltj-intro">${tx.intro}</p>
       <noscript>${lines.map(t=>`<p>${t.name} · ${money(t.base)} / ${tx.solo} ${money(t.base+t.extra)} · ${tx.deadline}${t.lead}${tx.lead}<br>${t.meet}<br>${t.route}<br>${t.fees}</p>`).join('')}<p>${tx.condition}</p>${chat}${tx.chat}</a></noscript>
       <div id="ltj-app" hidden>
-        <div class="ltj-caption">${tx.per} · KRW</div>
-        <div class="ltj-routes">${cards}</div>
-        <div class="ltj-body">
-          <div class="ltj-plan">
-            <div aria-live="polite"><h3 id="ltj-name"></h3><strong id="ltj-meet"></strong>
-            <p id="ltj-route"></p><p id="ltj-fees"></p><a id="ltj-prices" href="/${prefix}tickets.html#reservation" target="_blank" rel="noopener">${tx.priceLink} ↗</a><p id="ltj-solo"></p></div>
-            <div class="ltj-live">
-              <div class="ltj-heading"><h3>${tx.live}</h3><button type="button" id="ltj-refresh">${tx.refresh}</button></div>
-              <div id="ltj-list"></div><p id="ltj-status" role="status">${tx.updating}</p><small>${tx.note}</small>
+        <small>${tx.per}</small><div class="ltj-routes">${cards}</div>
+        <div class="ltj-brief"><strong id="ltj-meet"></strong><span id="ltj-in"></span></div>
+        <a class="ltj-skim" id="ltj-skim" href="#ltj-bill"><span id="ltj-running"></span><strong>${tx.jump} ↓</strong></a>
+        <form id="ltj-form" autocomplete="off">
+          <div class="ltj-settings">
+            <div class="ltj-row"><h3>${tx.pax}</h3><b id="ltj-pax"></b></div>
+            ${qty('adult',1)}
+            <details id="ltj-ages"><summary>${tx.other}</summary>${['discount','senior','child'].map(k=>qty(k,0)).join('')}</details>
+            <p id="ltj-error" role="alert" hidden>${tx.invalidCount}</p>
+            <div class="ltj-section">
+              <div class="ltj-row"><h3 id="ltj-pass-title">${tx.pass}</h3><small id="ltj-price-label"></small></div>
+              <div id="ltj-passes" role="group" aria-labelledby="ltj-pass-title">${details}</div>
+              <small id="ltj-common"></small><small id="ltj-warn"></small>
             </div>
-            <p>${tx.condition}</p><a href="/${prefix}korean-guide.html">${tx.private}</a>
-            <details><summary>${tx.terms}</summary><p>${tx.cost}</p><p>${tx.duration}</p></details>
+            <details class="ltj-section" id="ltj-options"><summary><span id="ltj-opt-title"></span> <small id="ltj-opt-sum"></small></summary>
+              <label class="ltj-check"><input type="checkbox" id="ltj-meal"><span>${tx.meal} · ${tx.eat}</span></label>
+              <div id="ltj-hotels"><small>${tx.eachWay}</small><div class="ltj-legs">${leg('pick')}${leg('back')}</div><small>${tx.cab}</small></div>
+            </details>
+            <details class="ltj-read"><summary>${tx.detail}</summary>
+              <p id="ltj-route"></p><p id="ltj-fees"></p><p>${tx.cost}</p><p>${tx.duration}</p><p>${tx.condition}</p>
+            </details>
           </div>
-          <form id="ltj-form">
-            <strong id="ltj-limit"></strong><p>${tx.info}</p>
-            <div class="ltj-fields">
-              <label>${tx.start}<input id="ltj-date" type="date" required max="2027-12-31"></label>
-              <label>${tx.end}<input id="ltj-last" type="date" max="2027-12-31"></label>
-              <label>${tx.pax}<input id="ltj-count" type="number" min="1" max="99" step="1" required inputmode="numeric" value="1"></label>
-              ${select('ticket',tx.ticket,[[0,tx.tk0],[1,tx.tk1],[2,tx.tk2]])}
-              ${select('meal',tx.meal,[[0,tx.none],[15000,tx.eat]])}
+          <div class="ltj-panel" id="ltj-bill">
+            <div class="ltj-row"><h3 id="ltj-name"></h3><small>${tx.price} · KRW</small></div>
+            <div id="ltj-lines"></div>
+            <div class="ltj-total" aria-live="polite"><div class="ltj-row"><span id="ltj-caption"></span><strong id="ltj-sum"></strong></div>
+              <small id="ltj-each"></small><div id="ltj-extra" class="ltj-row"><span id="ltj-one"></span><strong id="ltj-max"></strong></div></div>
+            <div id="ltj-exclusions"></div>
+            <div class="ltj-date">
+              <div class="ltj-row"><label for="ltj-date">${tx.start}</label><small id="ltj-limit"></small></div>
+              <input id="ltj-date" type="date" required max="2027-12-31">
+              <div id="ltj-list"></div>
+              <div class="ltj-row ltj-status"><small id="ltj-status" role="status">${tx.updating}</small><button type="button" id="ltj-refresh" aria-label="${tx.refresh}" title="${tx.refresh}">↻</button></div>
+              <details id="ltj-flex"><summary>${tx.flexible}</summary><label for="ltj-last">${tx.end}</label><input id="ltj-last" type="date" max="2027-12-31"><small>${tx.info}</small></details>
             </div>
-            <div id="ltj-hotels"><div class="ltj-fields">${select('pick',tx.pick,trip)}${select('back',tx.back,trip)}</div><small>${tx.cab}</small></div>
-            <div class="ltj-total" aria-live="polite"><div><span>${tx.sum}</span><strong id="ltj-sum"></strong></div><p id="ltj-extra"></p><small>${tx.excluded}</small></div>
-            <label class="ltj-consent"><input type="checkbox" id="ltj-agree" required><span>${tx.agree}</span></label>
+            <label class="ltj-check"><input type="checkbox" id="ltj-agree" required><span>${tx.agree}</span></label>
             <div class="ltj-actions"><button id="ltj-copy" type="submit">${tx.copy}</button>${chat}${tx.chat}</a></div>
-            <p id="ltj-feedback" role="status"></p>
-            <details id="ltj-review"><summary>${tx.manual}</summary><textarea id="ltj-text" aria-label="${html(tx.manual)}" rows="9" readonly></textarea></details>
-          </form>
-        </div>
+            <small id="ltj-feedback" role="status">${tx.explainer}</small>
+            <details id="ltj-review"><summary>${tx.manual}</summary><textarea id="ltj-text" aria-label="${html(tx.manual)}" rows="10" readonly></textarea></details>
+            <a class="ltj-private" href="/${prefix}korean-guide.html">${tx.private}</a>
+          </div>
+        </form>
       </div>
-      <script type="application/json" id="ltj-data">${json({lines,tx,lang})}</script>
+      <script type="application/json" id="ltj-data">${json({lines,tx,lang,prices})}</script>
       <script src="/assets/supabase-config.js"></script><script type="module" src="${moduleUrl}"></script>
     </section>`;
     return insert(style(s),'<section class="lt-break" id="two-days"',section);
