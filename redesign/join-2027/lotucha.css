@@ -33,7 +33,7 @@ body.lai-public.ltc-wanderlog.ltc-calm .ltc-journey-header .ltc-nav-tools :is(.l
 body.lai-public.ltc-wanderlog.ltc-calm .ltc-journey-header .ltc-nav-mobile>summary,body.lai-public.ltc-wanderlog.ltc-calm .ltc-journey-header .ltc-nav-tools .ltc-nav-mobile>summary{width:44px!important;padding:0!important}
 .lai-public .ltc-journey-header .ltc-nav-tools details[open]>summary{box-shadow:0 0 0 2px var(--lu-action)!important}
 body.lai-public.ltc-wanderlog.ltc-calm .ltc-journey-header a.ltc-nav-contact,
-body.lai-public.ltc-wanderlog.ltc-calm :is(.wl-planner-primary,.ed-button.primary,.lt-break button[data-pair-check],.jd-primary,.service-bottom button.primary,.sticky-action .primary,.ed-mobile-action a){
+body.lai-public.ltc-wanderlog.ltc-calm :is(.ed-button.primary,.lt-break button[data-pair-check],.jd-primary,.service-bottom button.primary,.sticky-action .primary,.ed-mobile-action a){
  background:var(--lu-lime)!important;color:var(--lu-ink)!important;border-color:transparent!important;font-weight:750!important;border-radius:999px!important;text-decoration:none!important
 }
 .lai-public .ltc-journey-header a.ltc-nav-contact *{color:inherit!important}
@@ -45,8 +45,38 @@ body.lai-public.ltc-wanderlog.ltc-calm :is(.ltc-nav-mobile nav,.ltc-nav-language
 body.lai-public.ltc-wanderlog.ltc-calm :is(.jd-information,.jd-detail-summary,.wl-planner-controls,.lt-break-form,.ed-case-body){padding:clamp(16px,2vw,26px)!important}
 body.lai-public.ltc-wanderlog.ltc-calm :is(.jd-step-photo,.jd-step-photo img,.calm-tour-image,.calm-tour-image img,.ed-case img,.jd-product-card img,.calm-service-grid img,.ed-need img){border-radius:18px!important;overflow:hidden}
 body.lai-public.ltc-wanderlog.ltc-calm :is(.wl-planner-option,.lt-break-routes select,.lt-break-duration span,.lt-break-fields select,.service-panel select,.service-panel input[type=date],.jd-quote-rail select){border-radius:var(--lt-radius-control)!important;min-height:46px}
-body.lai-public.ltc-wanderlog.ltc-calm :is(.wl-planner-option:has(input:checked),.lt-break-duration input:checked+span,[data-group-count][aria-pressed=true]){
- color:var(--lu-ink)!important;background:var(--lu-lime)!important;border-color:var(--lu-lime)!important;border-radius:999px!important
+/* The planner owns the shape of each control. Selection changes only its colour and check. */
+body.lai-public.ltc-wanderlog.ltc-calm .wl-planner .wl-planner-actions a{
+ border-radius:var(--lt-radius-control)!important;min-width:0
+}
+body.lai-public.ltc-wanderlog.ltc-calm .wl-planner:lang(zh) .wl-planner-actions a{word-break:normal;white-space:normal;overflow-wrap:anywhere}
+body.lai-public.ltc-wanderlog.ltc-calm .wl-planner .wl-planner-actions .wl-planner-primary,
+body.lai-public.ltc-wanderlog.ltc-calm .wl-planner-option:has(input:checked),
+body.lai-public.ltc-wanderlog.ltc-calm .lt-break-duration input:checked+span,
+body.lai-public.ltc-wanderlog.ltc-calm [data-group-count][aria-pressed=true]{
+ color:var(--lu-ink)!important;background:var(--lu-lime)!important;border-color:var(--lu-lime)!important
+}
+.lai-public .wl-planner-tiers .wl-planner-option:has(input:checked){
+ --tier-type:var(--lu-ink);--tier-secondary:#383d42
+}
+.lai-public .wl-planner-tiers .wl-planner-option [data-tier-feature]{word-break:keep-all;overflow-wrap:anywhere}
+.lai-public .wl-planner-options .wl-planner-option:has(input:checked)::after{
+ content:"";display:block;box-sizing:border-box;width:11px;height:6px;border:solid var(--lu-ink);
+ border-width:0 0 2px 2px;border-radius:0;background:none;transform:rotate(-45deg);pointer-events:none
+}
+.lai-public .wl-planner-tiers .wl-planner-option:has(input:checked)::after{
+ position:absolute;top:19px;right:14px;margin:0
+}
+@media(min-width:651px){
+ .lai-public .wl-planner-tiers .wl-planner-option-label{padding-right:20px;max-width:100%;box-sizing:border-box}
+}
+@media(max-width:650px){
+ .lai-public .wl-planner-tiers .wl-planner-option{padding-right:34px}
+ .lai-public .wl-planner-tiers .wl-planner-option:has(input:checked)::after{top:calc(50% - 4px);right:13px}
+}
+@media(max-width:420px){
+ .lai-public .wl-planner-durations .wl-planner-option:has(input:checked)::after{content:none}
+ .lai-public .wl-planner-durations .wl-planner-option:has(input:checked){font-weight:800}
 }
 body.lai-public.ltc-wanderlog.ltc-calm .ltc-nav-mobile nav .lt-nav-quick a[href*="join-2027"]{color:var(--lu-ink)!important;background:var(--lu-tint)!important}
 .lai-public.ltc-wanderlog .lai-dock{display:none}
