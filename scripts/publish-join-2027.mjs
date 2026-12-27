@@ -4,6 +4,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {tours,copy,locales} from '../redesign/join-2027/content.mjs';
+import {identity,symbol} from '../redesign/join-2027/identity.mjs';
 const repo=fileURLToPath(new URL('../',import.meta.url));
 const site=path.join(repo,'_site');
 const asset=file=>path.join(repo,'redesign/join-2027',file);
@@ -40,6 +41,7 @@ function insert(s,anchor,extra){
 }
 function style(s){return insert(s,'</head>',`<link data-ltc-join-release rel="stylesheet" href="${css}">`);}
 for(const [i,lang] of locales.entries()){
+  const app=identity(i);
   const prefix=lang==='ko'?'':lang+'/';
   const tx=Object.fromEntries(Object.entries(copy).map(([k,v])=>[k,v[i]]));
   const money=n=>'₩'+n.toLocaleString('en-US');
@@ -69,14 +71,28 @@ for(const [i,lang] of locales.entries()){
       <span class="lu-text">${t.id==='forest'?`<span class="lu-tag">${tx.recommend}</span>`:''}<b>${t.name}</b><span class="lu-hook">${tx[t.id+'Hook']}</span>
       <strong>${money(t.base)}</strong></span></${tag}>`;
   }).join('')}</div>`;
-  const pair=choose=>`<div class="lu-pair"><div><span>${tx.suggestions}</span><b>${tx.pair}</b></div>
-    <div><strong>${money(lines[0].base+lines[1].base)}</strong><small>${tx.per}</small></div>
-    ${choose?`<button type="button" id="ltj-pair">${tx.both} ${icon('plus')}</button>`:`<a href="${link('forest,tianmen')}">${tx.both} ${icon('arrow')}</a>`}</div>`;
-  const entry=`<section class="lu-entry" aria-labelledby="lu-title"><div class="lu-top"><div><span class="lu-kicker">${tx.entry}</span><h2 id="lu-title">${tx.banner}</h2></div><a href="${link()}">${tx.see} ${icon('arrow')}</a></div>
-    ${perks}<p class="lu-rate">${tx.per}</p>${cards(false)}${pair(false)}</section>`;
-  transform(prefix+'index.html',s=>insert(style(s),'<section class="ed-shell wl-home-top"',entry));
-  transform(prefix+'services.html',s=>insert(style(s),'<section class="calm-service-grid"',entry)
-    .replace(/(<a class="calm-service-option" href="[^"]*day-tours\.html)">\s*<h2>[^<]+<\/h2>/,`$1#two-days"><h2>${tx.legacy}</h2>`));
+  const bundle=money(lines[0].base+lines[1].base);
+  const pair=choose=>choose?`<div class="lu-pair lai-duo">
+      ${app.art}<div class="lai-duo-copy"><b>${symbol('sparkle')}${tx.pair}</b>
+      <span><strong>${bundle}</strong> · ${tx.each} · ${tx.compact}</span><small>${tx.ownShort}</small>
+      <button type="button" id="ltj-pair">${tx.both}${icon('plus')}</button></div>
+    </div>`:`<a class="lai-suggestion" href="${link('forest,tianmen')}">${symbol('sparkle')}<span><b>${tx.pair} · ${bundle}</b><small>${tx.per}</small></span>${symbol('right')}</a>`;
+  const entry=`<section class="lu-entry" aria-labelledby="lu-title">
+    ${pair(false)}<div class="lu-top"><h2 id="lu-title">${app.labels.overview}</h2>
+      <a href="${link()}">${tx.see} ${icon('arrow')}</a>${app.view}</div>
+    ${perks}<p class="lu-rate">${tx.per}</p>${cards(false)}</section>`;
+  transform(prefix+'index.html',s=>{
+    const from=s.indexOf('<section class="lt-opening"'),end=s.indexOf('<section class="ed-shell wl-home-top"');
+    if(from<0||end<=from)throw Error('Missing home feature for '+lang);
+    // Retain the original film, playback controls and deep links in the stories section.
+    const film=s.slice(from,end).replace(/<h1 id="cloud-title">([^<]+)<\/h1>/,'<h2 id="cloud-title">$1</h2>')
+      .replace('loading="eager" fetchpriority="high"','loading="lazy"');
+    return insert(style(s.slice(0,from)+app.hero+entry+s.slice(end)),'<!-- local-films:start -->',film);
+  });
+  transform(prefix+'services.html',s=>insert(style(s),'<section class="calm-service-grid"',app.filter)
+    .replace(/(<a class="calm-service-option" href="[^"]*day-tours\.html)">\s*<h2>[^<]+<\/h2>/,`$1#two-days"><h2>${tx.legacy}</h2>`)
+    .replace(/(<section class="calm-service-grid"[^>]*>)/,`$1<a class="calm-service-option lai-shared" href="${link()}"><h2>${tx.joined}</h2><p>${tx.flexibleDays}</p><span class="calm-option-action">${app.labels.start} →</span></a>`)
+    .replace(/(<section class="calm-service-grid"[\s\S]*?<\/section>)/,`$1${entry}`));
   for(const t of lines){
     const file=prefix+(prefix?'tours/':'day-')+t.id+'.html';
     transform(file,s=>insert(style(s),'<section class="jd-detail-intro">',`<aside class="lu-alt"><a href="${link(t.id)}">${pic(t)}<span><b>${tx.joined} · ${money(t.base)}</b><small>${tx.per}</small><small>${tx.notice}</small></span>${icon('arrow')}</a></aside>`));
@@ -155,8 +171,8 @@ for(const [i,lang] of locales.entries()){
       <button type="button" id="ltj-private" aria-controls="ltj-private-panel" aria-pressed="false">${tx.exclusive}</button></div></div>
       <noscript>${lines.map(t=>`<p>${t.name} · ${money(t.base)} / ${tx.solo} ${money(t.base+t.extra)} · ${tx.deadline}${t.lead}${tx.lead}<br>${t.meet}<br>${t.route}<br>${t.fees}</p>`).join('')}<p>${tx.condition}</p>${chat}${tx.chat}</a></noscript>
       <div id="ltj-app" hidden>
-        ${perks}<div class="lu-top lu-copy"><h2>${tx.flexibleDays}</h2><span>${tx.per}</span></div>
-        ${cards(true)}${pair(true)}
+        ${pair(true)}${perks}<div class="lu-top lu-copy"><div><h2>${tx.flexibleDays}</h2><span>${tx.per}</span></div>${app.view}</div>
+        ${cards(true)}
         <div class="lu-strip">${icon('map')}${tx.fixed}</div>
         <form id="ltj-form" hidden novalidate>
           <div class="ltj-settings">
@@ -205,15 +221,8 @@ fs.copyFileSync(path.join(repo,'redesign/public/assets/admin-join-2027.mjs'),pat
 transform('admin.html',s=>s.replace(/<script type="module" src="\/assets\/admin-route\.mjs[^"]*"/,'<script data-ltc-join-release type="module" src="/assets/admin-route.mjs?v=join-2027b"'));
 
 
-// Visitor layer 1.3 inherits the PWA's palette at build time. Never alter the
-// account, operator, Care or application shells and their release assets.
-const appStyles=fs.readFileSync(path.join(repo,'app/app.css'),'utf8');
-const palette=['forest','ink','muted','paper','line','orange','soft','curve'].map(key=>{
-  const value=appStyles.match(new RegExp('--'+key+':([^;}]+)'))?.[1];
-  if(!value)throw Error('Missing App colour or motion token '+key);
-  return '--lu-'+key+':'+value;
-}).join(';');
-const theme=stage('lotucha.css',Buffer.from(':root{'+palette+'}\n'+fs.readFileSync(asset('lotucha.css'),'utf8')));
+// LOTUCHA AI 1.4 · Keep the separate traveler PWA, Care and account shells intact.
+const theme=stage('lotucha.css'),controls=stage('public-ui.mjs'),mark=stage('mark.svg');
 for(const name of JSON.parse(fs.readFileSync(path.join(repo,'public-release-manifest.json'),'utf8'))){
   if(!name.endsWith('.html')||/^(?:zh\/|en\/)?(?:admin|app\/|care\/|account|inquiry-status|privacy|lotucha\/|auth|support)/.test(name))continue;
   const file=path.join(site,name);
@@ -222,13 +231,13 @@ for(const name of JSON.parse(fs.readFileSync(path.join(repo,'public-release-mani
   if(!/<body[^>]*\bltc-wanderlog\b/.test(source)||!source.includes('data-journey-design')||source.includes('data-lotu-app'))continue;
   const locale=locales.indexOf(name.split('/')[0]);
   const i=locale===-1?0:locale;
-  const page=insert(source,'</head>',`<link rel="stylesheet" data-lotu-app="1.3.0" href="${theme}">`)
+  const page=insert(source,'</head>',`<link rel="stylesheet" data-lotu-app="1.4.0" href="${theme}">`)
     .replace(/(<div class="lt-nav-quick"[^>]*>\s*)<a href="([^"]*day-tours\.html)">[^<]*<\/a>/g,
       `$1<a href="$2#join-2027">${copy.joined[i]}</a><a href="$2#two-days">${copy.legacy[i]}</a>`)
     .replace(/(<h2 id="wl-home-title">)[^<]+/,`$1${copy.hotelTrips[i]}`)
     .replace(/(<div class="lt-duo"[^>]*>\s*<strong>)[^<]+/g,`$1${copy.legacy[i]}`)
     .replace(/(<a data-pair-link [^>]+>)[^<]+/g,`$1${copy.legacy[i]} →`);
-  fs.writeFileSync(file,page);
+  fs.writeFileSync(file,identity(i).wrap(page,name,controls,mark));
 }
 // Refresh only the existing operator module chain after adding optional revisit slots.
 for(const [name,before,after] of [['admin-route.mjs','admin.js?v=join-2027a','admin.js?v=join-2027b'],['admin.js','admin-join-2027.mjs?v=1','admin-join-2027.mjs?v=2']]){

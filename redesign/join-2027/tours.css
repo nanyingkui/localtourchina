@@ -108,9 +108,9 @@ body.ltc-wanderlog .ed-home .lu-entry{width:calc(100% - 40px)}
 body.ltc-wanderlog .lu-entry h2,#join-2027 h1{color:var(--lu-ink)!important;text-align:left;font-size:clamp(26px,3vw,36px)!important;letter-spacing:-.036em!important;line-height:1.24!important;margin:4px 0!important;font-weight:750}
 body.ltc-wanderlog .lu-entry .lu-top a,#join-2027 a.lu-light,.lu-alt>a{font-size:15px;color:var(--lu-forest);font-weight:650;text-decoration:none;min-height:44px}
 .lu-kicker{color:var(--lu-forest);font-size:14px;font-weight:700;letter-spacing:.045em}
-#join-2027 .lu-tabs{display:flex;background:var(--lu-soft);padding:4px;border-radius:999px;gap:4px}
-#join-2027 .lu-tabs button{background:transparent;border:0;flex:1 1 50%;border-radius:999px;padding:8px 20px;font-weight:650;font-size:16px;white-space:nowrap;min-height:46px;color:var(--lu-forest)}
-#join-2027 .lu-tabs button[aria-pressed=true]{background:var(--lu-forest);color:white;box-shadow:0 3px 7px rgb(23 55 37 / 15%)}
+#join-2027 .lu-tabs{display:flex;background:var(--lu-track);padding:4px;border-radius:999px;gap:4px}
+#join-2027 .lu-tabs button{background:transparent;border:0;flex:1 1 50%;border-radius:999px;padding:8px 20px;font-weight:650;font-size:16px;white-space:nowrap;min-height:44px;color:var(--lu-ink)}
+#join-2027 .lu-tabs button[aria-pressed=true]{background:white;color:var(--lu-ink);box-shadow:0 1px 3px rgb(8 38 32 / 10%)}
 #ltj-private-panel[hidden]{display:none!important}
 #ltj-private-panel{grid-column:1/-1}
 .lu-private-label{font-weight:600;color:var(--lu-forest)}
@@ -126,33 +126,31 @@ body.ltc-wanderlog .lu-entry .lu-rate{margin-bottom:12px!important}
 body.ltc-wanderlog .lu-entry a.lu-card,#join-2027 button.lu-card{
  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;min-width:0;white-space:normal;line-height:1.38;text-align:left;gap:0;
  background:white;color:var(--lu-ink);border:0;box-shadow:var(--lu-depth);border-radius:22px;overflow:hidden;position:relative;
- padding:0;font-size:16px;font-weight:400;text-decoration:none;isolation:isolate;transition:transform .24s var(--lu-curve),box-shadow .24s var(--lu-curve)
+ padding:6px;font-size:16px;font-weight:400;text-decoration:none;isolation:isolate;transition:transform .24s var(--lu-curve),box-shadow .24s var(--lu-curve)
 }
-.lu-card .lu-photo{display:block;width:100%;position:relative;isolation:isolate;aspect-ratio:1.61;background:var(--lu-soft);overflow:hidden}
-body.ltc-wanderlog .lu-card .lu-photo img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .5s var(--lu-curve);border-radius:0}
+.lu-card .lu-photo{display:block;width:100%;position:relative;isolation:isolate;aspect-ratio:1.61;border-radius:16px;background:var(--lu-soft);overflow:hidden}
+body.ltc-wanderlog .lu-card .lu-photo img{position:absolute;left:0;top:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .5s var(--lu-curve);border-radius:0}
 .lu-card .lu-duration,.lu-card .lu-mark{display:inline-flex;position:absolute;align-items:center;justify-content:center;border-radius:99px;font-weight:650}
 .lu-card .lu-duration{gap:4px;left:10px;bottom:10px;background:rgb(15 36 26 / 79%);color:white;padding:4px 9px;font-size:13px}
 .lu-duration .lu-icon{width:15px;height:15px}
 .lu-card .lu-mark{width:34px;height:34px;top:12px;right:12px;background:white;color:var(--lu-forest);box-shadow:0 2px 8px rgb(0 0 0 / 10%);transition:background-color .18s var(--lu-curve)}
 .lu-card .lu-check,.lu-card[aria-pressed=true] .lu-plus{display:none}
-.lu-card .lu-text{display:flex;flex-direction:column;align-items:flex-start;padding:16px;flex:1}
+.lu-card .lu-text{display:flex;flex-direction:column;align-items:flex-start;padding:14px 11px;flex:1}
 .lu-card b{font-size:clamp(17px,1.5vw,20px);letter-spacing:-.03em;line-height:1.3}
-.lu-card .lu-tag,.lu-pair div:first-child span{background:var(--lu-sun);color:var(--lu-warm);border-radius:9px;padding:3px 8px;font-size:13px;font-weight:700}
-.lu-card .lu-tag{position:absolute;top:12px;left:12px}
+.lu-card .lu-tag{background:var(--lu-lime);color:var(--lu-ink);border-radius:30px;padding:3px 8px;font-size:13px;font-weight:700}
+.lu-card .lu-tag{position:absolute;top:16px;left:16px}
 .lu-hook{font-size:14px;color:var(--lu-muted);margin:5px 0 14px}
-.lu-card strong,.lu-pair strong{font-size:clamp(19px,1.85vw,23px);color:var(--lu-forest);margin-top:auto;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
-#join-2027 button.lu-card[aria-pressed=true]{background:var(--lu-soft);box-shadow:0 0 0 2px var(--lu-forest),var(--lu-depth)}
+.lu-card strong{font-size:clamp(19px,1.85vw,23px);color:var(--lu-forest);margin-top:auto;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+#join-2027 button.lu-card[aria-pressed=true]{background:white;box-shadow:0 0 0 2px var(--lu-forest),var(--lu-depth)}
 .lu-card[aria-pressed=true] .lu-check{display:inline-block}
-.lu-card[aria-pressed=true] .lu-mark{background:var(--lu-forest);color:white;outline:2px solid white}
-.lu-pair,.lu-alt>a{display:flex;background:white;padding:16px 22px;border:1px solid var(--lu-line);border-radius:22px;margin:16px 0 0;box-shadow:var(--lu-depth)}
-.lu-pair div:first-child{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;flex:1}
-.lu-pair div:first-child b{font-size:18px;letter-spacing:-.02em}
-.lu-pair small,.lu-alt small,#join-2027 .lu-pair small{display:block;font-size:13px;color:var(--lu-muted);font-weight:500}
+.lu-card[aria-pressed=true] .lu-mark{background:var(--lu-lime);color:var(--lu-ink);outline:2px solid white}
+.lu-alt>a{display:flex;background:white;padding:16px 22px;border:1px solid var(--lu-line);border-radius:22px;margin:16px 0 0;box-shadow:var(--lu-depth)}
+.lu-alt small{display:block;font-size:13px;color:var(--lu-muted);font-weight:500}
 .lu-alt>a{width:fit-content;margin:12px 0;padding:10px;gap:14px}
 .lu-alt img{width:74px;height:74px;border-radius:16px;object-fit:cover}
 .lu-alt .lu-arrow{margin-left:auto}
-body.ltc-wanderlog .lu-entry .lu-pair a,#join-2027 #ltj-pair,#join-2027 #ltj-next,#join-2027 #ltj-copy{
- display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:0;border-radius:999px;padding:10px 18px;background:var(--lu-forest);color:white;text-decoration:none;line-height:1.35;font-size:16px;font-weight:700
+#join-2027 #ltj-next,#join-2027 #ltj-copy{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:0;border-radius:999px;padding:10px 18px;background:var(--lu-lime);color:var(--lu-ink);text-decoration:none;line-height:1.35;font-size:16px;font-weight:700
 }
 #join-2027 .lu-day,#join-2027 .lu-box{background:white;border-radius:22px;border:1px solid var(--lu-line);padding:clamp(16px,2.2vw,24px);box-shadow:var(--lu-depth);scroll-margin-top:112px}
 #join-2027 .lu-day{margin-bottom:16px}
@@ -192,7 +190,7 @@ body.ltc-wanderlog .lu-entry .lu-pair a,#join-2027 #ltj-pair,#join-2027 #ltj-nex
 #join-2027 .lu-item>button{padding:0;background:transparent;text-align:left;border:0;font-size:16px;font-weight:700;color:var(--lu-forest)}
 #join-2027 .lu-item summary{font-size:14px}
 #join-2027 .lu-item small{margin-bottom:6px}
-#join-2027 .lu-extra,#join-2027 .lu-warning,#join-2027 #ltj-extra{color:var(--lu-warm);background:var(--lu-sun);padding:9px 12px;border-radius:12px;margin-top:8px}
+#join-2027 .lu-extra,#join-2027 .lu-warning,#join-2027 #ltj-extra{color:var(--lu-forest);background:var(--lu-tint);padding:9px 12px;border-radius:12px;margin-top:8px}
 #join-2027 .lu-warning button{display:block;font-weight:650;padding-inline:10px;margin:6px 0;background:white;color:var(--lu-forest)}
 #join-2027 #ltj-extra small{color:inherit}
 #join-2027 .ltj-chat{border-radius:99px;text-decoration:none}
@@ -202,18 +200,15 @@ body.ltc-wanderlog .lu-entry .lu-pair a,#join-2027 #ltj-pair,#join-2027 #ltj-nex
 #join-2027 .lu-toast button{color:white;background:none;border:0;text-decoration:underline}
 #join-2027 #ltj-dock{display:none}
 #join-2027 .ltj-pass,#ltj-stand .ltj-pass{background:white}
-#join-2027 [data-key=all].ltj-pass,#ltj-stand [data-key=all].ltj-pass{background:linear-gradient(105deg,var(--lu-sun),#fffaf5);border-color:#e3b48d}
-#join-2027 .ltj-pass .ltj-badge,#ltj-stand .ltj-badge{color:var(--lu-warm);background:white;border:1px solid #e3b48d}
+#join-2027 [data-key=all].ltj-pass,#ltj-stand [data-key=all].ltj-pass{background:linear-gradient(105deg,var(--lu-tint),#f7ffe7);border-color:#9ac75f}
+#join-2027 .ltj-pass .ltj-badge,#ltj-stand .ltj-badge{color:var(--lu-forest);background:white;border:1px solid #9ac75f}
 #join-2027 .ltj-pass.ltj-on,#ltj-stand button.ltj-pass[aria-pressed=true]{border-color:var(--lu-forest);background:var(--lu-soft);box-shadow:inset 0 0 0 1px var(--lu-forest)}
 @media(max-width:870px){
  .lu-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
  .lu-top{gap:8px}
- .lu-pair{display:grid;grid-template-columns:1fr auto;gap:8px 14px;padding:16px}
- .lu-pair div:first-child{grid-column:1/-1}
- .lu-pair small,#join-2027 .lu-pair small{max-width:240px}
  #join-2027 #ltj-form{display:block;padding-bottom:10px}
  #join-2027 #ltj-bill{position:static;max-height:none;overflow:visible}
- #join-2027 #ltj-dock{position:fixed;display:flex;justify-content:space-between;gap:12px;align-items:center;z-index:60;bottom:calc(10px + env(safe-area-inset-bottom));width:min(94vw,530px);left:50%;transform:translateX(-50%);border:1px solid var(--lu-line);background:white;border-radius:24px;box-shadow:0 5px 32px rgb(20 46 29 / 20%);padding:10px 12px 10px 17px}
+ #join-2027 #ltj-dock{position:fixed;display:flex;justify-content:space-between;gap:12px;align-items:center;z-index:60;bottom:calc(10px + env(safe-area-inset-bottom));width:min(94vw,530px);left:50%;transform:translateX(-50%);border:1px solid var(--lu-line);background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-radius:36px;box-shadow:0 7px 24px rgb(6 61 47 / 12%);padding:10px 12px 10px 17px}
  #join-2027 #ltj-running{display:block;line-height:1.16;font-size:21px;color:var(--lu-forest)}
  #join-2027 .lu-rules{padding-bottom:90px}
  #join-2027 input,#join-2027 button,#join-2027 summary{scroll-margin-block:95px}
@@ -230,15 +225,12 @@ body.ltc-wanderlog .lu-entry .lu-pair a,#join-2027 #ltj-pair,#join-2027 #ltj-nex
  body.ltc-wanderlog .lu-entry a.lu-card,#join-2027 button.lu-card{border-radius:18px}
  .lu-card .lu-duration{left:8px;bottom:7px;padding:3px 7px;font-size:12px}
  .lu-card .lu-mark{width:29px;height:29px;right:8px;top:8px}
- .lu-card .lu-tag{font-size:12px;top:8px;left:8px}
+ .lu-card .lu-tag{font-size:12px;top:14px;left:14px}
  .lu-card .lu-text{padding:11px 12px 13px}
  .lu-card .lu-hook{font-size:13px;margin:4px 0 9px}
  .lu-card b{font-size:16px}
  .lu-card strong{font-size:18px}
- .lu-pair div:first-child b{font-size:16px}
- body.ltc-wanderlog .lu-entry .lu-pair a,#join-2027 #ltj-pair,#join-2027 #ltj-next{font-size:15px;padding:9px 14px}
- .lu-pair{padding:13px}
- .lu-pair small,#join-2027 .lu-pair small{font-size:12px;max-width:145px}
+ #join-2027 #ltj-next{font-size:15px;padding:9px 14px}
  #join-2027 .lu-day-title img{width:48px;height:48px}
  #join-2027 .lu-day-title h3{font-size:18px}
  #join-2027 .lu-day-title{gap:8px}
@@ -251,14 +243,10 @@ body.ltc-wanderlog .lu-entry .lu-pair a,#join-2027 #ltj-pair,#join-2027 #ltj-nex
  #join-2027 .ltj-pass-main,#ltj-stand .ltj-pass-main{grid-template-columns:18px 1fr}
  #join-2027 .ltj-pass-main strong,#ltj-stand .ltj-pass-main strong{grid-column:2}
  #join-2027 .ltj-pass-main strong:empty,#ltj-stand .ltj-pass-main strong:empty{display:none}
- .lu-pair .lu-icon{display:none}
  .lu-card .lu-text{padding:10px}
  .lu-perks{gap:4px 9px}
 }
 @media(max-width:360px){
- .lu-pair{grid-template-columns:1fr}
- .lu-pair small,#join-2027 .lu-pair small{max-width:none}
- .lu-entry .lu-pair>a,#join-2027 #ltj-pair{width:100%}
  .lu-card .lu-hook{display:none}
  .lu-card strong{padding-top:6px}
  .lu-perks svg{display:none}
@@ -295,4 +283,45 @@ body.ltc-wanderlog .lu-entry .lu-pair a,#join-2027 #ltj-pair,#join-2027 #ltj-nex
 @media(prefers-reduced-motion:no-preference){
  #join-2027 .ltj-pass.ltj-on .lu-feature img,#ltj-stand button[aria-pressed=true] .lu-feature img{transform:scale(1.06)}
  .lu-feature img{transition:transform .38s var(--lu-curve)}
+}
+
+/* Compact comparison is opt-in. Switching presentation preserves day and pass choices. */
+.lai-public button.lai-view{display:none}
+#join-2027 #ltj-app{padding-top:16px}
+#join-2027 .lai-duo-copy>span{color:white;line-height:1.3;font-size:15px}
+#join-2027 .lai-duo-copy strong{color:var(--lu-lime);font-size:clamp(18px,2vw,24px);letter-spacing:-.02em}
+#join-2027 .lai-duo-copy small{font-size:14px;color:#e6f6ef;font-weight:550}
+#join-2027 .lu-tabs button{transition:background .18s var(--lu-curve),box-shadow .18s var(--lu-curve)}
+#join-2027 .lu-copy>div,.lu-entry .lu-top h2{flex:1}
+@supports not (aspect-ratio:1){
+ .lu-card .lu-photo:before{content:"";display:block;padding-top:62%}
+}
+@media(max-width:760px){
+ .lai-public .lu-top button.lai-view:not([hidden]),#join-2027 .lu-top button.lai-view:not([hidden]){
+  display:grid;place-items:center;flex:0 0 44px;min-width:44px;height:44px;padding:0;margin:0;cursor:pointer;
+  border:0;background:white;border-radius:50%;box-shadow:none;color:var(--lu-ink)
+ }
+ .lai-public .lai-view[aria-pressed=true] svg:first-child,.lai-public .lai-view[aria-pressed=false] svg:last-child{display:none}
+ body.ltc-wanderlog .lu-entry .lu-top h2,#join-2027 h1{font-size:clamp(20px,5.6vw,25px)!important}
+ #join-2027 .lu-kicker{font-size:13px}
+ #join-2027 .lai-duo-copy>span{font-size:14px}
+ #join-2027 .lai-duo-copy small{font-size:13px}
+ .lu-cards:not(.lai-compact){grid-template-columns:minmax(0,1fr);gap:16px}
+ .lu-cards:not(.lai-compact) .lu-photo{aspect-ratio:2.54}
+ .lu-cards:not(.lai-compact) .lu-photo:before{padding-top:39.37%}
+ .lu-cards:not(.lai-compact) .lu-mark{height:34px;width:34px}
+ .lu-cards:not(.lai-compact) .lu-text{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:13px 10px}
+ .lu-cards:not(.lai-compact) .lu-text b{font-size:18px}
+ .lu-cards:not(.lai-compact) .lu-hook{display:block;margin:0;color:var(--lu-muted);line-height:1.4;font-size:14px}
+ .lu-cards:not(.lai-compact) strong{grid-column:2;grid-row:1/3;margin:0;padding:0;align-self:center;font-size:19px}
+ .lu-cards.lai-compact .lu-text{padding:10px 6px}
+ .lu-cards.lai-compact .lu-tag{left:10px;top:12px;font-size:11px}
+ .lu-cards.lai-compact .lu-hook{font-size:13px}
+ .lu-cards.lai-compact .lu-mark{width:28px;height:28px;right:6px;top:6px}
+ .lu-cards.lai-compact .lu-photo{border-radius:13px}
+}
+@media(max-width:365px){
+ .lu-cards:not(.lai-compact) .lu-text b,.lu-cards:not(.lai-compact) strong{font-size:16px}
+ .lu-cards.lai-compact .lu-mark{width:24px;height:24px;right:3px;top:5px}
+ .lu-cards.lai-compact .lu-tag{padding:3px 6px}
 }
