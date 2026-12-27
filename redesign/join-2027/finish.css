@@ -260,3 +260,16 @@ html[data-lai-site] body footer.brand-footer .brand-footer-top p{color:var(--lu-
 html[data-lai-site][lang=en] body footer.brand-footer:has(>div:not([class])>a):has(~.calm-global-footer)>.nb-resource-links{
  display:none!important
 }
+
+/* The older mobile button expands to full width before its flex parent switches layout. */
+html[data-lai-site] body.ltc-wanderlog .ed-home .lt-care-short>div{min-width:0;overflow-wrap:anywhere}
+html[data-lai-site] body.ltc-wanderlog .ed-home .lt-care-short .hm-care-button{
+ box-sizing:border-box;max-width:100%;width:auto;white-space:normal;
+ background:var(--lu-action)!important;color:white!important;border-radius:var(--lt-radius-control)!important
+}
+@media(max-width:767px){
+ html[data-lai-site] body.ltc-wanderlog .ed-home .lt-care-short{
+  flex-direction:column;align-items:stretch;gap:12px
+ }
+ html[data-lai-site] body.ltc-wanderlog .ed-home .lt-care-short .hm-care-button{width:100%;justify-content:center}
+}
