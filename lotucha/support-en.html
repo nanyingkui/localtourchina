@@ -22,49 +22,98 @@ nav a{display:flex;align-items:center;min-height:2.8rem;line-height:1.45;padding
 aside{font-size:.95rem;border-inline-start:3px solid #915b08;background:#fff5db;padding:.6rem 1rem}
 footer{border-top:1px solid var(--line);font-size:.9rem;color:#405955}
 @media print{header a,nav,footer a{display:none}section{padding:.3em 0}h2{break-after:avoid}a{color:inherit}}
+
+main{margin:1.8rem 0 2.4rem}
+nav{display:flex;flex-wrap:wrap;gap:0 1.3rem;padding:.45rem 0 0}
+nav a{min-height:2.8rem}
+.intro{font-size:1rem;color:#395a53}
+section{padding:0;margin:2rem 0 0;border:0}
+h2{font-size:1.35rem;margin:.7rem 0;line-height:1.45}
+details{border-block-start:1px solid var(--line)}
+section details:last-child{border-block-end:1px solid var(--line)}
+summary{cursor:pointer;display:flex;gap:1rem;align-items:center;justify-content:space-between;min-height:3.25rem;padding:.3rem 0;line-height:1.45;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";border:solid var(--accent);border-width:0 2px 2px 0;width:.48rem;height:.48rem;flex:none;transform:rotate(45deg);margin:0 .45rem .24rem}
+details[open] summary:after{transform:rotate(225deg);margin-top:.45rem}
+summary:focus-visible{outline:3px solid #125ab1;outline-offset:.16rem}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{font-size:1rem;margin:0 0 1rem;max-width:67ch}
+section,details{scroll-margin-top:1.2rem}
+details:target summary{background:#e6f3ec}
+.note{border-inline-start:3px solid var(--accent);padding:.25rem .9rem;background:#eaf4ee;font-size:1rem}
+.note p{margin:.6rem 0}
+.contact{font-size:1rem}
+@media (min-width:42rem){details p{padding-inline-end:1.5rem}}
+@media print{summary:after{display:none}details{break-inside:avoid}details::details-content{display:block;content-visibility:visible}}
 </style>
 </head>
 <body id="top">
 <header><b>Local Tour China</b><a lang="ko" hreflang="ko" href="support-ko.html">한국어</a></header>
 <main>
-
 <h1>Local Tour China support</h1>
-<p>Email <a href="mailto:nanyingkui@gmail.com">nanyingkui@gmail.com</a> to report a problem, ask a question or suggest a feature.</p>
-<p>Tell us your device model, iOS or iPadOS version and which screen you were on and what went wrong. Before attaching a screenshot, hide passport details, booking references, payment information, hotel addresses and other people’s faces. Never send passwords or verification codes.</p>
-<nav aria-label="Contents"><a href="#trips">I can’t find a trip</a><a href="#hotels">Several hotels have the same name</a><a href="#offline">How do I show a driver my hotel address offline?</a><a href="#language">How do I change the language of place names?</a><a href="#directions">How do I check travel time or get a ride?</a><a href="#permissions">How do I clear searches or change location access?</a><a href="#report">How do I report content or block someone?</a><a href="#delete">How do I delete my account?</a></nav>
-<section id="trips"><h2>I can’t find a trip</h2>
+<nav aria-label="Help topics"><a href="#billing">Billing</a><a href="#account">Account</a><a href="#travel">Travel</a><a href="#contact">Contact</a></nav>
+<div class="note"><p>Save your trip before leaving South Korea. You can’t generate new AI plans or restore purchases abroad. <strong>Monthly renewal continues abroad until you cancel.</strong></p></div>
+<section id="billing"><h2>AI plans and subscriptions</h2>
+<p class="intro">This section applies to versions with online AI for the South Korean App Store. Manual planning and maps are free.</p>
+<details id="trial"><summary>Will I be charged after 2 free plans?</summary>
+<p>No. Members aged 14 or older get 2 complete plans without subscribing. A complete itinerary counts once, even for a multi-day trip. Failed or incomplete results do not count. Generating another completed plan with a new request uses another plan.</p>
+<p>After both free plans, you can choose <strong>LOTUCHA AI Monthly</strong> in the South Korean App Store. It costs ₩6,900 per month for 10 plans per billing period. Unused plans do not roll over. Apple charges your Apple Account when you confirm and renews the subscription automatically each month until canceled.</p>
+</details>
+<details id="abroad"><summary>Can I make a new AI plan in China?</summary>
+<p>You can view and edit saved trips and use maps for free in China and elsewhere abroad. New map searches and directions depend on internet access and local coverage. Online AI planning and purchase restoration require an internet connection in South Korea.</p>
+</details>
+<details id="restore"><summary>I paid but can’t generate a plan</summary>
+<p>In South Korea, check your connection and sign in with the same Local Tour China membership and Apple Account used for the purchase. Choose <strong>Manage or restore subscription → Restore purchases</strong>. If the purchase still doesn’t appear, <a href="#contact">contact support</a> before paying again. Restoring does not reset your usage.</p>
+<p>AI sharing requires separate permission. Check the information to be shared with OpenAI, then decide whether to allow it. You can change each choice in <strong>AI sharing permissions</strong>. Booking images are read on this device. Booking details saved to your account sync online.</p>
+<p>Deleted your Local Tour China account while subscribed? Unused plans do not transfer automatically to a new account. Contact support before paying again. You can also stop renewal using <strong>Manage Apple subscription</strong> on the account deletion screen.</p>
+</details>
+<details id="cancel"><summary>How do I cancel or request a refund?</summary>
+<p>Use <strong>Manage with Apple</strong>, or open <strong>Settings → your name → Subscriptions</strong>, select the subscription and tap <strong>Cancel Subscription</strong>. You can manage it with Apple while abroad. Deleting your account, uninstalling or withdrawing AI permission does not cancel the subscription. Canceling alone leaves your Local Tour China account intact. Request refunds through Apple at <a href="https://reportaproblem.apple.com/">reportaproblem.apple.com</a>.</p>
+</details>
+</section>
+<section id="account"><h2>Account and Community</h2>
+<details id="trips"><summary>I can’t find a trip</summary>
 <p>You must be 14 or older to sign in, sync trips or use the Community. At the age prompt, choose <strong>Continue as a guest</strong> to plan on this device. If you are already signed in, confirming that you are 14 or older resumes sync.</p>
 <p>Check your travel dates and the account you used. Trips you created as a guest appear in your account only after you import them. Check again while connected to the internet and signed in to the same account. Contact us before uninstalling the app, as you may lose trips stored only on your device.</p>
-</section>
-<section id="hotels"><h2>Several hotels have the same name</h2>
-<p>Compare the <strong>city, branch name and street address</strong> on the map with your booking. If the addresses differ, choose the correct branch before starting directions.</p>
-</section>
-<section id="offline"><h2>How do I show a driver my hotel address offline?</h2>
-<p>Edit your hotel booking and enter the Chinese address from your confirmation in the <strong>Chinese address</strong> field. Save it, then open your hotel card and tap <strong>Show in Chinese</strong> to check the branch and address before you leave. If the button is missing, check the saved address.</p>
-<p>Choosing a place on the map alone may leave you without an address offline. You need internet access for new searches and directions.</p>
-</section>
-<section id="language"><h2>How do I change the language of place names?</h2>
-<p>On the home screen, tap your profile picture. Open <strong>Personal → Preferences → Languages &amp; places</strong> and choose <strong>Use only the app language</strong>. To see two languages, choose <strong>Place names</strong> and <strong>Second language</strong> separately. <strong>Map labels</strong> applies to pins provided by the app. Some places may be unavailable in the language you select. Apple Maps controls street names and background labels.</p>
-</section>
-<section id="directions"><h2>How do I check travel time or get a ride?</h2>
-<p>Open a place on the map and choose <strong>From &amp; travel time</strong>. Select a saved stop or the map center as your starting point. Choose a travel mode and tap <strong>Estimate travel time</strong>. If no route appears, try another travel mode.</p>
-<p>Directions open in Apple Maps. If you have saved a Chinese address, tap <strong>Copy &amp; open DiDi</strong> to copy the destination. Paste it into DiDi, then check the pickup, destination and fare before confirming the ride there.</p>
-</section>
-<section id="permissions"><h2>How do I clear searches or change location access?</h2>
-<p>Clear the text in the map search field and tap the empty field. Under <strong>Recent searches</strong>, tap × beside one item or choose <strong>Clear all</strong>. The list holds up to 12 terms on this device. Clearing it leaves the places in your trips intact.</p>
-<p>On your iPhone or iPad, go to <strong>Settings → Privacy &amp; Security → Location Services</strong> and select Local Tour China. You can still pick a city or place manually with location access turned off.</p>
-<p>App Store version 1.0 does not use online AI. Booking images are read on this device. Booking details saved to your account sync online. You can edit your trips manually.</p>
-</section>
-<section id="report"><h2>How do I report content or block someone?</h2>
-<p>Open <strong>Options</strong> on a Community post or comment, then choose <strong>Report</strong> or <strong>Block author</strong>. If you can’t report it in the app, email us with just enough information to locate the content. We handle Community reports within 24 hours of receipt.</p>
-</section>
-<section id="delete"><h2>How do I delete my account?</h2>
+</details>
+<details id="delete"><summary>How do I delete my account?</summary>
+<p><strong>Deleting your account does not cancel your Apple subscription. To stop future charges, cancel your subscription in Apple’s subscription settings.</strong></p>
 <p>Sign in and tap your profile picture on the home screen. Open <strong>Personal → Preferences</strong>. In the <strong>Privacy &amp; terms</strong> section, select <strong>Delete account</strong>. Verify your identity and tap <strong>Request deletion</strong>.</p>
 <p>You can withdraw the request on the same screen within 24 hours of acceptance. We process deletions within 7 days of your request. After signing out, open the same menu on the device that received the receipt. You can check completion for up to 30 days after the processing deadline. Check the result before uninstalling the app.</p>
 <p>If you used Apple to sign in and Local Tour China is still listed after deletion, open <strong>Settings → your name → Sign in with Apple</strong> on your iPhone. Select the app and follow the prompts to disconnect it.</p>
-<p>Signing out or uninstalling the app leaves your account in place. Deleting your account does not cancel existing reservations. If you can’t sign in, don’t see the deletion option or can’t submit your request, <a href="mailto:nanyingkui@gmail.com">email support</a>.</p>
+<p>Signing out or uninstalling the app leaves your account in place. Deleting your account does not cancel existing reservations. If you can’t sign in, don’t see the deletion option or can’t submit your request, email <a href="mailto:nanyingkui@gmail.com">nanyingkui@gmail.com</a>.</p>
+</details>
+<details id="report"><summary>How do I report content or block someone?</summary>
+<p>Open <strong>Options</strong> on a Community post or comment, then choose <strong>Report</strong> or <strong>Block author</strong>. If you can’t report it in the app, email us with just enough information to locate the content. We handle Community reports within 24 hours of receipt.</p>
+</details>
 </section>
-<p>For terms and the privacy policy, go to Personal → Preferences → Privacy & terms in the app.</p>
+<section id="travel"><h2>Travel and maps</h2>
+<details id="offline"><summary>How do I show a driver my hotel address offline?</summary>
+<p>Edit your hotel booking and enter the Chinese address from your confirmation in the <strong>Chinese address</strong> field. Save it, then open your hotel card and tap <strong>Show in Chinese</strong> to check the branch and address before you leave. If the button is missing, check the saved address.</p>
+<p>Choosing a place on the map alone may leave you without an address offline. You need internet access for new searches and directions.</p>
+</details>
+<details id="hotels"><summary>Several hotels have the same name</summary>
+<p>Compare the <strong>city, branch name and street address</strong> on the map with your booking. If the addresses differ, choose the correct branch before starting directions.</p>
+</details>
+<details id="directions"><summary>How do I check travel time or get a ride?</summary>
+<p>Open a place on the map and choose <strong>From &amp; travel time</strong>. Select a saved stop or the map center as your starting point. Choose a travel mode and tap <strong>Estimate travel time</strong>. If no route appears, try another travel mode.</p>
+<p>Directions open in Apple Maps. If you have saved a Chinese address, tap <strong>Copy &amp; open DiDi</strong> to copy the destination. Paste it into DiDi, then check the pickup, destination and fare before confirming the ride there.</p>
+</details>
+<details id="language"><summary>How do I change the language of place names?</summary>
+<p>On the home screen, tap your profile picture. Open <strong>Personal → Preferences → Languages &amp; places</strong> and choose <strong>Use only the app language</strong>. To see two languages, choose <strong>Place names</strong> and <strong>Second language</strong> separately. <strong>Map labels</strong> applies to pins provided by the app. Some places may be unavailable in the language you select. Apple Maps controls street names and background labels.</p>
+</details>
+<details id="permissions"><summary>How do I clear searches or change location access?</summary>
+<p>Clear the text in the map search field and tap the empty field. Under <strong>Recent searches</strong>, tap × beside one item or choose <strong>Clear all</strong>. The list holds up to 12 terms on this device. Clearing it leaves the places in your trips intact.</p>
+<p>On your iPhone or iPad, go to <strong>Settings → Privacy &amp; Security → Location Services</strong> and select Local Tour China. You can still pick a city or place manually with location access turned off.</p>
+<p>Your recent search list stays on this device. If you allow AI search suggestions, the search term can be sent to OpenAI. You can change your choice in <strong>AI sharing permissions</strong>.</p>
+</details>
+</section>
+<section id="contact"><h2>Email support</h2>
+<p>Email <a href="mailto:nanyingkui@gmail.com">nanyingkui@gmail.com</a> to report a problem, ask a question or suggest a feature.</p>
+<p>Tell us your device model, iOS or iPadOS version, the screen you were on and what went wrong. Before attaching a screenshot, hide passport details, booking references, payment information, hotel addresses and other people’s faces. Never send passwords or verification codes.</p>
+<p>For terms and the privacy policy, go to Personal → Preferences → Privacy &amp; terms in the app.</p>
+
+</section>
 </main>
 <footer><span>© 남영규 · 로컬투어차이나</span><a href="#top">Back to top ↑</a></footer>
 </body>
