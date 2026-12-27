@@ -21,12 +21,18 @@ function init(){
  const airports={ICN:t('인천','仁川'),GMP:t('김포','金浦'),PUS:t('부산','釜山'),CJJ:t('청주','清州'),TAE:t('대구','大邱'),CJU:t('제주','济州'),MWX:t('무안','务安'),YNY:t('양양','襄阳')};
  const destinations={DYG:t('장가계 공항','张家界机场'),CSX:t('창사 + 열차','长沙 + 高铁'),CKG:t('충칭 + 열차','重庆 + 高铁')};
  const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
- mount.append(el('p',t('Trip.com 조회 자료 · 갱신일 ','Trip.com查询资料 · 更新日期 ')+data.updatedDate+'. '+t('전체 항공편이나 실시간 좌석 목록은 아닙니다. 예약 전 시간·가격·수하물 조건을 다시 확인하세요.','并非完整航班或实时余票列表。预订前请核对时间、价格及行李条件。')));
- mount.append(el('p',t('항공편 편도 6시간 이내 · 항공 최대 1회 경유 · 장가계 최소 2박 3일 · 한국 귀국일까지 최대 6일. 시간은 각 공항 현지 기준입니다. 한국은 중국보다 1시간 빠릅니다. 창사·충칭 도착 항공편은 왕복 모두 무경유 직항만 포함합니다. 철도·지상 이동·숙박 시간은 별도입니다.','航空段单程6小时内 · 航空最多中转1次 · 张家界至少2晚3天 · 计至返回韩国当天最多6天。时间均为机场当地时间，韩国比中国快1小时。长沙、重庆方案仅收录往返均不经停直飞的航空段，铁路、地面接驳和过夜时间另计。')));
- const purchase=el('aside',null,'flight-purchase-note');purchase.append(el('strong',t('로투차는 항공권을 대리 판매하거나 발권하지 않습니다.','我们不做机票代理，不销售机票或提供出票服务。')),el('p',t('항공권은 여행자가 Trip.com에서 직접 조회·구매해 주세요. 항공권 결제·변경·환불은 구매처를 통해 진행합니다. 아래 일정 상담은 장가계 현지 여행 서비스에 관한 것입니다.','机票请自行在Trip.com查询和购买；机票支付、改签和退款请联系购买平台。下方行程咨询仅针对张家界当地旅行服务。')),el('p',t('구매 경로: Trip.com → 항공권 → 왕복 → 한국 출발 공항 → 도착 공항(DYG/CSX/CKG) → 가는 날·오는 날 → 인원 선택 → 검색. 귀국편 검색 날짜는 항공편이 중국에서 출발하는 날짜입니다. 서울(SEL)로 표시되면 인천·김포 중 실제 출발 공항을 확인하세요.','购买路径：Trip.com → 机票 → 往返 → 韩国出发机场 → 抵达机场（DYG/CSX/CKG）→ 去程日期、返程日期 → 乘客人数 → 搜索。返程搜索日期是从中国机场起飞的日期，转高铁方案需先返回长沙或重庆。如显示首尔(SEL)，请核对实际出发机场是仁川还是金浦。')));const tripHome=el('a',t('Trip.com 항공권 검색 열기 ↗','打开Trip.com机票搜索 ↗'),'flight-buy');tripHome.href='https://kr.trip.com/flights/';tripHome.target='_blank';tripHome.rel='noopener noreferrer';tripHome.dataset.journey='flight_to_tripcom';purchase.append(tripHome);mount.append(purchase);
+ const purchase=el('details',null,'flight-coverage');
+ purchase.append(el('summary',t('항공권 검색과 변경 방법','怎样查票和改签')));
+ purchase.append(el('p',t('Trip.com에서 왕복을 선택하고 도착지를 장가계(DYG)로 검색하세요. 서울(SEL) 출발은 인천과 김포 중 실제 공항을 확인하세요. 귀국일은 중국에서 출발하는 날짜로 고르세요.','在 Trip.com 选择往返，目的地填写张家界（DYG）。选择首尔（SEL）出发时，请核对仁川或金浦机场。返程日期按从中国起飞的当地日期填写。')));
+ purchase.append(el('p',t('수하물 조건을 확인한 뒤 직접 예매하세요. 결제·변경·환불은 구매처에서 처리합니다. 로투차 상담은 현지 여행 서비스에 한합니다.','请确认行李条件后自行购票。机票支付、改签和退款由购票平台办理，我们只提供当地旅行服务咨询。')));
+ if(!document.querySelector('.flight-overview')){
+  const link=el('a',t('Trip.com 항공편 찾기 ↗','前往 Trip.com 查航班 ↗'),'flight-buy');
+  link.href='https://kr.trip.com/flights/';link.target='_blank';link.rel='noopener noreferrer';link.dataset.journey='flight_to_tripcom';mount.append(link);
+ }
+ mount.append(purchase);
  const guide=el('details',null,'flight-transport-guide');guide.id='flight-transport-guide';guide.open=false;
  guide.append(el('summary',t('창사·충칭 → 장가계서역 열차 약 2–3시간 · 전체 교통 계획 보기','长沙、重庆→张家界西，高铁约2–3小时 · 展开整体交通计划')));
- guide.append(el('p',t('창사·충칭 항공편은 왕복 모두 무경유 직항만 조회·수록합니다. 철도 구간은 왕복 모두 별도 예약합니다. 아래는 계획용 예상 시간이며 11·12월 특정 열차의 운행·좌석을 확정한 정보가 아닙니다.','长沙、重庆航空段往返均限定不经停直飞，铁路去返程均需另订。以下是规划用预计时间，不代表11、12月某班列车已确认运行或有票。')));
+ guide.append(el('p',t('창사(CSX)나 충칭(CKG)에서 기차로 갈 때는 왕복 열차표를 따로 예약하세요. 아래 시간은 계획용 예시입니다. 여행 날짜에 맞춰 출발역과 열차 시간, 남은 좌석을 확인하세요.','到长沙（CSX）或重庆（CKG）转乘高铁时，往返火车票需另订。以下为规划参考，请按出行日期核对车站、班次和余票。')));
  const routes=[
   {code:'CSX',path:t('창사 황화공항(CSX) → 창사역(长沙站) → 장가계서역(张家界西) → 호텔','长沙黄花机场 CSX → 长沙站 → 张家界西站 → 酒店'),transfer:t('공항 → 창사역: 택시·차량 이동에 약 60–90분 배정','机场→长沙站：出租车/车辆接驳按约60–90分钟预留'),rail:t('창사역 ↔ 장가계서역: 직통 고속열차·동차 약 2–3시간','长沙站↔张家界西站：直达高铁/动车预计约2–3小时'),note:t('长沙站와 长沙南站는 다른 역입니다. 본 계획은 长沙站 출발이며, 표가 长沙南인 경우 공항 접속과 열차 시간을 다시 계산하세요.','长沙站和长沙南站是不同车站。本计划使用长沙站；如购买长沙南出发的车票，必须重新核对机场接驳与列车耗时。'),sources:[['长沙—张家界铁路参考','https://hunan.voc.com.cn/news/202506/29739552.html']]},
   {code:'CKG',path:t('충칭 장베이공항(CKG) → 충칭동역(重庆东) → 장가계서역(张家界西) → 호텔','重庆江北机场 CKG → 重庆东站 → 张家界西站 → 酒店'),transfer:t('공항 → 충칭동역: D620 공항버스 또는 차량, 대기·도보 포함 약 90–150분 배정','机场→重庆东站：D620机场快线或车辆，含候车、步行按约90–150分钟预留'),rail:t('충칭동역 ↔ 장가계서역: 직통 고속열차 약 2–3시간','重庆东站↔张家界西站：直达高铁预计约2–3小时'),note:t('重庆东·重庆北·重庆西는 서로 다른 역입니다. 다른 역의 출발 시간을 이 계획에 그대로 적용하지 마세요.','重庆东、重庆北、重庆西是不同车站，不能直接套用其他车站的发车时间。'),sources:[['重庆—张家界铁路参考','https://wap.cq.gov.cn/zwgk/zfxxgkml/zdlyxxgk/jt/jtzx/202506/t20250626_14750169.html'],['D620机场快线','https://cqrb.cn/contry/dy2/2025-06-30/2335393_pc.html']]}
@@ -34,11 +40,13 @@ function init(){
  const routeGrid=el('div',null,'flight-route-grid');
  for(const route of routes){const box=el('article',null,'flight-route');box.append(el('h3',destinations[route.code]),el('p',route.path),el('p',route.transfer),el('p',route.rail),el('p',route.note));for(const [label,url] of route.sources){const link=el('a',label+' ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';box.append(link);}routeGrid.append(box);}guide.append(routeGrid);
  guide.append(el('p',t('로투차 계획 여유: 입국·수하물 1.5–2시간, 철도역 도착은 열차 출발 45–60분 전, 장가계서역→호텔 30–60분. 교통·대기 여건에 따라 더 걸릴 수 있습니다. 항공사·철도사의 공식 최소 환승 시간은 아닙니다.','我们的规划预留：入境及取行李1.5–2小时，提前45–60分钟到达铁路站，张家界西站→酒店30–60分钟。拥堵及排队时需增加；这些不是承运人的官方最低衔接时间。')));
- guide.append(el('p',t('공항 도착→장가계 호텔까지, 연결이 원활할 때 창사 약 6–9시간 / 충칭 약 6–10시간을 계획하세요. 비행·출발 공항 수속·숙박 시간은 포함하지 않습니다. 아래 일정은 도착 도시에서 쉬고 다음 날 이동하는 방식입니다.','接驳顺畅时，从机场落地到张家界酒店按长沙约6–9小时、重庆约6–10小时规划，不含飞行、韩国机场出发手续及过夜时间。下方方案采用先在抵达城市休息、次日转高铁的安排。')));
+ guide.append(el('p',t('공항 도착→장가계 호텔까지, 연결이 원활할 때 창사 약 6–9시간 / 충칭 약 6–10시간을 계획하세요. 비행·출발 공항 수속·숙박 시간은 포함하지 않습니다. 늦게 도착하면 공항이 있는 도시에서 하룻밤 묵고 다음 날 이동하는 방법도 있습니다.','接驳顺畅时，从机场落地到张家界酒店按长沙约6–9小时、重庆约6–10小时规划，不含飞行、韩国机场出发手续及过夜时间。如抵达较晚，可以在抵达城市住一晚，次日再转高铁。')));
  guide.append(el('p',t('귀국 전날 장가계에서 출국 도시로 돌아와 공항 근처에서 쉬세요. 국제선은 출발 약 3시간 전 공항 도착을 계획하고 실제 항공사 마감 시간을 확인하세요. 새벽 출발편은 전날 밤 공항으로 이동합니다.','返程提前一天从张家界回到出境城市，在机场附近休息；国际航班按起飞前约3小时抵达机场规划，并核对航空公司实际截止时间。凌晨航班应在前一晚到机场。')));
  guide.append(el('p',t('열차표는 통상 출발일 포함 15일 전부터 판매됩니다. Trip.com → 기차표 또는 12306에서 정확한 출발역·张家界西·날짜를 확인하고 귀국 열차도 따로 예약하세요. 항공+철도는 별도 표이며 연결이 보장된 통합 항공권이 아닙니다.','火车票通常提前15天（含当天）发售。Trip.com → 火车票，或12306，选择准确出发站、张家界西及日期；返程另查另购。航空与铁路为分开购买的票，不是保障接续的联程机票。')));
  for(const [label,url] of [[t('12306 열차 조회 ↗','12306查询列车 ↗'),'https://www.12306.cn/'],[t('예매 기간 안내 ↗','预售期参考 ↗'),'https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202609/t20260915_4864621.html']]){const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';guide.append(a);}mount.append(guide);
- const coverage=el('details',null,'flight-coverage');coverage.append(el('summary',t('조회 범위와 자료 기준','查询范围与数据口径')));
+ const coverage=el('details',null,'flight-coverage');coverage.append(el('summary',t('항공편 자료의 조회 날짜와 범위','航班样本的查询日期与范围')));
+ coverage.append(el('p',t('Trip.com 조회일 ','Trip.com 查询日期 ')+data.updatedDate+'. '+t('전체 항공편이나 실시간 좌석 목록은 아닙니다. 예약 전 시간·가격·수하물 조건을 다시 확인하세요.','并非完整航班或实时余票列表。预订前请核对时间、价格及行李条件。')));
+ coverage.append(el('p',t('항공편 편도 6시간 이내 · 항공 최대 1회 경유 · 장가계 최소 2박 3일 · 한국 귀국일까지 최대 6일. 시간은 각 공항 현지 기준입니다. 한국은 중국보다 1시간 빠릅니다. 창사·충칭 도착 항공편은 왕복 모두 무경유 직항만 포함합니다. 철도·지상 이동·숙박 시간은 별도입니다.','航空段单程6小时内 · 航空最多中转1次 · 张家界至少2晚3天 · 计至返回韩国当天最多6天。时间均为机场当地时间，韩国比中国快1小时。长沙、重庆方案仅收录往返均不经停直飞的航空段，铁路、地面接驳和过夜时间另计。')));
  coverage.append(el('p',t('대상 공항: ','查询机场：')+Object.entries(airports).map(([code,name])=>`${name} (${code})`).join(' · ')));
  coverage.append(el('p',t('출발 2026-11-01–12-30, 중국 출발 귀국편 12-31까지. 12-31 출발·1월 귀국은 포함하지 않습니다. 항공사 운항표 전체를 수집한 자료가 아니며, 조회 결과가 없다고 미운항을 뜻하지 않습니다.','去程2026-11-01至12-30，中国返程起飞最晚12-31。未覆盖12-31出发或1月返程。不是航空公司完整时刻表，未查到结果不等于没有航班。')));
  coverage.append(el('p',t('한국 전체 날짜별 조회에 공항별 일부 날짜 조회를 추가했습니다. 모든 공항의 모든 날짜를 전수 조회한 자료는 아닙니다.','韩国整体逐日期查询，加上各机场部分日期补查；并非每个机场所有日期的全量查询。')));
@@ -73,9 +81,16 @@ function init(){
  f.return.departTime.slice(0,16)+' · '+f.destination+' → '+f.origin+' · '+t('항공편 출발. 새벽편이면 전날 밤 공항 도착.','返程航班起飞；凌晨航班需前一晚到机场。')];const list=el('ol');for(const text of items)list.append(el('li',text));plan.append(list,el('small',t('계획안: 열차 시간·좌석·호텔은 미확정입니다. 도착 도시의 항공 시간을 장가계 공항 픽업 시간으로 사용하지 마세요.','规划方案：列车时刻、余票及酒店尚未确认。抵达城市的航班时间不能当作张家界机场接机时间。')));a.append(plan);}
  if(f.bookingUrl){try{const url=new URL(f.bookingUrl);if(url.protocol==='https:'&&(url.hostname==='trip.com'||url.hostname.endsWith('.trip.com'))){const buy=el('a',t('Trip.com에서 직접 검색·구매 ↗','自行前往Trip.com查询购买 ↗'),'flight-buy');buy.href=f.bookingUrl;buy.target='_blank';buy.rel='noopener noreferrer';buy.dataset.journey='flight_to_tripcom';a.append(buy);}}catch{}}
  const link=el('a',t('현지 여행 일정 상담 →','咨询当地旅行行程 →'));link.href=f.gatewayPlan?'private-tour.html':'private-tour.html?flight='+encodeURIComponent(f.id);link.dataset.journey='flight_to_private';a.append(link);return a;}
- function draw(force=false){const state=partition(data.itineraries,{month:month.value,airport:airport.value,days:days.value,destination:destination.value,direct:direct.checked});const signature=state.active.map(f=>f.id).join('|')+';'+state.expired.map(f=>f.id).join('|')+';'+limit;if(!force&&signature===lastSignature)return;lastSignature=signature;
- status.textContent=`${t('출발 전','未过期')} ${state.active.length} · ${t('기간 만료','已过期')} ${state.expired.length} · ${t('전체 자료','全部资料')} ${data.itineraries.length}`;
- grid.replaceChildren(...state.active.slice(0,limit).map(card));empty.hidden=state.active.length!==0;more.hidden=limit>=state.active.length;
+ function draw(force=false){
+ const now=Date.now();
+ // A filter with no results should not hide controls for other future flights.
+ const archiveOnly=!data.itineraries.some(f=>isAllowedItinerary(f)&&!isExpired(f,now));
+ const state=partition(data.itineraries,archiveOnly?{}:{month:month.value,airport:airport.value,days:days.value,destination:destination.value,direct:direct.checked},now);const signature=String(archiveOnly)+state.active.map(f=>f.id).join('|')+';'+state.expired.map(f=>f.id).join('|')+';'+limit;if(!force&&signature===lastSignature)return;lastSignature=signature;
+ filters.hidden=archiveOnly;
+ status.textContent=archiveOnly
+   ? t('보관된 항공편은 모두 출발일이 지났습니다. 새 일정은 여행 날짜로 검색해 주세요.','收录的航班均已过期，请按出行日期查询新班次。')
+   : `${t('출발 전','未过期')} ${state.active.length} · ${t('기간 만료','已过期')} ${state.expired.length} · ${t('전체 자료','全部资料')} ${data.itineraries.length}`;
+ grid.replaceChildren(...state.active.slice(0,limit).map(card));empty.hidden=archiveOnly||state.active.length!==0;more.hidden=limit>=state.active.length;
  archive.hidden=state.expired.length===0;archiveTitle.textContent=`${t('기간 만료 · 지난 항공편','已过期 · 历史航班')} (${state.expired.length})`;
  archiveList.replaceChildren(...state.expired.map(f=>{const row=el('div',null,'flight-expired-row');row.append(el('span',t('기간 만료','已过期'),'flight-expired-badge'),el('strong',`${airports[f.origin]||f.origin} ${f.origin} ↔ ${f.destination||'DYG'}`),el('span',`${f.outbound.departTime.slice(0,16)} → ${f.return.arriveTime.slice(0,16)}`),el('small',f.outbound.segments.map(s=>s.flightNo).join('/')+' · '+f.return.segments.map(s=>s.flightNo).join('/')));return row;}));
  }

@@ -46,6 +46,10 @@ test('release packaging leaves compatibility redirects tracker-free and still me
  try{
   fs.mkdirSync(path.join(fixture,'scripts'),{recursive:true});
   fs.copyFileSync(path.join(root,'scripts/package-public-release.py'),path.join(fixture,'scripts/package-public-release.py'));
+  // The fixture has no operator, ticket or tour pages. Verify the packaging step
+  // invokes the downstream product overlay without requiring those unrelated inputs.
+  fs.writeFileSync(path.join(fixture,'scripts/publish-join-2027.mjs'),
+    "import fs from 'node:fs'; fs.writeFileSync('overlay-ran','yes')");
   // Photo metadata processing is outside this HTML-boundary test.
   fs.writeFileSync(path.join(fixture,'scripts/package-photo-metadata.mjs'),'');
   const documents={...aliases,'/free-travel.html':renderFreeTravelRedirect('ko'),'/index.html':'<html><head><title>Real landing</title></head><body><main>Choose your trip</main></body></html>'};
@@ -59,6 +63,7 @@ test('release packaging leaves compatibility redirects tracker-free and still me
   }
   fs.writeFileSync(path.join(fixture,'public-release-manifest.json'),JSON.stringify(Object.keys(documents).map(name=>name.slice(1))));
   execFileSync('python3',[path.join(fixture,'scripts/package-public-release.py')],{cwd:fixture});
+  assert.equal(fs.readFileSync(path.join(fixture,'overlay-ran'),'utf8'),'yes');
   for(const [name,html]of Object.entries(documents)){
    const output=fs.readFileSync(path.join(fixture,'_site',name),'utf8');
    if(name==='/index.html')assert.match(output,/googletagmanager\.com\/gtag\/js/);

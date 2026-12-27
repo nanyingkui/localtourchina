@@ -182,8 +182,8 @@ test('existing admin permission verification precedes mounting and rejects unaut
 
 test('the original logout path destroys the quote tool together with the authenticated workspace', () => {
   const source = adminSource.slice(adminSource.indexOf('  function signOut('), adminSource.indexOf("  q('emailLinkForm')"));
-  let destroyed = 0;const fields = {};
-  const ctx = vm.createContext({clearMediaReview() {}, drafts: new Map(), careUpdates: {stop() {}}, careQuoteTool: {destroy() {destroyed++;}}, session: {}, orders: [{}], selected: {},
+  let destroyed = 0, cleared = 0;const fields = {};
+  const ctx = vm.createContext({clearMediaReview() {}, drafts: new Map(), departures: {clear() {cleared++;}}, careUpdates: {stop() {}}, careQuoteTool: {destroy() {destroyed++;}}, session: {}, orders: [{}], selected: {},
     localStorage: {removeItem() {}}, workspace: {}, loginCard: {}, q: id => fields[id] ??= {}, unifiedHub: {reset() {}}});
-  vm.runInContext(source, ctx);ctx.signOut(true);assert.equal(destroyed, 1);assert.equal(ctx.careQuoteTool, null);assert.equal(ctx.workspace.hidden, true);
+  vm.runInContext(source, ctx);ctx.signOut(true);assert.equal(cleared, 1);assert.equal(destroyed, 1);assert.equal(ctx.careQuoteTool, null);assert.equal(ctx.workspace.hidden, true);
 });
