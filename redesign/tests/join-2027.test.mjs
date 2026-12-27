@@ -1,10 +1,12 @@
 import test from 'node:test';
+import fs from 'node:fs';
+import {ticketValidation,ticketStore} from '../join-2027/ticket-store.mjs';
 import assert from 'node:assert/strict';
 import {tours,copy,locales} from '../join-2027/content.mjs';
-import {earliest,total,matches} from '../join-2027/tours.mjs';
+import {requiredSteps,preferredDate,total,matches} from '../join-2027/tours.mjs';
 import {joinFields,saveJoinFields} from '../public/assets/admin-join-2027.mjs';
 
-test('same solo fee, standard rate and cutoff for each storefront language',()=>{
+test('same solo fee, standard rate and lead-time guidance for each storefront language',()=>{
   assert.deepEqual(tours.map(t=>[t.id,t.base,t.extra,t.lead]),[
     ['forest',90000,40000,2],['tianmen',80000,40000,2],
     ['canyon',100000,40000,2],['furong',140000,80000,7]]);
@@ -12,10 +14,22 @@ test('same solo fee, standard rate and cutoff for each storefront language',()=>
     assert.equal(labels.length,locales.length);
     assert.ok(labels.every(s=>s.trim().length));
   }
-  assert.equal(earliest('2026-12-28',2),'2027-01-01');
-  assert.equal(earliest('2026-12-28',7),'2027-01-04');
-  assert.equal(earliest('2027-02-27',2),'2027-03-01');
-  assert.equal(earliest('2027-12-25',7),'2028-01-01');
+});
+
+test('the calendar never gates enquiries, even on overlapping or out-of-season dates',()=>{
+  const tx={clearDate:'TBD',lastOnly:'By'};
+  assert.equal(preferredDate({},tx),'TBD');
+  assert.equal(preferredDate({last:'2027-05-04'},tx),'By 2027-05-04');
+  for(const date of ['','2026-12-25','2027-01-01','2028-01-01']){
+    const a={date,q:{n:2},key:'all'},b={date,q:{n:2},key:'own'};
+    assert.equal(requiredSteps([a,b],true).ready,true);
+    assert.equal(requiredSteps([a,b],false).ready,false);
+    assert.equal(requiredSteps([{...a,q:null},b],true).ready,false);
+    const incomplete={...b,key:''};
+    assert.equal(requiredSteps([a,incomplete],true).ticket,incomplete);
+    assert.equal(requiredSteps([a,incomplete],true).done,1);
+  }
+  assert.equal(requiredSteps([],true).ready,false);
 });
 test('each leg and meal scale per person; rail trips never charge hotel transfer',()=>{
   const [forest,tianmen,canyon,furong]=tours;
@@ -55,4 +69,36 @@ test('operator can enrol multiple lines, remove one or remove all without touchi
   q('join27furong').checked=false;
   saveJoinFields(q,data);
   assert.deepEqual(data,{payments:[{id:'entry'}]});
+});
+
+test('ticket enquiries accept optional dates without weakening other service checks',()=>{
+  const read=p=>fs.readFileSync(new URL('../../'+p,import.meta.url),'utf8');
+  const validation=ticketValidation(read('assets/service-validation.js'));
+  assert.ok(validation.includes("radio('forest-gate-'+n)"));
+  assert.ok(validation.includes("radio('forest-route-'+n)"));
+  assert.ok(validation.includes("radio('tianmen-route')"));
+  assert.ok(validation.includes("date($('#vehicleDate'))"));
+  assert.ok(validation.includes("date($('#privateStart'))"));
+  assert.ok(!validation.includes("required($('#dates'))"));
+  assert.ok(!validation.includes("date($('#canyonDate'))"));
+  for(const [i,lang] of locales.entries()){
+    const tx=Object.fromEntries(Object.entries(copy).map(([k,v])=>[k,v[i]]));
+    const prices=JSON.parse(read('catalog-site/catalog.json')).tickets.pricing.direct_prices;
+    const {decorate,offer}=ticketStore({tx,lang,prices,money:n=>'₩'+n,html:s=>s,ticketRules:'/ticket-rules.js'});
+    const page=decorate(read((lang==='ko'?'':lang+'/')+'tickets.html'));
+    assert.ok(page.includes('class="tc-hero"'));
+    assert.ok(page.includes('src="/ticket-rules.js"'));
+    assert.ok(!offer('own','forest').includes('checked'));
+    assert.ok(offer('site','furong').includes('checked'));
+    if(lang==='en')continue;
+    assert.ok(page.includes('id="tc-next"'));
+    assert.ok(page.includes('id="ltj-mountain"'));
+    assert.equal((page.match(/class="tc-land"/g)||[]).length,3);
+    assert.ok(!page.includes("need($('#tianmenDate')"));
+    assert.ok(!page.includes("need($('.time1',root)"));
+    assert.ok(!page.includes('date2.min='));
+    assert.ok(page.includes("needRadio('forest-route-1'"));
+    assert.ok(page.includes("needRadio('tianmen-route'"));
+    assert.ok(page.includes("needRadio('canyon-package'"));
+  }
 });

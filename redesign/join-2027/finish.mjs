@@ -1,8 +1,12 @@
+import {finishTickets} from './ticket-store.mjs';
 import {sceneFor} from './scenery.mjs';
 
 // Attach styles at build time, never re-parent controls or defer layout until hydration.
 export function finishPage(page,name,{sheet,motion,preview}){
   if(name==='admin.html'||/http-equiv=["']refresh|data-compatibility-redirect|data-lai-site=/i.test(page))return page;
+  if(/^(?:(?:zh|en)\/)?(?:tickets|day-tours)\.html$/.test(name)&&page.includes('data-ltc-join-release')){
+    page=finishTickets(page,name);
+  }
   const shell=name.startsWith('app/');
   const demo=name==='app/preview/handbook/index.html';
   const sensitive=shell||/privacy|inquiry-status|care\/quote|legacy-flow|consultation/.test(name);
