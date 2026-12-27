@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {itinerary,total,parkIssue,parkTicket,parkWindow,requiredSteps,fullQuote} from '../join-2027/tours.mjs';
+import {itinerary,total,parkIssue,parkTicket,parkWindow,requiredSteps,fullQuote,southRide} from '../join-2027/tours.mjs';
 import {tours} from '../join-2027/content.mjs';
 import {joinFields,saveJoinFields} from '../public/assets/admin-join-2027.mjs';
 
@@ -43,6 +43,26 @@ test('day one counts toward four calendar days, including leap days and year bou
   for(const date of ['2027-01-29',first,'2027-02-03']){
     assert.equal(parkIssue({first,date,route:'A'}),'parkRange');
   }
+});
+test('a South Gate visit needs an entry slot, never an East Gate route',()=>{
+  const south={date:'2027-01-30',entrance:'south',slot:'10:00–11:00'};
+  assert.equal(parkIssue(south),'');
+  assert.equal(parkIssue({...south,slot:'',route:'A'}),'entrySlot');
+  assert.equal(parkIssue({...south,entrance:'east'}),'needPath');
+  assert.equal(parkIssue({...south,entrance:'east',route:'B'}),'');
+  assert.equal(parkIssue({...south,entrance:''}),'needGate');
+  assert.equal(parkIssue({...south,first:'2027-01-27'}),'');
+  assert.equal(parkIssue({...south,first:'2027-01-26'}),'parkRange');
+  const independent={day:'2027-02-02',gate:'east',time:'10:00–11:00'};
+  assert.equal(parkIssue({...south,independent}),'needPath');
+  assert.equal(parkIssue({...south,independent:{...independent,path:'A'}}),'');
+  assert.equal(parkIssue({...south,independent:{...independent,gate:'south'}}),'');
+});
+test('Huangshizhai cable car coverage follows the purchased pass',()=>{
+  const tx={southIncluded:'covered',southExtra:'extra',southCheck:'check'};
+  assert.equal(southRide('all',tx),'covered');
+  for(const key of ['two','basic'])assert.equal(southRide(key,tx),'extra');
+  assert.equal(southRide('own',tx),'check');
 });
 test('a second reservation is optional, with its own required fields when selected',()=>{
   const primary={date:'2027-01-30',route:'A'};

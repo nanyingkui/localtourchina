@@ -44,6 +44,10 @@ test('guests only see up to three eligible groups, even on a mixed feed',()=>{
   const feed=[row(1),row(2,{pax:1}),row(3,{listed:false}),row(4,{route:'canyon'}),...[5,6,7,8].map(n=>row(n))];
   assert.deepEqual(matches(feed,tours[0],'2027-01-02'),[row(5),row(6),row(7)]);
   assert.deepEqual(matches(feed,tours[3],'2027-01-02'),[]);
+  const south=row(6,{gate:'south'});
+  assert.deepEqual(matches(feed,tours[0],'2027-01-02','south'),[]);
+  assert.deepEqual(matches([...feed,south],tours[0],'2027-01-02','south'),[south]);
+  assert.deepEqual(matches([south],tours[0],'2027-01-02','east'),[]);
 });
 test('operator can enrol multiple lines, remove one or remove all without touching payments',()=>{
   assert.equal(joinFields({service:'care'},String),'');
@@ -95,6 +99,10 @@ test('only managed forest entries require a date and time slot in ticket enquiri
     assert.ok(offer('site','furong').includes('checked'));
     assert.ok(page.includes('id="tc-return"'));
     assert.ok(page.includes(tx.parkLimit));
+    assert.equal((page.match(/data-gate="south"/g)||[]).length,2);
+    assert.equal((page.match(/data-gate="east"/g)||[]).length,2);
+    assert.ok(page.includes(tx.southChoice)&&page.includes(tx.southTip));
+    assert.ok(page.includes(tx.southIncluded)&&page.includes(tx.southExtra));
     assert.ok(page.includes(tx.individual));
     if(lang==='en'){
       assert.ok(page.includes('id="tc-en-first"')&&page.includes('id="tc-en-second"'));

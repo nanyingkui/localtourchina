@@ -14,7 +14,10 @@ export function ticketValidation(src){
       const entries=$('#tc-en-entries');
       if(entries&&!entries.hidden){
         for(const box of entries.querySelectorAll('[data-entry]:not([hidden])')){
-          for(const field of box.querySelectorAll('input[type=date],select:not(:disabled)'))required(field);
+          for(const field of box.querySelectorAll('input[type=date],[data-park-time]'))required(field);
+          const gate=box.querySelector('[data-gate]:checked');
+          if(!gate)flag(box.querySelector('[data-gate]'),'required');
+          else if(gate.value==='east')required(box.querySelector('[data-park-route]'));
         }
         const d1=$('#tc-en-first'),d2=$('#tc-en-second');
         if($('#tc-return').checked&&validDate(d1.value)&&validDate(d2.value)&&(d2.value<addDays(d1.value,1)||d2.value>addDays(d1.value,3)))flag(d2,'forest');
@@ -32,15 +35,25 @@ const slotOptions=Array.from({length:9},(_,i)=>{
   const hour=n=>String(n).padStart(2,'0')+':00';
   return `<option>${hour(i+7)}–${hour(i+8)}</option>`;
 }).join('');
-function gateOptions(tx){
+
+function gateCards(tx,name,{guided=false,native=false}={}){
+  const choice=(key,title,note)=>`<label class="fp-gate">
+      <input type="radio" name="${name}" data-gate="${key}" value="${native?title:key}"${guided&&key==='east'?' checked':''}>
+      <span><b>${title}</b><small>${note}</small></span></label>`;
+  return `<div class="fp-gates" role="radiogroup" aria-label="${tx.entryGate}">
+    ${choice('east',tx.eastGate,tx.eastChoice)}${choice('south',tx.southGate,tx.southChoice)}
+    <div class="fp-south-note">${tx.southTip}${guided?'':`<span data-south-ride data-included="${tx.southIncluded}" data-extra="${tx.southExtra}"></span>`}</div>
+  </div>`;
+}
+function gateOptions(tx,name){
   return `<label>${tx.entrySlot}<select data-park-time><option value="">${tx.entrySlot}</option>${slotOptions}</select></label>
-    <label>${tx.entryGate}<select data-park-gate><option value="">${tx.needGate}</option><option value="east">${tx.eastGate}</option><option value="south">${tx.southGate}</option></select></label>
-    <label hidden>${tx.pathLabel}<select disabled data-park-route><option value="">${tx.needPath}</option><option>A</option><option>B</option></select></label>`;
+    ${gateCards(tx,name)}
+    <label class="fp-path" hidden>${tx.pathLabel}<select disabled data-park-route><option value="">${tx.needPath}</option><option>A</option><option>B</option></select></label>`;
 }
 const returnChoice=tx=>`<label class="fp-switch"><input type="checkbox" id="tc-return"><span>${tx.addEntry}</span><b>+₩0</b></label>`;
 function englishPark(tx){
   const box=(key,title)=>`<div data-entry="${key}" ${key==='second'?'hidden':''}><b>${title} · ${tx.required}</b>
-    <div class="fp-fields"><label>${tx.entryDay}<input type="date" id="tc-en-${key}"></label>${gateOptions(tx)}</div></div>`;
+    <div class="fp-fields"><label>${tx.entryDay}<input type="date" id="tc-en-${key}"></label>${gateOptions(tx,'tc-en-gate-'+key)}</div></div>`;
   return `<div id="tc-en-entries" class="fp-book" hidden><strong>${tx.bookPark}</strong>
     <small>${tx.parkLimit}</small>${box('first',tx.firstEntry)}<small data-window></small>
     ${returnChoice(tx)}${box('second',tx.secondEntry)}<small role="status" data-park-error></small></div>`;
@@ -49,7 +62,8 @@ function guidedPark(tx){
   return `<section class="fp-book" data-guided-entry hidden tabindex="-1">
       <strong data-entry-title></strong><b class="tc-needed">${tx.required}</b>
       <div data-date-here></div>
-      <div class="fp-fixed">${tx.joined} · ${tx.parkSlot}</div>
+      <div class="fp-fixed" data-east-slot>${tx.joined} · ${tx.parkSlot}</div>
+      <label class="fp-select" hidden>${tx.southSlot}<select data-south-slot disabled><option value="">${tx.entrySlot}</option>${slotOptions}</select></label>
       <label class="fp-select">${tx.pathLabel}<select data-guided-path><option value="">${tx.needPath}</option><option>A</option><option>B</option></select></label>
       <small data-window></small><small role="status" data-park-error></small>
     </section>`;
@@ -64,7 +78,7 @@ function parkRepeat(tx){
     </div>
     <div class="fp-book" hidden data-return-only tabindex="-1">
       <strong>${tx.secondEntry} · ${tx.passOnly}</strong>
-      <div class="fp-fields"><label>${tx.entryDay}<input type="date" data-return-date></label>${gateOptions(tx)}</div>
+      <div class="fp-fields"><label>${tx.entryDay}<input type="date" data-return-date></label>${gateOptions(tx,'fp-return-UID')}</div>
       <small data-park-error role="status"></small>
       <button type="button" class="lu-light" data-cancel-return>${tx.undoEntry}</button>
     </div>
@@ -137,6 +151,8 @@ export function ticketStore({tx,lang,prices,money,html,ticketRules}){
         (_,start)=>start+(start.includes('visit="1"')?tx.firstEntry:tx.secondEntry)+` <span class="tc-needed">${tx.required}</span></div>`)
       .replace(/<div class="date-row">(<input [^>]*class="input date date[12]"[^>]*>)(<select [^>]*class="input time time[12]">.*?<\/select>)<\/div>/g,
         (_,day,time)=>`<div class="date-row fp-fields"><label>${tx.entryDay}${day}</label><label>${tx.entrySlot}${time}</label></div>`)
+      .replace(/<div class="seg cols2 radio-group"><label class="pill"><input type="radio" name="(forest-gate-[12])"[^<]+<\/label><label class="pill">[^\n]*?<\/label><\/div>/g,
+        (_,name)=>gateCards(tx,name,{native:true}))
       .replace(/(id="forestDateError">)[^<]+/,`$1${tx.parkRange}`)
       .replace(/(<div class="choices" id="attractions">[\s\S]*?<\/div>)/,(_,group)=>group.replace(
         /(<label class="choice"><input type="checkbox" value="(forest|tianmen|canyon)">)(.*?)<\/label>/g,
@@ -167,7 +183,7 @@ export function ticketStore({tx,lang,prices,money,html,ticketRules}){
         (_,start,a,b,c)=>start+c+'\n'+a+b)
       .replaceAll('未选择日期',tx.clearDate).replaceAll('未选择时间',tx.noTime)
       .replace('flag(document.querySelector(`input[name="${name}"]`),label)','flag(document.querySelector(`input[name="${name}"]:not(:disabled)`),label)');
-    if(!page.includes('id="ltj-mountain"')||!page.includes('id="tc-next"')||!page.includes(ticketRules)
+    if((page.match(/data-gate="south"/g)||[]).length!==2||!page.includes('id="ltj-mountain"')||!page.includes('id="tc-next"')||!page.includes(ticketRules)
        ||!page.includes("need($('.date1',root)")||!page.includes('if(!forestDatesValid())')||!page.includes('id="tc-return"'))throw Error('Unexpected ticket layout for '+lang);
     return page;
   }
@@ -204,6 +220,7 @@ function sharedTickets(page,tx,offer){
               ${['pax','pass','confirm'].map((key,i)=>`<button type="button" id="ltj-check-${key}"><span aria-hidden="true">${i+1}</span><b></b></button>`).join('')}
             </div>`;
   const result=page
+    .replace(/(<button [^>]*data-j-route="forest"[^>]*>[\s\S]*?<span class="lu-hook">)[^<]+/,(_,start)=>start+tx.gatesShort)
     .replace('<div class="ltj-settings">',`<div class="ltj-settings">\n            ${steps}`)
     .replace('            <div id="ltj-days"></div>\n','')
     .replace('<div class="lu-box" id="ltj-schedule">','<div id="ltj-days"></div>\n            <div class="lu-box" id="ltj-schedule">')
@@ -211,6 +228,7 @@ function sharedTickets(page,tx,offer){
     .replace('<div id="ltj-extra"',`<small id="ltj-unpriced" hidden>${tx.incomplete}</small>\n            <div id="ltj-extra"`)
     .replace('id="ltj-agree" required><span>',`id="ltj-agree" required><span><b class="tc-needed">${tx.required}</b> `)
     .replace(/<template id="ltj-template-(forest|tianmen|canyon|furong)">[\s\S]*?<\/template>/g,(section,id)=>section
+      .replace('<div class="lu-meet">',m=>id==='forest'?gateCards(tx,'fp-guide-UID',{guided:true})+m:m)
       .replace('<details class="lu-options">',()=> (id==='forest'?`<div class="fp-reuse" data-reuse-info hidden></div>${guidedPark(tx)}`:`<small class="fp-rule">${tx.singleEntry}</small>`)+'<details class="lu-options">')
       .replace(/<div data-repeat>.*?<\/div>/,()=>parkRepeat(tx))
       .replace('<div class="lu-slot">','<div class="lu-slot" tabindex="-1">')
@@ -219,7 +237,8 @@ function sharedTickets(page,tx,offer){
       .replace('<details class="lu-tickets" >','<details class="lu-tickets" open>')
       .replace(/<label class="ltj-pass" data-key="(\w+)">[\s\S]*?<\/label>/g,
         (_,key)=>offer(key,id).replace('name="ltj-pass-',`name="ltj-UID-${id}-pass-`)));
-  if((result.match(/class="ltj-pass tc-pass"/g)||[]).length!==10||
+  if((result.match(/data-gate="south"/g)||[]).length!==2||!result.includes('data-south-slot')||
+     (result.match(/class="ltj-pass tc-pass"/g)||[]).length!==10||
      (result.match(/data-clear hidden/g)||[]).length!==4||!result.includes('id="ltj-check-pass"')){
     throw Error('Shared-tour ticket form changed');
   }

@@ -47,6 +47,11 @@ function windowFor(start,second,caption,label){
   second.min=offset(1);second.max=offset(3);
   caption.textContent=label+' · '+start.value+' – '+second.max;
 }
+function showSouthRide(key){
+  for(const hint of all('[data-south-ride]')){
+    hint.textContent=key==='all'?hint.dataset.included:key?hint.dataset.extra:'';
+  }
+}
 const again=$('#tc-return');
 const english=$('#tc-en-entries');
 if(english){
@@ -54,22 +59,28 @@ if(english){
   const updateEntry=()=>{
     const active=$('#ltj-stand [aria-pressed=true]');
     english.hidden=!active;
+    showSouthRide(active?.dataset.pass);
     $('[data-entry=second]',english).hidden=!again.checked;
     windowFor(first,second,$('[data-window]',english),'Pass validity');
     const bad=again.checked&&first.value&&second.value&&!second.validity.valid;
     $('[data-park-error]',english).textContent=bad?'Select one of the three days after the first visit.':'';
     const records=[];
     for(const box of all('[data-entry]',english)){
-      const gate=$('[data-park-gate]',box),route=$('[data-park-route]',box);
-      route.disabled=route.parentElement.hidden=gate.value!=='east';
+      const gate=$('[data-gate]:checked',box),route=$('[data-park-route]',box);
+      route.disabled=route.parentElement.hidden=gate?.value!=='east';
+      if(route.disabled)route.value='';
       if(box.hidden)continue;
-      const values=all('input[type=date],select:not(:disabled)',box).map(el=>el.value?el.selectedOptions?.[0]?.textContent||el.value:'—');
+      const values=[$('input[type=date]',box).value||'—',$('[data-park-time]',box).value||'—',gate?.closest('label').querySelector('b').textContent||'—'];
+      if(!route.disabled)values.push(route.value||'—');
       records.push(box.dataset.entry==='first'?'First visit · '+values.join(' · '):'Second visit · '+values.join(' · ')+' · same pass');
     }
     english.dataset.booking=active?records.join('\n'):'';
   };
   again.addEventListener('input',()=>{
-    if(!again.checked)for(const field of all('[data-entry=second] input,[data-entry=second] select',english))field.value='';
+    if(!again.checked)for(const field of all('[data-entry=second] input,[data-entry=second] select',english)){
+      if(field.type==='radio')field.checked=false;
+      else field.value='';
+    }
   });
   const refresh=()=>{
     updateEntry();
@@ -131,6 +142,7 @@ if(next){
   const repeat=$('[data-visit="2"]');
   const firstDate=$('#config-forest .date1'),returnDate=$('.date2',repeat);
   const syncRepeat=()=>{
+    showSouthRide($('#forestPackage').value);
     if(returnDate.value||$('.time2',repeat).value||$('input:checked',repeat))again.checked=true;
     repeat.hidden=!again.checked;
     windowFor(firstDate,returnDate,$('[data-window]'),ui.windowLabel);
