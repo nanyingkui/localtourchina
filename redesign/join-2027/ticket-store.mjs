@@ -10,7 +10,7 @@ export function ticketValidation(src){
     .replace("date($('#tianmenDate'));required($('#tianmenTime'));","")
     .replace("date($('#canyonDate'));","")
     .replace(/ *const d1=root\.querySelector\('\.date1'\)[^\n]*\n *if\(validDate\(d1\.value\)[^\n]+/,'')
-    .replace("if(!el.matches('.date2'))el.min=today;","if(!el.closest('#reservation'))el.min=today;")
+    .replace("if(!el.matches('.date2'))el.min=today;","if(!el.closest('#reservation, #ltc-common-panel'))el.min=today;")
     .replace(/ *const first=\$\('#config-forest \.date1'\),second=[^\n]+/,'')
     .replace('const radio=name=>{const el=$(`input[name="${name}"]`)','const radio=name=>{const el=$(`input[name="${name}"]:not(:disabled)`)');
   const ticket=rules.slice(rules.indexOf("if(service==='ticket')"),rules.indexOf("if(service==='daytour')"));

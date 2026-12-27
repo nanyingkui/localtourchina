@@ -74,6 +74,7 @@ test('operator can enrol multiple lines, remove one or remove all without touchi
 test('ticket enquiries accept optional dates without weakening other service checks',()=>{
   const read=p=>fs.readFileSync(new URL('../../'+p,import.meta.url),'utf8');
   const validation=ticketValidation(read('assets/service-validation.js'));
+  assert.ok(validation.includes("if(!el.closest('#reservation, #ltc-common-panel'))el.min=today;"));
   assert.ok(validation.includes("radio('forest-gate-'+n)"));
   assert.ok(validation.includes("radio('forest-route-'+n)"));
   assert.ok(validation.includes("radio('tianmen-route')"));
