@@ -231,3 +231,32 @@ html[data-lai-site] body.ltc-wanderlog.ltc-calm :is(.store-quote,.store-quote-ac
  color:var(--lu-muted)!important;background:var(--lu-soft)!important;border-color:var(--lu-line)!important;opacity:1!important;
  cursor:not-allowed;box-shadow:none
 }
+
+/* The brand script prepends a navigation block at runtime. Keep it on its own row. */
+html[data-lai-site] body footer.brand-footer:has(>div:not([class])>a){
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ gap:16px!important;width:100%;box-sizing:border-box;max-width:1180px;margin-inline:auto;
+ padding:24px clamp(16px,3.2vw,36px)!important;color:var(--lu-ink)!important
+}
+html[data-lai-site] body footer.brand-footer:has(>div:not([class])>a) .brand-footer-top{
+ margin:0;padding-bottom:16px;flex-wrap:wrap;border-color:var(--lu-line)
+}
+html[data-lai-site] body footer.brand-footer>.brand-footer-top+div:not([class]):has(>strong):has(>span):not(:has(a)){
+ display:none!important
+}
+html[data-lai-site] body footer.brand-footer>div:not([class]):has(>a){
+ display:flex!important;align-items:center;flex-wrap:wrap;gap:8px 20px;min-width:0;max-width:100%
+}
+html[data-lai-site] body footer.brand-footer>div:not([class])>a{
+ display:inline-flex!important;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere;
+ white-space:normal;line-height:1.4;text-underline-offset:4px;color:var(--lu-action)!important
+}
+html[data-lai-site] body footer.brand-footer:has(>div:not([class])>a)>.nb-resource-links{
+ margin:0!important;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center
+}
+html[data-lai-site] body .calm-global-footer nav a{color:var(--lu-action)!important}
+html[data-lai-site] body footer.brand-footer .brand-footer-top p{color:var(--lu-muted)!important}
+/* All four resource links here are already present together in the final site navigation. */
+html[data-lai-site][lang=en] body footer.brand-footer:has(>div:not([class])>a):has(~.calm-global-footer)>.nb-resource-links{
+ display:none!important
+}
