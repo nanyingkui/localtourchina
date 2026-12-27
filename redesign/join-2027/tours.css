@@ -106,16 +106,16 @@ body.ltc-wanderlog .ed-home .lu-entry{width:calc(100% - 40px)}
 .lu-top,.lu-perks,.lu-perks>span,.lu-strip,.lu-pair,.lu-alt>a,.lu-entry .lu-top a,.lu-day-title,.lu-meet,.lu-date,.lu-day summary,#join-2027 .lu-light{display:flex;align-items:center;gap:8px}
 .lu-top,.lu-pair,.lu-date{justify-content:space-between;gap:10px 18px;flex-wrap:wrap}
 body.ltc-wanderlog .lu-entry h2,#join-2027 h1{color:var(--lu-ink)!important;text-align:left;font-size:clamp(26px,3vw,36px)!important;letter-spacing:-.036em!important;line-height:1.24!important;margin:4px 0!important;font-weight:750}
-body.ltc-wanderlog .lu-entry .lu-top a,#join-2027 a.lu-light,.lu-alt>a{font-size:15px;color:var(--lu-forest);font-weight:650;text-decoration:none;min-height:44px}
-.lu-kicker{color:var(--lu-forest);font-size:14px;font-weight:700;letter-spacing:.045em}
+body.ltc-wanderlog .lu-entry .lu-top a,#join-2027 a.lu-light,.lu-alt>a{font-size:15px;color:var(--lu-action);font-weight:650;text-decoration:none;min-height:44px}
+.lu-kicker{color:var(--lu-action);font-size:14px;font-weight:700;letter-spacing:.045em}
 #join-2027 .lu-tabs{display:flex;background:var(--lu-track);padding:4px;border-radius:999px;gap:4px}
 #join-2027 .lu-tabs button{background:transparent;border:0;flex:1 1 50%;border-radius:999px;padding:8px 20px;font-weight:650;font-size:16px;white-space:nowrap;min-height:44px;color:var(--lu-ink)}
-#join-2027 .lu-tabs button[aria-pressed=true]{background:white;color:var(--lu-ink);box-shadow:0 1px 3px rgb(8 38 32 / 10%)}
+#join-2027 .lu-tabs button[aria-pressed=true]{background:white;color:var(--lu-ink);box-shadow:0 1px 3px rgb(25 26 29 / 10%)}
 #ltj-private-panel[hidden]{display:none!important}
 #ltj-private-panel{grid-column:1/-1}
-.lu-private-label{font-weight:600;color:var(--lu-forest)}
+.lu-private-label{font-weight:600;color:var(--lu-action)}
 .lu-perks{flex-wrap:wrap;gap:7px 18px;margin:14px 0 20px}
-.lu-perks span,.lu-strip{font-size:14px;color:var(--lu-forest);font-weight:600;gap:5px}
+.lu-perks span,.lu-strip{font-size:14px;color:var(--lu-action);font-weight:600;gap:5px}
 .lu-perks svg{width:18px;height:18px}
 .lu-strip{margin:12px 0 0;color:var(--lu-muted);justify-content:center;font-weight:500}
 .lu-copy{margin:0 0 12px}
@@ -131,17 +131,17 @@ body.ltc-wanderlog .lu-entry a.lu-card,#join-2027 button.lu-card{
 .lu-card .lu-photo{display:block;width:100%;position:relative;isolation:isolate;aspect-ratio:1.61;border-radius:16px;background:var(--lu-soft);overflow:hidden}
 body.ltc-wanderlog .lu-card .lu-photo img{position:absolute;left:0;top:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .5s var(--lu-curve);border-radius:0}
 .lu-card .lu-duration,.lu-card .lu-mark{display:inline-flex;position:absolute;align-items:center;justify-content:center;border-radius:99px;font-weight:650}
-.lu-card .lu-duration{gap:4px;left:10px;bottom:10px;background:rgb(15 36 26 / 79%);color:white;padding:4px 9px;font-size:13px}
+.lu-card .lu-duration{gap:4px;left:10px;bottom:10px;background:rgb(22 23 26 / 79%);color:white;padding:4px 9px;font-size:13px}
 .lu-duration .lu-icon{width:15px;height:15px}
-.lu-card .lu-mark{width:34px;height:34px;top:12px;right:12px;background:white;color:var(--lu-forest);box-shadow:0 2px 8px rgb(0 0 0 / 10%);transition:background-color .18s var(--lu-curve)}
+.lu-card .lu-mark{width:34px;height:34px;top:12px;right:12px;background:white;color:var(--lu-action);box-shadow:0 2px 8px rgb(0 0 0 / 10%);transition:background-color .18s var(--lu-curve)}
 .lu-card .lu-check,.lu-card[aria-pressed=true] .lu-plus{display:none}
 .lu-card .lu-text{display:flex;flex-direction:column;align-items:flex-start;padding:14px 11px;flex:1}
 .lu-card b{font-size:clamp(17px,1.5vw,20px);letter-spacing:-.03em;line-height:1.3}
 .lu-card .lu-tag{background:var(--lu-lime);color:var(--lu-ink);border-radius:30px;padding:3px 8px;font-size:13px;font-weight:700}
 .lu-card .lu-tag{position:absolute;top:16px;left:16px}
 .lu-hook{font-size:14px;color:var(--lu-muted);margin:5px 0 14px}
-.lu-card strong{font-size:clamp(19px,1.85vw,23px);color:var(--lu-forest);margin-top:auto;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
-#join-2027 button.lu-card[aria-pressed=true]{background:white;box-shadow:0 0 0 2px var(--lu-forest),var(--lu-depth)}
+.lu-card strong{font-size:clamp(19px,1.85vw,23px);color:var(--lu-action);margin-top:auto;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+#join-2027 button.lu-card[aria-pressed=true]{background:white;box-shadow:0 0 0 2px var(--lu-action),var(--lu-depth)}
 .lu-card[aria-pressed=true] .lu-check{display:inline-block}
 .lu-card[aria-pressed=true] .lu-mark{background:var(--lu-lime);color:var(--lu-ink);outline:2px solid white}
 .lu-alt>a{display:flex;background:white;padding:16px 22px;border:1px solid var(--lu-line);border-radius:22px;margin:16px 0 0;box-shadow:var(--lu-depth)}
@@ -157,23 +157,23 @@ body.ltc-wanderlog .lu-card .lu-photo img{position:absolute;left:0;top:0;display
 #join-2027 #ltj-form{gap:22px;grid-template-columns:minmax(0,1.45fr) minmax(325px,1fr)}
 #join-2027 .lu-day-title{gap:12px;margin-bottom:10px}
 #join-2027 .lu-day-title img{width:60px;height:60px;object-fit:cover;border-radius:16px;flex:none}
-#join-2027 .lu-day-title small{color:var(--lu-forest);font-size:16px;font-weight:650}
+#join-2027 .lu-day-title small{color:var(--lu-action);font-size:16px;font-weight:650}
 #join-2027 .lu-day-title button,#join-2027 #ltj-refresh{background:transparent;color:var(--lu-muted);border:0;min-width:44px;border-radius:50%;margin-left:auto}
 #join-2027 .lu-meet{color:var(--lu-muted);font-size:15px;align-items:flex-start}
 #join-2027 #ltj-schedule{margin:14px 0 18px;padding-bottom:10px}
 #join-2027 .lu-date{display:grid;grid-template-columns:minmax(0,1fr) minmax(202px,46%);gap:10px;align-items:center;padding:12px 0}
-#join-2027 .lu-date input{margin:0;min-width:0;background:var(--lu-paper);color:var(--lu-forest);padding:9px;font-weight:600}
+#join-2027 .lu-date input{margin:0;min-width:0;background:var(--lu-paper);color:var(--lu-action);padding:9px;font-weight:600}
 #join-2027 .lu-date b{display:block;line-height:1.3;font-size:16px}
 #join-2027 .lu-date small{font-size:13px;margin-top:3px}
 #join-2027 .lu-slot+.lu-slot,#join-2027 .ltj-status{border-top:1px solid var(--lu-line)}
 #join-2027 .lu-slot .lu-warning,#join-2027 .lu-slot .lu-dates{margin:0 0 10px}
-#join-2027 .lu-reschedule{background:transparent;display:flex;align-items:center;gap:6px;color:var(--lu-forest);font-size:15px;font-weight:650;border:0;padding:0}
+#join-2027 .lu-reschedule{background:transparent;display:flex;align-items:center;gap:6px;color:var(--lu-action);font-size:15px;font-weight:650;border:0;padding:0}
 @media(max-width:540px){#join-2027 .lu-date{grid-template-columns:1fr;gap:6px}#join-2027 .lu-date>span{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 10px}}
 #join-2027 .lu-dates{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 #join-2027 .lu-dates:empty{display:none}
 #join-2027 .lu-dates button{font-size:14px;padding:6px 12px;border-radius:24px}
 #join-2027 .lu-step,#join-2027 .ltj-step{background:var(--lu-paper);border-radius:99px;padding:3px}
-#join-2027 .ltj-step button{background:white;color:var(--lu-forest);box-shadow:0 2px 5px rgb(23 64 41 / 6%)}
+#join-2027 .ltj-step button{background:white;color:var(--lu-action);box-shadow:0 2px 5px rgb(25 26 29 / 6%)}
 #join-2027 .lu-party{margin-top:10px}
 #join-2027 .lu-party input[type=number]{background:transparent;width:46px}
 #join-2027 .lu-day details,#join-2027 .lu-rules,#join-2027 .lu-party details{border-top:1px solid var(--lu-line)}
@@ -183,15 +183,15 @@ body.ltc-wanderlog .lu-card .lu-photo img{position:absolute;left:0;top:0;display
 #join-2027 .lu-day summary span+*{margin-left:4px}
 #join-2027 .lu-options summary:after,#join-2027 .lu-tickets summary:after{margin-left:4px}
 #join-2027 .lu-out{background:var(--lu-paper);border-radius:12px;padding:9px 12px}
-#join-2027 .lu-light{margin:8px auto 0;background:transparent;color:var(--lu-forest);border:0;justify-content:center;text-decoration:none;font-weight:650}
+#join-2027 .lu-light{margin:8px auto 0;background:transparent;color:var(--lu-action);border:0;justify-content:center;text-decoration:none;font-weight:650}
 #join-2027 .lu-day [data-repeat] small{text-align:center}
 #join-2027 #ltj-bill{position:sticky;top:90px;max-height:calc(100vh - 110px);overflow:auto}
 #join-2027 .lu-item+.lu-item{border-top:1px dashed var(--lu-line);padding-top:12px}
-#join-2027 .lu-item>button{padding:0;background:transparent;text-align:left;border:0;font-size:16px;font-weight:700;color:var(--lu-forest)}
+#join-2027 .lu-item>button{padding:0;background:transparent;text-align:left;border:0;font-size:16px;font-weight:700;color:var(--lu-action)}
 #join-2027 .lu-item summary{font-size:14px}
 #join-2027 .lu-item small{margin-bottom:6px}
-#join-2027 .lu-extra,#join-2027 .lu-warning,#join-2027 #ltj-extra{color:var(--lu-forest);background:var(--lu-tint);padding:9px 12px;border-radius:12px;margin-top:8px}
-#join-2027 .lu-warning button{display:block;font-weight:650;padding-inline:10px;margin:6px 0;background:white;color:var(--lu-forest)}
+#join-2027 .lu-extra,#join-2027 .lu-warning,#join-2027 #ltj-extra{color:var(--lu-action);background:var(--lu-tint);padding:9px 12px;border-radius:12px;margin-top:8px}
+#join-2027 .lu-warning button{display:block;font-weight:650;padding-inline:10px;margin:6px 0;background:white;color:var(--lu-action)}
 #join-2027 #ltj-extra small{color:inherit}
 #join-2027 .ltj-chat{border-radius:99px;text-decoration:none}
 #join-2027 .ltj-check{padding:8px 0;min-height:44px}
@@ -201,15 +201,15 @@ body.ltc-wanderlog .lu-card .lu-photo img{position:absolute;left:0;top:0;display
 #join-2027 #ltj-dock{display:none}
 #join-2027 .ltj-pass,#ltj-stand .ltj-pass{background:white}
 #join-2027 [data-key=all].ltj-pass,#ltj-stand [data-key=all].ltj-pass{background:linear-gradient(105deg,var(--lu-tint),#f7ffe7);border-color:#9ac75f}
-#join-2027 .ltj-pass .ltj-badge,#ltj-stand .ltj-badge{color:var(--lu-forest);background:white;border:1px solid #9ac75f}
-#join-2027 .ltj-pass.ltj-on,#ltj-stand button.ltj-pass[aria-pressed=true]{border-color:var(--lu-forest);background:var(--lu-soft);box-shadow:inset 0 0 0 1px var(--lu-forest)}
+#join-2027 .ltj-pass .ltj-badge,#ltj-stand .ltj-badge{color:var(--lu-action);background:white;border:1px solid #9ac75f}
+#join-2027 .ltj-pass.ltj-on,#ltj-stand button.ltj-pass[aria-pressed=true]{border-color:var(--lu-action);background:var(--lu-soft);box-shadow:inset 0 0 0 1px var(--lu-action)}
 @media(max-width:870px){
  .lu-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
  .lu-top{gap:8px}
  #join-2027 #ltj-form{display:block;padding-bottom:10px}
  #join-2027 #ltj-bill{position:static;max-height:none;overflow:visible}
- #join-2027 #ltj-dock{position:fixed;display:flex;justify-content:space-between;gap:12px;align-items:center;z-index:60;bottom:calc(10px + env(safe-area-inset-bottom));width:min(94vw,530px);left:50%;transform:translateX(-50%);border:1px solid var(--lu-line);background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-radius:36px;box-shadow:0 7px 24px rgb(6 61 47 / 12%);padding:10px 12px 10px 17px}
- #join-2027 #ltj-running{display:block;line-height:1.16;font-size:21px;color:var(--lu-forest)}
+ #join-2027 #ltj-dock{position:fixed;display:flex;justify-content:space-between;gap:12px;align-items:center;z-index:60;bottom:calc(10px + env(safe-area-inset-bottom));width:min(94vw,530px);left:50%;transform:translateX(-50%);border:1px solid var(--lu-line);background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-radius:36px;box-shadow:0 7px 24px rgb(25 26 29 / 12%);padding:10px 12px 10px 17px}
+ #join-2027 #ltj-running{display:block;line-height:1.16;font-size:21px;color:var(--lu-action)}
  #join-2027 .lu-rules{padding-bottom:90px}
  #join-2027 input,#join-2027 button,#join-2027 summary{scroll-margin-block:95px}
 }
@@ -263,12 +263,12 @@ body.ltc-wanderlog .lu-card .lu-photo img{position:absolute;left:0;top:0;display
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
  body.ltc-wanderlog .lu-entry a.lu-card:hover,#join-2027 button.lu-card:hover{transform:translateY(-3px)}
  body.ltc-wanderlog .lu-card:hover .lu-photo img{transform:scale(1.045)}
- #join-2027 .ltj-pass:hover,#ltj-stand .ltj-pass:hover{border-color:var(--lu-forest)}
+ #join-2027 .ltj-pass:hover,#ltj-stand .ltj-pass:hover{border-color:var(--lu-action)}
 }
 #join-2027 #ltj-running.lu-range{font-size:clamp(14px,3.9vw,18px)}
-#join-2027 .lu-feature,#ltj-stand .lu-feature{display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;min-height:88px;border-radius:11px;margin-bottom:13px;text-align:left;color:white;background:var(--lu-forest)}
+#join-2027 .lu-feature,#ltj-stand .lu-feature{display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;min-height:88px;border-radius:11px;margin-bottom:13px;text-align:left;color:white;background:var(--lu-action)}
 .lu-feature img,.lu-feature:after{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;z-index:-1;object-position:center 47%}
-.lu-feature:after{content:'';background:linear-gradient(90deg,rgba(9,40,30,.9),rgba(9,40,30,.54) 55%,rgba(9,40,30,.12))}
+.lu-feature:after{content:'';background:linear-gradient(90deg,rgba(20,21,24,.9),rgba(20,21,24,.54) 55%,rgba(20,21,24,.12))}
 #ltj-stand .lu-feature span,#join-2027 .lu-feature span{color:white;font-size:14px;line-height:1.45;font-weight:500;padding:12px 16px;text-shadow:0 1px 3px rgba(0,0,0,.3)}
 .lu-feature span b{display:block;font-size:17px;font-weight:700}
 #join-2027 .lu-day details.lu-adjust{border-top:0}
@@ -290,7 +290,7 @@ body.ltc-wanderlog .lu-card .lu-photo img{position:absolute;left:0;top:0;display
 #join-2027 #ltj-app{padding-top:16px}
 #join-2027 .lai-duo-copy>span{color:white;line-height:1.3;font-size:15px}
 #join-2027 .lai-duo-copy strong{color:var(--lu-lime);font-size:clamp(18px,2vw,24px);letter-spacing:-.02em}
-#join-2027 .lai-duo-copy small{font-size:14px;color:#e6f6ef;font-weight:550}
+#join-2027 .lai-duo-copy small{font-size:14px;color:#edeef1;font-weight:550}
 #join-2027 .lu-tabs button{transition:background .18s var(--lu-curve),box-shadow .18s var(--lu-curve)}
 #join-2027 .lu-copy>div,.lu-entry .lu-top h2{flex:1}
 @supports not (aspect-ratio:1){

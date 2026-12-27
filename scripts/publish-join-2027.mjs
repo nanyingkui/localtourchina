@@ -221,7 +221,7 @@ fs.copyFileSync(path.join(repo,'redesign/public/assets/admin-join-2027.mjs'),pat
 transform('admin.html',s=>s.replace(/<script type="module" src="\/assets\/admin-route\.mjs[^"]*"/,'<script data-ltc-join-release type="module" src="/assets/admin-route.mjs?v=join-2027b"'));
 
 
-// LOTUCHA AI 1.4 · Keep the separate traveler PWA, Care and account shells intact.
+// LOTUCHA AI 1.4.1 · Keep the separate traveler PWA, Care and account shells intact.
 const theme=stage('lotucha.css'),controls=stage('public-ui.mjs'),mark=stage('mark.svg');
 for(const name of JSON.parse(fs.readFileSync(path.join(repo,'public-release-manifest.json'),'utf8'))){
   if(!name.endsWith('.html')||/^(?:zh\/|en\/)?(?:admin|app\/|care\/|account|inquiry-status|privacy|lotucha\/|auth|support)/.test(name))continue;
@@ -231,7 +231,7 @@ for(const name of JSON.parse(fs.readFileSync(path.join(repo,'public-release-mani
   if(!/<body[^>]*\bltc-wanderlog\b/.test(source)||!source.includes('data-journey-design')||source.includes('data-lotu-app'))continue;
   const locale=locales.indexOf(name.split('/')[0]);
   const i=locale===-1?0:locale;
-  const page=insert(source,'</head>',`<link rel="stylesheet" data-lotu-app="1.4.0" href="${theme}">`)
+  const page=insert(source,'</head>',`<link rel="stylesheet" data-lotu-app="1.4.1" href="${theme}">`)
     .replace(/(<div class="lt-nav-quick"[^>]*>\s*)<a href="([^"]*day-tours\.html)">[^<]*<\/a>/g,
       `$1<a href="$2#join-2027">${copy.joined[i]}</a><a href="$2#two-days">${copy.legacy[i]}</a>`)
     .replace(/(<h2 id="wl-home-title">)[^<]+/,`$1${copy.hotelTrips[i]}`)
