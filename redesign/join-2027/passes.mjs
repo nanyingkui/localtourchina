@@ -38,19 +38,67 @@ function bind(picker,select){
 bind($('#ltj-stand'),$('#forestPackage'));
 bind($('#ltj-mountain'),$('#tianmenPackage'));
 
+// Both endpoints include day one. Date-only values use UTC to avoid timezone shifts.
+function windowFor(start,second,caption,label){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(start.value)){
+    second.removeAttribute('min');second.removeAttribute('max');caption.textContent='';return;
+  }
+  const offset=n=>new Date(Date.parse(start.value)+n*86400000).toISOString().slice(0,10);
+  second.min=offset(1);second.max=offset(3);
+  caption.textContent=label+' · '+start.value+' – '+second.max;
+}
+const again=$('#tc-return');
+const english=$('#tc-en-entries');
+if(english){
+  const first=$('#tc-en-first'),second=$('#tc-en-second');
+  const updateEntry=()=>{
+    const active=$('#ltj-stand [aria-pressed=true]');
+    english.hidden=!active;
+    $('[data-entry=second]',english).hidden=!again.checked;
+    windowFor(first,second,$('[data-window]',english),'Pass validity');
+    const bad=again.checked&&first.value&&second.value&&!second.validity.valid;
+    $('[data-park-error]',english).textContent=bad?'Select one of the three days after the first visit.':'';
+    const records=[];
+    for(const box of all('[data-entry]',english)){
+      const gate=$('[data-park-gate]',box),route=$('[data-park-route]',box);
+      route.disabled=route.parentElement.hidden=gate.value!=='east';
+      if(box.hidden)continue;
+      const values=all('input[type=date],select:not(:disabled)',box).map(el=>el.value?el.selectedOptions?.[0]?.textContent||el.value:'—');
+      records.push(box.dataset.entry==='first'?'First visit · '+values.join(' · '):'Second visit · '+values.join(' · ')+' · same pass');
+    }
+    english.dataset.booking=active?records.join('\n'):'';
+  };
+  again.addEventListener('input',()=>{
+    if(!again.checked)for(const field of all('[data-entry=second] input,[data-entry=second] select',english))field.value='';
+  });
+  const refresh=()=>{
+    updateEntry();
+    $('#notes').dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  $('#ltj-stand').addEventListener('click',refresh);
+  english.addEventListener('input',refresh);
+  english.addEventListener('change',refresh);
+  $('#notes').addEventListener('input',updateEntry);
+  window.addEventListener('pageshow',refresh);
+  refresh();
+}
 const next=$('#tc-next');
 if(next){
   const ui=JSON.parse(next.dataset.ui);
   const configs=all('#reservation .config[id^="config-"]');
   const jump=field=>{
     if(!field)return;
-    const target=field.closest('.age-grid,.field,.choice')||field;
+    const target=field.closest('.age-grid,.field,.choice,.fp-fields')||field;
     if(!field.matches('input[type=date],input[type=number],textarea'))field.focus({preventScroll:true});
     target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'center'});
   };
   const action=el=>{
     if(el.closest('#attractions'))return ui.pickPlace;
     if(el.classList.contains('age-count'))return ui.agesNeeded;
+    if(el.matches('.date,.time')){
+      const title=el.closest('[data-visit]').dataset.visit==='2'?ui.secondEntry:ui.firstEntry;
+      return title+' · '+(el.type==='date'?ui.entryDay:ui.entrySlot);
+    }
     const task=el.name.includes('gate')?ui.needGate:el.name.includes('route')?ui.needPath:ui.ticket;
     return el.name.endsWith('-2')?ui.revisit+' · '+task:task;
   };
@@ -81,23 +129,31 @@ if(next){
     return {root,status,tier,guests,price,basePrice};
   });
   const repeat=$('[data-visit="2"]');
-  const clear=document.createElement('button');
-  clear.type='button';clear.className='tc-clear';clear.textContent=document.documentElement.lang.startsWith('zh')?'取消再次入园':'재입장 취소';
-  $('.subhead',repeat).append(clear);
-  clear.onclick=()=>{
-    for(const el of all('input,select',repeat)){
-      if(el.type==='radio')el.checked=false;else el.value='';
+  const firstDate=$('#config-forest .date1'),returnDate=$('.date2',repeat);
+  const syncRepeat=()=>{
+    if(returnDate.value||$('.time2',repeat).value||$('input:checked',repeat))again.checked=true;
+    repeat.hidden=!again.checked;
+    windowFor(firstDate,returnDate,$('[data-window]'),ui.windowLabel);
+    for(const field of all('.forest-visit :is(.date,.time)')){
+      field.required=!!$('#attractions input[value="forest"]:checked')&&!field.closest('[data-visit]').hidden;
     }
-    notify($('.date2',repeat));
   };
+  again.addEventListener('input',()=>{
+    if(!again.checked){
+      for(const el of all('input,select',repeat)){
+        if(el.type==='radio')el.checked=false;else el.value='';
+      }
+    }
+    syncRepeat();
+  });
   function update(){
+    syncRepeat();
     if(!window.LTCValidation)return;
     const missing=window.LTCValidation.collect('ticket').map(x=>x.el);
     const chosen=all('#attractions input:checked');
     const first=missing[0];
     const name=first?.closest('.config')?.querySelector('h3')?.textContent;
     let finished=0;
-    clear.hidden=!$('.date2',repeat).value&&!$('.time2',repeat).value&&!$('input:checked',repeat);
     for(const {root,status,tier,guests,price,basePrice} of controls){
       const selected=chosen.some(x=>root.id==='config-'+x.value);
       const fields=missing.filter(el=>root.contains(el));

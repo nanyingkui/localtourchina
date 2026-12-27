@@ -71,10 +71,12 @@ test('operator can enrol multiple lines, remove one or remove all without touchi
   assert.deepEqual(data,{payments:[{id:'entry'}]});
 });
 
-test('ticket enquiries accept optional dates without weakening other service checks',()=>{
+test('only managed forest entries require a date and time slot in ticket enquiries',()=>{
   const read=p=>fs.readFileSync(new URL('../../'+p,import.meta.url),'utf8');
   const validation=ticketValidation(read('assets/service-validation.js'));
   assert.ok(validation.includes("if(!el.closest('#reservation, #ltc-common-panel'))el.min=today;"));
+  assert.ok(validation.includes("required(d);required(t)"));
+  assert.ok(validation.includes("flag(d2,'forest')"));
   assert.ok(validation.includes("radio('forest-gate-'+n)"));
   assert.ok(validation.includes("radio('forest-route-'+n)"));
   assert.ok(validation.includes("radio('tianmen-route')"));
@@ -91,12 +93,21 @@ test('ticket enquiries accept optional dates without weakening other service che
     assert.ok(page.includes('src="/ticket-rules.js"'));
     assert.ok(!offer('own','forest').includes('checked'));
     assert.ok(offer('site','furong').includes('checked'));
-    if(lang==='en')continue;
+    assert.ok(page.includes('id="tc-return"'));
+    assert.ok(page.includes(tx.parkLimit));
+    assert.ok(page.includes(tx.individual));
+    if(lang==='en'){
+      assert.ok(page.includes('id="tc-en-first"')&&page.includes('id="tc-en-second"'));
+      assert.ok(page.includes("get('tc-en-entries').dataset.booking"));
+      continue;
+    }
     assert.ok(page.includes('id="tc-next"'));
     assert.ok(page.includes('id="ltj-mountain"'));
     assert.equal((page.match(/class="tc-land"/g)||[]).length,3);
     assert.ok(!page.includes("need($('#tianmenDate')"));
-    assert.ok(!page.includes("need($('.time1',root)"));
+    for(const cls of ['date1','time1','date2','time2'])assert.ok(page.includes("need($('."+cls+"',root)"));
+    assert.ok(page.includes("const secondStarted=$('#tc-return').checked"));
+    assert.doesNotMatch(page,/3회차|4회차|第3次|第4次/);
     assert.ok(!page.includes('date2.min='));
     assert.ok(page.includes("needRadio('forest-route-1'"));
     assert.ok(page.includes("needRadio('tianmen-route'"));

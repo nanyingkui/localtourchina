@@ -1,7 +1,34 @@
-// Dates describe preferences only. Required choices stay independent of the calendar.
+// Only an actual Forest Park ticket request needs entry details.
+export function parkWindow(first){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(first)||!Number.isFinite(Date.parse(first))||
+    new Date(first).toISOString().slice(0,10)!==first)return null;
+  const offset=days=>new Date(Date.parse(first)+days*86400000).toISOString().slice(0,10);
+  return {min:offset(1),max:offset(3)};
+}
+export function parkTicket(first,repeat){
+  if(!repeat||!first)return first;
+  return first==='own'?'own':'reuse';
+}
+export function parkIssue({date,route,first,independent}){
+  if(!parkWindow(date))return 'entryDay';
+  if(first!==undefined){
+    const window=parkWindow(first);
+    if(!window||date<window.min||date>window.max)return 'parkRange';
+  }
+  if(!route)return 'needPath';
+  if(!independent)return '';
+  const {day,time,gate,path}=independent;
+  if(!parkWindow(day))return 'entryDay';
+  const window=parkWindow(date);
+  if(!window||day<window.min||day>window.max)return 'parkRange';
+  if(!time)return 'entrySlot';
+  if(!gate)return 'needGate';
+  if(gate==='east'&&!path)return 'needPath';
+  return '';
+}
 export function requiredSteps(items,agreed){
   const party=items.find(item=>!item.q);
-  const tickets=items.filter(item=>!item.key);
+  const tickets=items.filter(item=>!item.key||item.bookingIssue);
   return {party,ticket:tickets[0],done:items.length-tickets.length,
     ready:!!items.length&&!party&&!tickets.length&&!!agreed};
 }
@@ -20,7 +47,7 @@ export function matches(feed,line,first) {
 const cnDay=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);
 const money=n=>'₩'+n.toLocaleString('en-US');
 export const ages=['adult','discount','senior','child'];
-const options={forest:['all','two','basic','own'],tianmen:['escalator','tBasic','own'],canyon:['seven','own'],furong:['site']};
+const options={forest:['all','two','basic','own','reuse'],tianmen:['escalator','tBasic','own'],canyon:['seven','own'],furong:['site']};
 export function ticketQuote(prices,id,key,counts){
   if(!options[id]?.includes(key))return null;
   const rows=[];
@@ -30,7 +57,7 @@ export function ticketQuote(prices,id,key,counts){
     if(!Number.isInteger(count)||count<0||count>99)return null;
     if(!count)continue;
     n+=count;
-    if(key==='own'||key==='site')continue;
+    if(key==='own'||key==='site'||key==='reuse')continue;
     const tariff=id==='tianmen'&&['senior','child'].includes(age)?'special':age;
     const price=prices[[id,key==='tBasic'?'basic':key,tariff].join('.')];
     if(!Number.isSafeInteger(price)||price<0)return null;
@@ -47,7 +74,14 @@ export function fullQuote(prices,line,key,counts,meal,pick,back){
 }
 // Count guests and single-guest supplements independently on every departure.
 export function itinerary(items){
-  const sorted=items.slice().sort((a,b)=>(a.date||'z').localeCompare(b.date||'z'));
+  // A second guided visit consumes the same ticket even if a saved request
+  // still contains the old, separately priced pass for that date.
+  const first=items.find(x=>x.id==='forest');
+  const sorted=items.map(item=>{
+    if(item===first||item.id!=='forest'||!item.q?.admission)return item;
+    const sum=item.q.sum-item.q.admission;
+    return {...item,key:parkTicket(first.key,true),q:{...item.q,sum,admission:0,rows:[],solo:item.q.extra?sum+item.q.extra:null}};
+  }).sort((a,b)=>(a.date||'z').localeCompare(b.date||'z'));
   const issues=new Map();
   let sum=0,extra=0,valid=items.length>0;
   for(const [index,item] of sorted.entries()){
@@ -61,8 +95,8 @@ export function itinerary(items){
         if(transfer){
           if(!issues.has(item))issues.set(item,'tight');
         }else issues.set(item,'clash');
-      }else if(gap<4&&item.id==='forest'&&prior.id==='forest'&&prior.key!=='own'&&item.key!=='own'){
-        if(!issues.has(item))issues.set(item,'duplicate');
+      }else if(gap>=4&&item.id==='forest'&&prior.id==='forest'&&prior.key!=='own'&&item.key!=='own'){
+        if(!issues.has(item))issues.set(item,'parkRange');
       }
     }
   }
@@ -71,7 +105,7 @@ export function itinerary(items){
 export function attach(doc,win){
   const el=id=>doc.getElementById('ltj-'+id);
   const {lines,tx,lang,prices}=JSON.parse(el('data').textContent);
-  // One date input per trip. Keep it mounted in the schedule while options change.
+  // Keep one date field per guided day when moving it between the schedule and its pass.
   const slots=new WeakMap();
   const find=(node,key)=>(['start','feed','warning','clear'].includes(key)?slots.get(node):node).querySelector('[data-'+key+']');
   const owner=target=>target.closest('article')||doc.getElementById(target.closest('.lu-slot')?.dataset.forDay||'');
@@ -94,7 +128,70 @@ export function attach(doc,win){
     node.querySelector('summary').textContent=n>counts.adult?tx.age+' · '+size(n-counts.adult):tx.other;
     return counts;
   };
-  function readDay(node,common){
+  function clearReturn(node){
+    find(node,'solo-entry').setAttribute('aria-expanded','false');
+    for(const field of find(node,'return-only').querySelectorAll('input,select'))field.value='';
+  }
+  function parkBooking(node,key,repeat,firstNode,counts,firstCounts){
+    const f=k=>find(node,k),first=f('start'),primary=find(firstNode,'start').value;
+    const here=f('guided-entry'),active=!!key&&key!=='own',only=f('return-only');
+    const ownDay=f('return-date'),ownTime=f('park-time'),ownGate=f('park-gate'),ownPath=f('park-route');
+    const twoGuides=days().filter(d=>d.dataset.route==='forest').length===2;
+    if(!active&&f('solo-entry').getAttribute('aria-expanded')==='true')clearReturn(node);
+    const extra=active&&!repeat&&!twoGuides&&f('solo-entry').getAttribute('aria-expanded')==='true';
+    const ticketPanel=node.querySelector('.lu-tickets');
+    ticketPanel.hidden=repeat;
+    for(const input of ticketPanel.querySelectorAll('input'))input.disabled=repeat;
+    f('repeat').hidden=repeat||twoGuides;
+    f('solo-entry').hidden=!active;
+    const toggle=f('solo-entry');
+    if(toggle.dataset.open!==String(extra)){
+      toggle.dataset.open=String(extra);toggle.textContent=extra?tx.undoEntry:tx.selfEntry;
+      if(!extra)part('b','+₩0',toggle);
+    }
+    f('guide-price').textContent='+'+money(lines.find(x=>x.id==='forest').base)+' / '+tx.perGuest;
+    f('guide-switch').hidden=only.hidden=!extra;
+    if(active)f('clear').hidden=true;
+    ownPath.parentElement.hidden=ownPath.disabled=ownGate.value!=='east';
+    f('reuse-info').hidden=!repeat;
+    if(repeat){
+      const changed=ages.some(a=>counts[a]!==firstCounts[a]);
+      f('reuse-info').textContent=[active?tx.reuse:key?tx.ownReturn:tx.needTicket,
+        active&&changed?tx.changedParty:'',tx.repeatNote].filter(Boolean).join(' ');
+    }
+    here.hidden=!active;
+    f('reschedule').hidden=active;
+    node.querySelector('.lu-flex').hidden=active;
+    first.required=active;
+    f('guided-path').required=active;
+    const range=parkWindow(primary);
+    const bound=(input,on)=>{
+      if(on&&range){input.min=range.min;input.max=range.max;}
+      else{input.removeAttribute('min');input.removeAttribute('max');}
+    };
+    bound(first,repeat&&active);bound(ownDay,extra);
+    if(!active)return {};
+    f('entry-title').textContent=repeat?tx.secondEntry:tx.firstEntry;
+    const slot=slots.get(node);
+    if(slot.parentNode!==f('date-here'))f('date-here').append(slot);
+    slot.querySelector('b').textContent=tx.entryDay;
+    f('window').textContent=range?tx.windowLabel+' · '+primary+' – '+range.max:tx.parkLimit;
+    const route=f('guided-path').value;
+    const independent=extra?{day:ownDay.value,time:ownTime.value,gate:ownGate.value,path:ownPath.value}:null;
+    const bookingIssue=parkIssue({date:first.value,route,first:repeat?primary:undefined,independent});
+    const secondProblem=extra&&first.value&&route;
+    const bookingTarget=secondProblem?only:here;
+    const hint=bookingIssue?(bookingIssue==='parkRange'?tx.parkRange:tx.required+' · '+tx[bookingIssue]):'';
+    for(const box of [here,only]){
+      box.querySelector('[data-park-error]').textContent=box===bookingTarget?hint:'';
+      box.classList.toggle('fp-missing',box===bookingTarget&&!!bookingIssue);
+    }
+    const reservations=[[repeat?tx.secondEntry:tx.firstEntry,first.value,tx.parkSlot,route&&tx.pathLabel+' '+route].filter(Boolean).join(' · ')];
+    if(extra)reservations.push([tx.secondEntry,ownDay.value,ownTime.value,ownGate.value==='east'?tx.eastGate:ownGate.value==='south'?tx.southGate:'',ownGate.value==='east'&&ownPath.value,tx.passOnly,tx.reuse].filter(Boolean).join(' · '));
+    if(repeat&&ages.some(a=>counts[a]!==firstCounts[a]))reservations.push(tx.changedParty);
+    return {bookingIssue,bookingTarget,reservations};
+  }
+  function readDay(node,common,firstPark){
     const id=node.dataset.route,line=lines.find(t=>t.id===id);
     const field=k=>find(node,k),start=field('start'),end=field('last'),date=start.value,last=end.value;
     field('clear').hidden=!date&&!last;
@@ -103,11 +200,13 @@ export function attach(doc,win){
     const counts=own?countsFor(field('override')):common;
     const leg=k=>Number(node.querySelector('[name$="-'+k+'"]:checked')?.value||0);
     const meal=field('meal').checked?15000:0,pick=leg('pick'),back=leg('back');
-    const key=node.querySelector('.ltj-pass input:checked')?.value||'';
+    const repeat=id==='forest'&&!!firstPark;
+    const key=repeat?parkTicket(firstPark.key,true):node.querySelector('.ltj-pass input:checked')?.value||'';
+    const entry=id==='forest'?parkBooking(node,key,repeat,firstPark?.node||node,counts,firstPark?.counts||counts):{};
     // An undecided ticket contributes nothing to the provisional price.
     const q=fullQuote(prices,line,key||'own',counts,meal,pick,back);
-    const invalid=last&&date&&last<date?'dateError':'';
-    const repeat=id==='forest'&&days().find(d=>d.dataset.route===id)!==node;
+    const flexible=entry.reservations?'':last;
+    const invalid=flexible&&date&&flexible<date?'dateError':'';
     for(const option of node.querySelectorAll('[data-key]')){
       const k=option.dataset.key,price=ticketQuote(prices,id,k,counts);
       option.classList.toggle('ltj-on',k===key);
@@ -117,19 +216,14 @@ export function attach(doc,win){
         find(option,'diff').textContent=two&&price&&price.sum>two.sum?tx.diff+' +'+money(price.sum-two.sum):'';
       }
     }
-    if(id==='forest'){
-      const parks=days().filter(d=>d.dataset.route===id);
-      field('repeat').hidden=parks[parks.length-1]!==node||parks.length>=4;
-      node.querySelector('[data-key="own"] .ltj-desc').textContent=repeat?tx.reuse:tx.ownNote;
-    }
-    field('reschedule').querySelector('span').textContent=preferredDate({date,last},tx);
-    field('adjust').textContent=[own&&q?tx.myPaxHelp+' · '+size(q.n):'',last?tx.end+' '+last:''].filter(Boolean).join(' / ')||tx.changes;
+    field('reschedule').querySelector('span').textContent=preferredDate({date,last:flexible},tx);
+    field('adjust').textContent=[own&&q?tx.myPaxHelp+' · '+size(q.n):'',flexible?tx.end+' '+flexible:''].filter(Boolean).join(' / ')||(entry.reservations?tx.myPax:tx.changes);
     field('day-rate').textContent=q?size(q.n)+' · '+money(q.sum)+(q.extra?' · '+tx.alone+' +'+money(q.extra):''):tx.invalidCount;
     field('options').textContent=q&&(meal+pick+back)?'+'+money(q.n*(meal+pick+back)):tx.optional;
     field('chosen').textContent=key?label(key):tx.required;
     node.classList.toggle('lu-pending',!key);
-    field('pass-warning').textContent=id==='forest'&&key==='basic'?tx.forestWarn:id==='canyon'?tx.canyonWarn:'';
-    return {node,id,line,q,key,counts,meal,pick,back,date,last,invalid,own};
+    field('pass-warning').textContent=id==='forest'&&key==='basic'?tx.forestWarn:id==='canyon'?tx.canyonWarn:id==='forest'&&key==='two'?tx.ridesUsed:'';
+    return {node,id,line,q,key,counts,meal,pick,back,date,last:flexible,invalid,own,...entry};
   }
   function details(item){
     const {id,line,q,key,counts,meal,pick,back}=item;
@@ -138,8 +232,10 @@ export function attach(doc,win){
     const entries=[tx.pax+' · '+ages.filter(k=>counts[k]).map(k=>tx[k]+' × '+counts[k]).join(' / '),
       tx.incl+' · '+tx.guide+' · '+tx[id+'In'],
       tx.base+' · '+money(line.base)+' × '+n+' = '+money(line.base*n),
-      tx.ticket+' · '+(key?label(key):tx.ticketTodo)+(q.rows.length?' · '+money(q.admission):''),
-      ...q.rows.map(x=>tx[x.age]+' · '+money(x.price)+' × '+x.count)];
+      key==='reuse'?tx.reuse:tx.ticket+' · '+(key?label(key):tx.ticketTodo)+(q.rows.length?' · '+money(q.admission):''),
+      ...q.rows.map(x=>tx[x.age]+' · '+money(x.price)+' × '+x.count),...(item.reservations||[])];
+    if(id==='forest'&&key==='two')entries.push(tx.twoNote);
+    if(id!=='forest')entries.push(tx.singleEntry);
     if(meal)entries.push(tx.meal+' · '+money(meal)+' × '+n+' = '+money(meal*n));
     for(const [direction,amount] of [[tx.pick,pick],[tx.back,back]]){
       if(amount)entries.push(direction+' · '+(amount===5000?tx.local:tx.cross)+' · '+money(amount)+' × '+n+' = '+money(amount*n));
@@ -157,9 +253,8 @@ export function attach(doc,win){
   function render(){
     const rows=days(),has=id=>rows.some(d=>d.dataset.route===id);
     const agenda=el('calendar');
-    rows.forEach((node,i)=>{
+    rows.forEach(node=>{
       const slot=slots.get(node);
-      if(agenda.children[i]!==slot)agenda.insertBefore(slot,agenda.children[i]||null);
       const route=node.dataset.route;
       const name=lines.find(t=>t.id===route).name;
       const siblings=rows.filter(n=>n.dataset.route===route);
@@ -175,40 +270,45 @@ export function attach(doc,win){
     el('error').textContent='';el('feedback').textContent=tx.explainer;
     if(!rows.length)return;
     const common=countsFor(el('party'));
-    const bill=itinerary(rows.map(row=>readDay(row,common)));
+    const trips=[];
+    for(const row of rows)trips.push(readDay(row,common,trips.find(t=>t.id==='forest')));
+    const optional=trips.filter(t=>!t.reservations);
+    optional.forEach(({node},i)=>{
+      const slot=slots.get(node);
+      if(agenda.children[i]!==slot)agenda.insertBefore(slot,agenda.children[i]||null);
+    });
+    el('schedule').querySelector('.ltj-row').hidden=!optional.length;
+    const bill=itinerary(trips);
     const opened=Array.from(el('lines').querySelectorAll('details[open]')).map(x=>x.dataset.ref);
     el('lines').replaceChildren();
-    const steps=requiredSteps(bill.sorted,el('agree').checked);
+    // Resolve the first reservation before a return, even when the first date is blank.
+    const steps=requiredSteps(trips,el('agree').checked);
     const state=(id,ok,text)=>{
       const button=el(id);
       button.dataset.done=String(ok);
       button.setAttribute('aria-label',text+' · '+(ok?tx.readyLabel:tx.required));
       button.querySelector('b').textContent=text;
     };
-    const ticketTarget=steps.ticket?.node.querySelector('.lu-tickets');
+    const ticketTarget=steps.ticket?.bookingTarget||(steps.ticket?.id==='forest'?trips.find(t=>t.id==='forest'):steps.ticket)?.node.querySelector('.lu-tickets');
     const partyTarget=steps.party?.own?find(steps.party.node,'override'):el('party');
     next=steps.party?partyTarget:ticketTarget;
-    message=steps.party?tx.invalidCount:steps.ticket?steps.ticket.line.name+' · '+tx.needTicket:tx.needConsent;
+    message=steps.party?tx.invalidCount:steps.ticket?steps.ticket.line.name+' · '+(steps.ticket.bookingIssue?tx[steps.ticket.bookingIssue]:tx.needTicket):tx.needConsent;
     state('check-pax',!steps.party,tx.pax);
-    state('check-pass',!steps.ticket,tx.ticket+' '+steps.done+'/'+rows.length);
+    const stepTitle=trips.some(t=>t.reservations)?tx.admissions:tx.ticket;
+    state('check-pass',!steps.ticket,stepTitle+' '+steps.done+'/'+rows.length);
     state('check-confirm',el('agree').checked,tx.confirm);
     el('check-pax').onclick=()=>focusOn(partyTarget);
     el('check-pass').onclick=()=>focusOn(ticketTarget||rows[0].querySelector('.lu-tickets'));
     el('check-confirm').onclick=()=>focusOn(el('agree'));
-    el('unpriced').hidden=!steps.ticket;
+    el('unpriced').hidden=!trips.some(t=>!t.key);
     const draft=['[로투차 2027] '+(rows.length>1?tx.allDays:tx.ask)];
     for(const item of bill.sorted){
       const {node,line,date,last,q,key}=item;
       const issue=item.invalid||bill.issues.get(item);
       const warning=find(node,'warning');
       warning.textContent=issue?tx[issue]:'';
-      if(issue==='duplicate'){
-        find(node,'pass-warning').textContent=tx.duplicate;
-        const reuse=part('button',tx.reuse,warning);
-        reuse.type='button';reuse.dataset.reuse='';
-      }
       const when=preferredDate(item,tx);
-      const head=when+' · '+line.name,parts=details(item);
+      const head=when+' · '+node.querySelector('h3').textContent,parts=details(item);
       const section=part('div','',el('lines'),'lu-item');
       const go=part('button',head,section);
       go.type='button';go.dataset.jump=node.id;
@@ -216,6 +316,8 @@ export function attach(doc,win){
       const row=part('div','',section,'ltj-row');
       part('span',q?size(q.n)+' · '+(key?label(key):tx.ticketTodo):tx.invalidCount,row);
       part('b',cost,row);
+      if(item.bookingIssue)part('small',tx.required+' · '+tx[item.bookingIssue],section,'lu-extra');
+      if(item.reservations?.length>1&&key!=='reuse')part('small',item.reservations[1],section);
       const extra=q?.extra?tx.under+' · '+tx.extra+' +'+money(q.extra):'';
       if(extra)part('small',extra,section,'lu-extra');
       const info=part('details','',section);info.dataset.ref=node.id;info.open=opened.includes(node.id);
@@ -236,7 +338,7 @@ export function attach(doc,win){
       running.textContent=sum;
       if(!reduced())running.animate?.([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:180});
     }
-    el('next').textContent=steps.party?tx.pax:steps.ticket?tx.pass+' '+steps.done+'/'+rows.length:tx.summaryBtn;
+    el('next').textContent=steps.party?tx.pax:steps.ticket?(steps.ticket.bookingIssue?tx[steps.ticket.bookingIssue==='parkRange'?'entryDay':steps.ticket.bookingIssue]:tx.pass)+' '+steps.done+'/'+rows.length:tx.summaryBtn;
     draft.push('',tx.joinedCost+' '+sum);
     if(bill.extra)draft.push(tx.plusAll+' '+money(bill.sum+bill.extra),tx.split);
     draft.push(tx.later,tx.taxes,tx.condition);
@@ -251,10 +353,11 @@ export function attach(doc,win){
       const line=lines.find(t=>t.id===node.dataset.route);
       const list=find(node,'feed'),start=find(node,'start'),offers=matches(feed||[],line,today);
       if(offers.length)available=true;
-      const token=JSON.stringify(offers);
+      const visible=offers.filter(x=>(!start.min||x.day>=start.min)&&(!start.max||x.day<=start.max));
+      const token=JSON.stringify(visible);
       if(list.dataset.token!==token){
         list.dataset.token=token;list.replaceChildren();
-        for(const offer of offers){
+        for(const offer of visible){
           const button=part('button',offer.day.slice(5).replace('-','/')+' · '+tx.selected+' '+size(offer.pax),list);
           button.type='button';button.dataset.date=offer.day;
         }
@@ -334,7 +437,7 @@ export function attach(doc,win){
     for(const id of ids){
       if(!lines.some(l=>l.id===id))continue;
       const n=days().filter(d=>d.dataset.route===id).length;
-      if(!n||repeat&&id==='forest'&&n<4)latest=append(id);
+      if(!n||repeat&&id==='forest'&&n<2)latest=append(id);
     }
     edit();syncURL();return latest;
   }
@@ -360,18 +463,31 @@ export function attach(doc,win){
       const input=find(node,'start');input.value=d.date;edit(input);
     }else if('jump' in d){
       const trip=doc.getElementById(d.jump);
-      focusOn(trip.querySelector('.lu-tickets'));
+      focusOn(trip.querySelector('[data-guided-entry]:not([hidden])')||trip.querySelector('.lu-tickets:not([hidden])')||trip);
     }
-    else if('reuse' in d)node.querySelector('[value="own"]').click();
+    else if('soloEntry' in d||'cancelReturn' in d){
+      const trigger=find(node,'solo-entry'),open=trigger.getAttribute('aria-expanded')!=='true';
+      if(open)trigger.setAttribute('aria-expanded','true');
+      else clearReturn(node);
+      edit();
+      focusOn(open?find(node,'return-only'):trigger);
+    }
     else if('reschedule' in d)focusOn(slots.get(node));
     else if('clear' in d){find(node,'start').value='';find(node,'last').value='';edit();focusOn(slots.get(node));}
     else if('addPark' in d){
       const park=add(['forest'],true);
-      if(park)focusOn(park.querySelector('.lu-tickets'));
+      if(park){
+        if(find(node,'solo-entry').getAttribute('aria-expanded')==='true'){
+          find(park,'start').value=find(node,'return-date').value;
+          if(find(node,'park-gate').value==='east')find(park,'guided-path').value=find(node,'park-route').value;
+          clearReturn(node);edit();
+        }
+        focusOn(park);
+      }
     }
   });
   el('form').addEventListener('input',e=>edit(e.target));
-  el('form').addEventListener('change',e=>{if(e.target.type==='date')edit(e.target);});
+  el('form').addEventListener('change',e=>{if(e.target.type==='date'||e.target.tagName==='SELECT')edit(e.target);});
   function canProceed(){
     render();
     if(ready)return true;

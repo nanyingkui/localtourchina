@@ -168,3 +168,52 @@ html[data-lai-site] body #reservation .package-cards label.package-card{margin:0
 #reservation #config-tianmen .route.route-suspended strong{font-size:13px}
 #reservation #config-tianmen .route.route-suspended small{display:none}
 #reservation .config .tc-guide summary{font-weight:600;background:var(--tc-light);border-radius:12px;padding:12px}
+
+/* One park pass, up to two entry reservations. */
+:is(#join-2027,#reservation,#tc-en-entries) :is(.fp-book,.fp-fields,.fp-fixed,.fp-switch,.fp-select,.fp-reuse,.fp-adds,.fp-rule,[data-repeat],[data-entry]){
+  box-sizing:border-box;min-width:0;max-width:100%;word-break:keep-all;overflow-wrap:anywhere
+}
+#tc-en-entries[hidden],#tc-en-entries [hidden],#reservation .forest-visit[hidden],#join-2027 .lu-day [hidden]{display:none!important}
+#join-2027 .fp-book,#tc-en-entries,#reservation .forest-visit{padding:15px;border:1px solid var(--tc-edge,#dde0e3);border-radius:17px;background:#f7f8fa;margin:14px 0;scroll-margin-top:95px}
+#join-2027 .fp-book>strong,#tc-en-entries>strong{font-size:17px;margin-right:8px}
+#join-2027 .fp-book .lu-date{grid-template-columns:minmax(0,1fr);gap:7px;padding:11px 0}
+#join-2027 .fp-book .lu-date>span{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+#join-2027 .fp-book .lu-date b{font-size:14px}
+#join-2027 .fp-book .fp-fixed{display:block;border-radius:10px;background:#e8ebed;padding:10px 12px;color:#1b1c20;font-weight:650;font-size:14px}
+#join-2027 .fp-book .fp-select,#tc-en-entries .fp-fields label,#reservation .fp-fields label,#join-2027 .fp-fields label{display:grid;gap:6px;align-content:end;font-size:14px;line-height:1.4;margin:0;color:#34363a;min-width:0;font-weight:650}
+#join-2027 .fp-book .fp-select{margin-top:12px}
+:is(#reservation,#join-2027,#tc-en-entries) .fp-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+:is(#reservation,#join-2027,#tc-en-entries) :is(.fp-fields,.fp-select) :is(input,select),#join-2027 .fp-book input[type=date]{
+  font:inherit;font-weight:500;font-size:16px;line-height:1.3;box-sizing:border-box;background:#fff;border:1px solid #cdd0d4;border-radius:12px;min-height:47px;padding:9px;min-width:0;width:100%;max-width:100%;color:#1b1c20
+}
+:is(#join-2027,#reservation,#tc-en-entries) :is([data-window],.fp-rule,[data-park-error]),#join-2027 .fp-book [data-window],#tc-en-entries small{
+  display:block;text-align:left;margin:9px 0 0;color:#535862;font-size:14px;line-height:1.5
+}
+:is(#join-2027,#reservation,#tc-en-entries) [data-window]:empty,:is(#join-2027,#tc-en-entries) [data-park-error]:empty{display:none}
+#join-2027 .fp-book small[data-park-error]:not(:empty),#tc-en-entries [data-park-error]:not(:empty),#reservation .forest-visit #forestDateError.show{
+  background:#eaffbb;color:#1b1c20;font-weight:650;padding:8px 10px;border-radius:11px;margin-top:10px
+}
+#join-2027 .fp-book:focus-visible,#join-2027 .fp-book:focus-within{outline:2px solid #1b1c20;outline-offset:2px}
+#join-2027 .fp-reuse{margin-top:12px;background:#efffd2;font-size:14px;padding:13px;line-height:1.55;border-radius:13px;color:var(--tc-ink);font-weight:600}
+#join-2027 .lu-day [data-repeat]{display:block;margin-top:16px;border-top:1px solid var(--tc-edge);padding-top:12px}
+#join-2027 .lu-day [data-repeat] small{text-align:left}
+#join-2027 .fp-adds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:9px;margin:10px 0}
+#join-2027 .lu-day .fp-adds .lu-light{display:flex;flex-wrap:wrap;gap:4px 10px;align-content:center;align-items:center;justify-content:space-between;min-height:52px;padding:11px 13px!important;
+  font-size:14px;line-height:1.45;background:white;color:#1b1c20;border:1px solid #d4d6da;border-radius:14px!important;width:100%;margin:0;white-space:normal;text-align:left}
+#join-2027 .lu-day .fp-adds [data-add-park].lu-light{color:white;background:#1b1c20;border-color:#1b1c20}
+#join-2027 .lu-day .fp-adds [data-add-park] b{color:var(--tc-lime);font-size:15px}
+#join-2027 .lu-day .fp-adds [data-solo-entry][aria-expanded=true]{border-color:#1b1c20;background:#efffd2}
+#join-2027 .lu-day .fp-adds b{white-space:nowrap}
+#tc-en-entries [data-entry]{border-top:1px solid #dfe1e4;padding-top:12px;margin:14px 0}
+#reservation .fp-switch,#tc-en-entries .fp-switch{margin:10px 0 14px;display:flex;align-items:center;gap:10px;padding:13px;border-radius:14px;border:1px solid #cfd4da;background:#fff;min-height:50px;font-size:15px;cursor:pointer}
+:is(#reservation,#tc-en-entries) .fp-switch input{appearance:auto;width:20px;height:20px;min-height:0;margin:0;accent-color:#1b1c20;flex:0 0 auto}
+:is(#reservation,#tc-en-entries) .fp-switch b{margin-left:auto;padding:4px 9px;background:#c1ff39;color:#1b1c20;white-space:nowrap;border-radius:10px}
+:is(#reservation,#tc-en-entries) label.fp-switch:has(:checked){border-color:#1b1c20;background:#f6ffe3}
+#reservation .forest-visit .subhead{display:flex;gap:8px;align-items:center}
+#reservation .forest-visit .field.tc-pending>span:after{display:none}
+#join-2027 .tc-steps button b{overflow-wrap:anywhere;white-space:normal}
+@media(max-width:460px){
+  :is(#reservation,#join-2027,#tc-en-entries) .fp-fields{grid-template-columns:minmax(0,1fr)}
+  #join-2027 .fp-book,#tc-en-entries,#reservation .forest-visit{padding:12px}
+  #join-2027 .fp-adds{grid-template-columns:1fr}
+}
