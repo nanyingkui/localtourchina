@@ -4,6 +4,9 @@ const art=readFileSync(new URL('./flight.svg',import.meta.url),'utf8')
   .replace('<svg ','<svg class="lai-art" aria-hidden="true" ')
   .replaceAll('id="','id="lai-flight-').replaceAll('url(#','url(#lai-flight-');
 const paths={
+ stay:'M3 19V5m18 14v-7q0-3-3-3h-5v7M3 16h18M10 11a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM17 2v4m-2-2h4',
+ gem:'M2 9l5-6h10l5 6-10 12L2 9ZM2 9h20M12 3 8 9l4 12 4-12-4-6',
+ check:'m5 12 4 4L19 6',
  globe:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0ZM16 12a4 9.5 0 1 1-8 0 4 9.5 0 0 1 8 0ZM3.5 8.5h17M3.5 15.5h17',
  sparkle:'M13 7Q14 13 21 14Q14 15 13 22Q12 15 5 14Q12 13 13 7ZM5 2q0 4 4 4-4 0-4 4 0-4-4-4 4 0 4-4ZM19 2v4m-2-2h4',
  arrow:'M4 12h16m-6-6 6 6-6 6',right:'m9 5 7 7-7 7',
@@ -18,8 +21,8 @@ const paths={
 };
 export const symbol=name=>`<svg class="lai-icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="${paths[name]}"/></svg>`;
 const copy={
- home:['홈','首页','Home'], tours:['투어','行程','Tours'], tickets:['입장권','门票','Tickets'], services:['서비스','服务','Services'],
- tools:['여행 서비스','旅行服务','Services'], private:['단독 여행','私人定制','Private trips'],
+ home:['홈','首页','Home'], tours:['투어','短线游','Tours'], stay:['패키지','含宿团','Packages'], tickets:['입장권','门票','Tickets'], services:['서비스','服务','Services'],
+ tools:['여행 서비스','旅行服务','Services'], private:['숙박 패키지','含住宿套餐','Packages'],
  option:['여행 메뉴','旅行菜单','Travel menu'], hero:['장가계 자유 조인투어','张家界自由拼团','Zhangjiajie tours'],
  sub:['원하는 날만 한국어 가이드와 함께','按天选线路，全程韩语导游','Pick your days with a Korean guide'],
  start:['코스 고르기','选择行程','Pick tours'], overview:['장가계 여행','张家界行程','Explore Zhangjiajie'],
@@ -35,13 +38,13 @@ export function identity(i){
   hero:`<div class="lai-head">
     <a class="lai-hero" href="${tours}">${art}
      <div><h1>${symbol('sparkle')}${tx.hero}</h1><p>${tx.sub}</p><span class="lai-start">${tx.start}${symbol('arrow')}</span></div></a>
-    <nav class="lai-actions" aria-label="${tx.option}">${link('#package-options','edit',tx.private)}${link(tickets,'ticket',tx.tickets)}${link(root+'services.html','grid',tx.tools)}</nav>
+    <nav class="lai-actions" aria-label="${tx.option}">${link('#package-options','stay',tx.private)}${link(tickets,'ticket',tx.tickets)}${link(root+'services.html','grid',tx.tools)}</nav>
    </div>`,
   view:`<button class="lai-view" type="button" aria-pressed="false" hidden aria-label="${tx.compact}" data-list-label="${tx.all}" data-grid-label="${tx.compact}">${symbol('grid')}${symbol('list')}</button>`,
   filter:`<div class="lai-search" hidden><label>${symbol('search')}<input type="search" autocomplete="off" aria-label="${tx.filter}" placeholder="${tx.filter}" aria-controls="services lu-title"></label><span role="status" hidden>${tx.empty}</span></div>`,
   wrap(page,path,js,mark){
    const key=path.slice(root.length-1);
-   const nav=[['index.html','bag',tx.home],['day-tours.html','route',tx.tours],['tickets.html','ticket',tx.tickets],['services.html','grid',tx.services]];
+   const nav=[['index.html','bag',tx.home],['day-tours.html','route',tx.tours],['trips.html','stay',tx.stay],['tickets.html','ticket',tx.tickets],['services.html','grid',tx.services]];
    const fixed=nav.some(([p])=>p===key);
    const direct={'day-tours.html':tours,'tickets.html':tickets};
    const dock=`<nav class="lai-dock" aria-label="${tx.option}">${nav.map(([p,icon,label])=>`<a href="${direct[p]||root+p}"${key===p?' aria-current="page"':''}>${symbol(icon)}<span>${label}</span></a>`).join('')}</nav>`;

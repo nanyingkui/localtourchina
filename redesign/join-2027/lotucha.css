@@ -143,14 +143,14 @@ body.lai-public.ltc-wanderlog.ltc-calm .calm-service-option[hidden]{display:none
 @media(max-width:760px){
  body.lai-public.lai-nav{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
  body.lai-public.ltc-wanderlog nav.lai-dock:not([hidden]){
-  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;isolation:isolate;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:34;
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;isolation:isolate;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:34;
   background:rgb(255 255 255 / 94%)!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
   border-radius:99px!important;padding:5px!important;border:1px solid rgb(25 26 29 / 10%)!important;
-  width:min(92vw,480px);box-shadow:0 5px 27px rgb(25 26 29 / 10%)!important;margin:0!important;gap:0!important
+  width:min(calc(100vw - 20px),520px);box-shadow:0 5px 27px rgb(25 26 29 / 10%)!important;margin:0!important;gap:0!important
  }
  body.lai-public.ltc-wanderlog .lai-dock>a{
   display:flex!important;flex-flow:column;align-items:center;justify-content:center;gap:2px;min-height:53px;border:0!important;color:var(--lu-ink)!important;
-  padding:4px 1px!important;font-weight:750!important;font-size:12px!important;line-height:1.1;letter-spacing:-.02em!important;
+  padding:4px 1px!important;font-weight:750!important;font-size:clamp(10.5px,3.25vw,12px)!important;line-height:1.1;letter-spacing:-.02em!important;
   border-radius:99px!important;text-align:center;text-decoration:none!important
  }
  .lai-public .lai-dock .lai-icon{height:24px;width:24px;stroke-width:2.5}

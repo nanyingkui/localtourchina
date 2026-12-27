@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {tours,copy,locales} from '../redesign/join-2027/content.mjs';
 import {finishPage} from '../redesign/join-2027/finish.mjs';
+import {packageStore} from '../redesign/join-2027/packages.mjs';
 import {identity,symbol} from '../redesign/join-2027/identity.mjs';
 const repo=fileURLToPath(new URL('../',import.meta.url));
 const site=path.join(repo,'_site');
@@ -77,7 +78,7 @@ for(const [i,lang] of locales.entries()){
       ${app.art}<div class="lai-duo-copy"><b>${symbol('sparkle')}${tx.pair}</b>
       <span><strong>${bundle}</strong> · ${tx.each} · ${tx.compact}</span><small>${tx.ownShort}</small>
       <button type="button" id="ltj-pair">${tx.both}${icon('plus')}</button></div>
-    </div>`:`<a class="lai-suggestion" href="${link('forest,tianmen')}">${symbol('sparkle')}<span><b>${tx.pair} · ${bundle}</b><small>${tx.per}</small></span>${symbol('right')}</a>`;
+    </div>`:`<a class="lai-suggestion" href="${link('forest,tianmen')}">${symbol('sparkle')}<span><b>${tx.pair} · <span class="lp-amount">${bundle}</span></b><small>${tx.per}</small></span>${symbol('right')}</a>`;
   const entry=`<section class="lu-entry" aria-labelledby="lu-title">
     ${pair(false)}<div class="lu-top"><h2 id="lu-title">${app.labels.overview}</h2>
       <a href="${link()}">${tx.see} ${icon('arrow')}</a>${app.view}</div>
@@ -223,6 +224,7 @@ transform('admin.html',s=>s.replace(/<script type="module" src="\/assets\/admin-
 
 
 // LOTUCHA AI 1.4.1 · Keep the separate traveler PWA, Care and account shells intact.
+const stays={css:stage('packages.css'),js:stage('package-picker.mjs')};
 const theme=stage('lotucha.css'),controls=stage('public-ui.mjs'),mark=stage('mark.svg');
 for(const name of JSON.parse(fs.readFileSync(path.join(repo,'public-release-manifest.json'),'utf8'))){
   if(!name.endsWith('.html')||/^(?:zh\/|en\/)?(?:admin|app\/|care\/|account|inquiry-status|privacy|lotucha\/|auth|support)/.test(name))continue;
@@ -238,7 +240,7 @@ for(const name of JSON.parse(fs.readFileSync(path.join(repo,'public-release-mani
     .replace(/(<h2 id="wl-home-title">)[^<]+/,`$1${copy.hotelTrips[i]}`)
     .replace(/(<div class="lt-duo"[^>]*>\s*<strong>)[^<]+/g,`$1${copy.legacy[i]}`)
     .replace(/(<a data-pair-link [^>]+>)[^<]+/g,`$1${copy.legacy[i]} →`);
-  fs.writeFileSync(file,identity(i).wrap(page,name,controls,mark));
+  fs.writeFileSync(file,packageStore(identity(i).wrap(page,name,controls,mark),name,i,stays));
 }
 // All public HTML in the release, including pages with a separate navigation shell.
 const visualAssets={

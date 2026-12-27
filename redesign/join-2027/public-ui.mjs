@@ -17,7 +17,7 @@ if(search){
   const normalize=text=>text.toLowerCase().normalize('NFKC').replace(/\s+/g,'');
   const filter=()=>{
     const needle=normalize(search.querySelector('input').value);
-    for(const item of items)item.hidden=!normalize(item.textContent).includes(needle);
+    for(const item of items)item.hidden=!normalize(item.textContent+' '+(item.dataset.searchTerms||'')).includes(needle);
     services.hidden=!services.querySelector('.calm-service-option:not([hidden])');
     if(tours)tours.hidden=!tours.querySelector('.lu-card:not([hidden]),.lai-suggestion:not([hidden])');
     search.querySelector('[role=status]').hidden=items.some(x=>!x.hidden);
