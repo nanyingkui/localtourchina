@@ -66,7 +66,10 @@ export function itinerary(items){
 export function attach(doc,win){
   const el=id=>doc.getElementById('ltj-'+id);
   const {lines,tx,lang,prices}=JSON.parse(el('data').textContent);
-  const find=(node,key)=>node.querySelector('[data-'+key+']');
+  // One date input per trip. Keep it mounted in the schedule while options change.
+  const slots=new WeakMap();
+  const find=(node,key)=>(['start','feed','warning'].includes(key)?slots.get(node):node).querySelector('[data-'+key+']');
+  const owner=target=>target.closest('article')||doc.getElementById(target.closest('.lu-slot')?.dataset.forDay||'');
   const size=n=>n===1&&lang==='en'?'1 guest':n+tx.guests;
   const label=key=>key==='site'?tx.tk2:tx[key];
   const search=new URLSearchParams(win.location.search);
@@ -115,6 +118,7 @@ export function attach(doc,win){
       field('repeat').hidden=parks[parks.length-1]!==node||parks.length>=4;
       node.querySelector('[data-key="own"] .ltj-desc').textContent=repeat?tx.reuse:tx.ownNote;
     }
+    field('reschedule').querySelector('span').textContent=date||tx.clearDate;
     field('adjust').textContent=[own&&q?tx.myPaxHelp+' · '+size(q.n):'',last?tx.end+' '+last:''].filter(Boolean).join(' / ')||tx.changes;
     field('day-rate').textContent=q?size(q.n)+' · '+money(q.sum)+(q.extra?' · '+tx.alone+' +'+money(q.extra):''):tx.invalidCount;
     field('options').textContent=q&&(meal+pick+back)?'+'+money(q.n*(meal+pick+back)):tx.optional;
@@ -147,6 +151,18 @@ export function attach(doc,win){
   }
   function render(){
     const rows=days(),has=id=>rows.some(d=>d.dataset.route===id);
+    const agenda=el('calendar');
+    rows.forEach((node,i)=>{
+      const slot=slots.get(node);
+      if(agenda.children[i]!==slot)agenda.insertBefore(slot,agenda.children[i]||null);
+      const route=node.dataset.route;
+      const name=lines.find(t=>t.id===route).name;
+      const siblings=rows.filter(n=>n.dataset.route===route);
+      const title=siblings.length>1?name+' · '+(siblings.indexOf(node)+1):name;
+      slot.querySelector('b').textContent=title;
+      node.querySelector('h3').textContent=title;
+      find(node,'start').setAttribute('aria-label',title+' · '+tx.start);
+    });
     for(const c of cards)c.setAttribute('aria-pressed',String(has(c.dataset.jRoute)));
     el('pair').closest('.lu-pair').hidden=has('forest')&&has('tianmen');
     el('form').hidden=!rows.length;
@@ -165,11 +181,15 @@ export function attach(doc,win){
       const warning=find(node,'warning');
       warning.textContent=issue?tx[issue]:'';
       if(issue==='duplicate'){
+        find(node,'pass-warning').textContent=tx.duplicate;
         const reuse=part('button',tx.reuse,warning);
         reuse.type='button';reuse.dataset.reuse='';
       }
       find(node,'start').setAttribute('aria-invalid',String(!!blocked&&issue!=='invalidCount'));
-      if(!next&&(!date||blocked))next=issue==='invalidCount'?(item.own?find(node,'override'):el('party')):find(node,'start');
+      if(!next&&(!date||blocked)){
+        next=issue==='invalidCount'?(item.own?find(node,'override'):el('party')):find(node,'start');
+        if(issue==='dateError'&&date&&find(node,'start').validity.valid)next=find(node,'last');
+      }
       const when=(date||tx.clearDate)+(last&&last!==date?' ~ '+last:'');
       const head=when+' · '+line.name,parts=details(item);
       const section=part('div','',el('lines'),'lu-item');
@@ -249,7 +269,7 @@ export function attach(doc,win){
     if(!node)return;
     for(let p=node.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
     node.scrollIntoView({block:'center',behavior:reduced()?'auto':'smooth'});
-    (node.matches('input,button,[tabindex]')?node:node.querySelector('input,button'))?.focus({preventScroll:true});
+    (node.matches('input,button,[tabindex]')?node:node.querySelector('input:not(:disabled),summary,button:not(:disabled)'))?.focus({preventScroll:true});
   };
   function edit(target){
     version++;
@@ -259,7 +279,7 @@ export function attach(doc,win){
       for(const k of ages)node.querySelector('[id$="-'+k+'"]').value=el(k).value;
     }
     if(target?.matches('[data-start]')){
-      const last=find(target.closest('article'),'last');
+      const last=find(owner(target),'last');
       if(last.value<target.value)last.value='';
     }
     render();showFeed();
@@ -277,6 +297,9 @@ export function attach(doc,win){
     copy.innerHTML=tmpl.innerHTML.replace(/UID/g,String(++uid));
     const node=copy.content.firstElementChild;
     node.id='ltj-day-'+uid;
+    const slot=node.querySelector('.lu-slot');
+    slot.dataset.forDay=node.id;
+    slots.set(node,slot);
     if(days().some(d=>d.dataset.route===id))node.querySelector('.lu-tickets').open=false;
     el('days').append(node);
     node.querySelector('.lu-flex').addEventListener('toggle',e=>{
@@ -287,7 +310,7 @@ export function attach(doc,win){
   }
   function remove(nodes){
     undo=nodes.map(node=>({node,index:days().indexOf(node)}));
-    for(const n of nodes)n.remove();
+    for(const n of nodes){slots.get(n).remove();n.remove();}
     el('undo').hidden=false;win.clearTimeout(timer);
     timer=win.setTimeout(()=>{el('undo').hidden=true;undo=[];},6500);
     edit();syncURL();
@@ -317,7 +340,7 @@ export function attach(doc,win){
   el('form').addEventListener('click',e=>{
     const b=e.target.closest('button');
     if(!b)return;
-    const d=b.dataset,node=b.closest('article');
+    const d=b.dataset,node=owner(b);
     if('delta' in d){
       const input=b.parentNode.querySelector('input');
       input.value=String(Math.max(0,Math.min(99,(input.valueAsNumber||0)+Number(d.delta))));edit(input);
@@ -326,9 +349,16 @@ export function attach(doc,win){
       remove([node]);if(!days().length)card.focus();
     }else if('date' in d){
       const input=find(node,'start');input.value=d.date;edit(input);
-    }else if('jump' in d)focusOn(doc.getElementById(d.jump));
+    }else if('jump' in d){
+      const trip=doc.getElementById(d.jump),date=find(trip,'start');
+      focusOn(date.value?trip:date);
+    }
     else if('reuse' in d)node.querySelector('[value="own"]').click();
-    else if('addPark' in d)focusOn(add(['forest'],true));
+    else if('reschedule' in d)focusOn(find(node,'start'));
+    else if('addPark' in d){
+      const park=add(['forest'],true);
+      if(park)focusOn(find(park,'start'));
+    }
   });
   el('form').addEventListener('input',e=>edit(e.target));
   el('form').addEventListener('change',e=>{if(e.target.type==='date')edit(e.target);});

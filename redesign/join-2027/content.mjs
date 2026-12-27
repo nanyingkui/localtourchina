@@ -23,6 +23,11 @@ export const tours=[
 ];
 export const locales=['ko','zh','en'];
 export const copy={
+  shortTours:['조인·단독 투어','拼团与私人游','Shared & private tours'],
+  hotelTrips:['단독 여행 · 인원별 일정과 요금','私人行程与报价','Private trips and prices'],
+  tourPage:['장가계 조인투어와 단독 투어','张家界自由拼团与私人游','Zhangjiajie shared and private tours'],
+  tourDescription:['삼림공원, 천문산, 황룡동과 대협곡, 부용진 야경까지. 한국어 조인투어는 코스마다 날짜와 입장권을 따로 고르세요. 우리 일행만 떠나는 단독 투어도 비교할 수 있어요.','张家界韩语拼团可分别选择森林公园、天门山、黄龙洞与大峡谷、芙蓉镇夜游的日期及选配。也可对比私人游报价。','Choose independent dates for Forest Park, Tianmen, the cave and canyon, or Furong Town with a Korean-speaking guide. Compare shared and private tours.'],
+  calendarHelp:['연속된 날짜가 아니어도 돼요','可选择不连续的日期','Days can be nonconsecutive'],
   legacy:['1~3일 단독 투어','一至三天私人游','1–3 day private tours'],
   changes:['이날 인원·날짜 조정','调整当天人数或备选日期','Change guests or date range'],
   pickTitle:['가고 싶은 날만, 함께 걸어요','想去哪几站，由你来选','Pick the days you want a guide'],

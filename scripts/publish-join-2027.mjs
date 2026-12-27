@@ -128,10 +128,13 @@ for(const [i,lang] of locales.entries()){
         <header class="lu-day-title">${pic(t)}<div><h3>${t.name}</h3><small data-day-rate></small></div>
         <button type="button" data-remove aria-label="${tx.removeTrip} · ${t.name}">${icon('close')}</button></header>
         <div class="lu-meet">${icon('pin')}<span>${t.meet}</span></div>
-        <div class="lu-date"><label>${icon('date')}${tx.start}<input type="date" data-start required max="2027-12-31"></label>
-        <small>${tx.deadline}${t.lead}${tx.lead}</small></div>
-        <div class="lu-dates" data-feed></div>
-        <small class="lu-warning" data-warning role="status"></small>
+        <div class="lu-slot">
+          <label class="lu-date"><span><b>${t.name}</b><small>${tx.deadline}${t.lead}${tx.lead}</small></span>
+          <input type="date" aria-label="${t.name} · ${tx.start}" data-start required max="2027-12-31"></label>
+          <div class="lu-dates" data-feed></div>
+          <small class="lu-warning" data-warning role="status"></small>
+        </div>
+        <button type="button" class="lu-reschedule" data-reschedule>${icon('date')}<span></span></button>
         <details class="lu-adjust"><summary data-adjust>${tx.changes}</summary><details class="lu-flex"><summary>${tx.flexible}</summary><label>${tx.end}<input type="date" data-last max="2027-12-31"></label><small>${tx.info}</small></details>
         <label class="ltj-check"><input type="checkbox" data-own-pax>${tx.myPax}</label>
         <div data-override hidden>${party}</div></details>
@@ -158,7 +161,11 @@ for(const [i,lang] of locales.entries()){
         <form id="ltj-form" hidden novalidate>
           <div class="ltj-settings">
             <div class="lu-box" id="ltj-party"><div class="ltj-row"><h3>${tx.pax}</h3><small>${tx.sharedPax}</small></div>${party}</div>
-            <div class="ltj-row ltj-status"><small id="ltj-status" role="status">${tx.updating}</small><button type="button" id="ltj-refresh" aria-label="${tx.refresh}">${icon('refresh')}</button></div>
+            <div class="lu-box" id="ltj-schedule">
+              <div class="ltj-row"><h3>${tx.chooseDays}</h3><small>${tx.calendarHelp}</small></div>
+              <div id="ltj-calendar"></div>
+              <div class="ltj-row ltj-status"><small id="ltj-status" role="status">${tx.updating}</small><button type="button" id="ltj-refresh" aria-label="${tx.refresh}">${icon('refresh')}</button></div>
+            </div>
             <div id="ltj-days"></div>
             <a href="#join-2027" class="lu-light">${icon('plus')}${tx.startOver}</a>
           </div>
@@ -184,7 +191,13 @@ for(const [i,lang] of locales.entries()){
     </section>`;
     const from=s.indexOf('<header class="calm-hub-intro">'),first=s.indexOf('<section class="lt-break" id="two-days"'),end=s.indexOf('<aside class="calm-hub-help"');
     if(from<0||first<=from||end<=first)throw Error('Private tours layout changed');
-    return style(s.slice(0,from)+shared+`<div id="ltj-private-panel"><p class="lu-private-label">${tx.privateHint}</p>`+s.slice(first,end)+'</div>'+s.slice(end));
+    const title=tx.tourPage+' | 로투차 LocalTour China';
+    const pageHead=s.slice(0,from)
+      .replace(/<title>[^<]+<\/title>/,`<title>${html(title)}</title>`)
+      .replace(/(<meta property="og:title" content=")[^"]+/,`$1${html(title)}`)
+      .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]+/g,`$1${html(tx.tourDescription)}`)
+      .replace(/(<span aria-current="page">)[^<]+(<\/span><\/li><\/ol><\/nav>)/,`$1${tx.shortTours}$2`);
+    return style(pageHead+shared+`<div id="ltj-private-panel"><p class="lu-private-label">${tx.privateHint}</p>`+s.slice(first,end)+'</div>'+s.slice(end));
   });
 }
 // Preserve the single original operator console and its authentication.
@@ -212,6 +225,7 @@ for(const name of JSON.parse(fs.readFileSync(path.join(repo,'public-release-mani
   const page=insert(source,'</head>',`<link rel="stylesheet" data-lotu-app="1.3.0" href="${theme}">`)
     .replace(/(<div class="lt-nav-quick"[^>]*>\s*)<a href="([^"]*day-tours\.html)">[^<]*<\/a>/g,
       `$1<a href="$2#join-2027">${copy.joined[i]}</a><a href="$2#two-days">${copy.legacy[i]}</a>`)
+    .replace(/(<h2 id="wl-home-title">)[^<]+/,`$1${copy.hotelTrips[i]}`)
     .replace(/(<div class="lt-duo"[^>]*>\s*<strong>)[^<]+/g,`$1${copy.legacy[i]}`)
     .replace(/(<a data-pair-link [^>]+>)[^<]+/g,`$1${copy.legacy[i]} →`);
   fs.writeFileSync(file,page);
