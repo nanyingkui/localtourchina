@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 240" preserveAspectRatio="xMaxYMid meet">
+<svg data-lai-scene="flight" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 240" preserveAspectRatio="xMaxYMid meet">
  <defs>
   <linearGradient id="sun" x2=".5" y2="1"><stop stop-color="#d3ff67"/><stop offset="1" stop-color="#b5ef30"/></linearGradient>
   <linearGradient id="hill"><stop stop-color="#222326"/><stop offset=".74" stop-color="#86898f"/></linearGradient>
   <linearGradient id="fade"><stop stop-color="#222326"/><stop offset="1" stop-color="#222326" stop-opacity="0"/></linearGradient>
  </defs>
- <circle cx="262" cy="93" r="69" fill="url(#sun)"/>
- <path d="M15 212 197 83 223 104 245 94 287 133 370 75V240H15Z" fill="url(#hill)"/>
- <path d="M0 185 122 124 168 140 197 122 238 147 275 139 327 100 370 112V240H0Z" fill="#55585f"/>
+ <circle data-parallax="0 14" cx="262" cy="93" r="69" fill="url(#sun)"/>
+ <path data-parallax="0 10" d="M15 212 197 83 223 104 245 94 287 133 370 75V240H15Z" fill="url(#hill)"/>
+ <path data-parallax="0 6" d="M0 185 122 124 168 140 197 122 238 147 275 139 327 100 370 112V240H0Z" fill="#55585f"/>
  <path d="M0 206 91 170 171 188 247 168 310 149 370 166V240H0Z" fill="#383b41"/>
  <path d="M152 240Q199 224 237 220C301 210 322 209 312 190C304 176 241 174 235 161Q231 154 251 146" class="lai-trail" fill="none" stroke="#c1ff39" stroke-width="3.4" stroke-dasharray="7 7" stroke-linecap="round"/>
  <path fill="url(#fade)" d="M0 0h240v240H0z"/>
- <path class="lai-plane" fill="#17181b" d="M281.4 49.2c3.4-1.3 6.2 1.3 5 4.8l-14.9 41c-1.4 4.1-6.1 4.4-7.8.6l-6.6-14.1 23.2-27-26.8 23.1-14.6-5.8c-3.5-1.6-3.1-6.6.7-8Z"/>
+ <g data-parallax="26 -20"><path class="lai-plane" fill="#17181b" d="M281.4 49.2c3.4-1.3 6.2 1.3 5 4.8l-14.9 41c-1.4 4.1-6.1 4.4-7.8.6l-6.6-14.1 23.2-27-26.8 23.1-14.6-5.8c-3.5-1.6-3.1-6.6.7-8Z"/></g>
 </svg>

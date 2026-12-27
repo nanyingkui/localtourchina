@@ -4,6 +4,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {tours,copy,locales} from '../redesign/join-2027/content.mjs';
+import {finishPage} from '../redesign/join-2027/finish.mjs';
 import {identity,symbol} from '../redesign/join-2027/identity.mjs';
 const repo=fileURLToPath(new URL('../',import.meta.url));
 const site=path.join(repo,'_site');
@@ -91,7 +92,7 @@ for(const [i,lang] of locales.entries()){
   });
   transform(prefix+'services.html',s=>insert(style(s),'<section class="calm-service-grid"',app.filter)
     .replace(/(<a class="calm-service-option" href="[^"]*day-tours\.html)">\s*<h2>[^<]+<\/h2>/,`$1#two-days"><h2>${tx.legacy}</h2>`)
-    .replace(/(<section class="calm-service-grid"[^>]*>)/,`$1<a class="calm-service-option lai-shared" href="${link()}"><h2>${tx.joined}</h2><p>${tx.flexibleDays}</p><span class="calm-option-action">${app.labels.start} →</span></a>`)
+    .replace(/(<section class="calm-service-grid"[^>]*>)/,`$1<a class="calm-service-option lai-shared" href="${link()}"><h2>${tx.joined}</h2><p>${tx.flexibleDays}</p><span class="calm-option-action">${app.labels.start}</span></a>`)
     .replace(/(<section class="calm-service-grid"[\s\S]*?<\/section>)/,`$1${entry}`));
   for(const t of lines){
     const file=prefix+(prefix?'tours/':'day-')+t.id+'.html';
@@ -238,6 +239,19 @@ for(const name of JSON.parse(fs.readFileSync(path.join(repo,'public-release-mani
     .replace(/(<div class="lt-duo"[^>]*>\s*<strong>)[^<]+/g,`$1${copy.legacy[i]}`)
     .replace(/(<a data-pair-link [^>]+>)[^<]+/g,`$1${copy.legacy[i]} →`);
   fs.writeFileSync(file,identity(i).wrap(page,name,controls,mark));
+}
+// All public HTML in the release, including pages with a separate navigation shell.
+const visualAssets={
+  sheet:stage('finish.css'),motion:stage('motion.mjs'),
+  preview:fs.readFileSync(asset('preview.css'),'utf8')
+};
+for(const name of JSON.parse(fs.readFileSync(path.join(repo,'public-release-manifest.json'),'utf8'))){
+  if(!name.endsWith('.html')||name==='admin.html')continue;
+  const file=path.join(site,name);
+  if(!fs.existsSync(file))continue;
+  const before=fs.readFileSync(file,'utf8');
+  const after=finishPage(before,name,visualAssets);
+  if(before!==after)fs.writeFileSync(file,after);
 }
 // Refresh only the existing operator module chain after adding optional revisit slots.
 for(const [name,before,after] of [['admin-route.mjs','admin.js?v=join-2027a','admin.js?v=join-2027b'],['admin.js','admin-join-2027.mjs?v=1','admin-join-2027.mjs?v=2']]){

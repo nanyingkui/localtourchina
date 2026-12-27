@@ -1,0 +1,5 @@
+/* Local-only handbook preview, under its original inline-only CSP. */
+:root,body{--ink:#17181b;--text:#292b30;--primary:#222326;--green:#292b30;--muted:#5a5f67;--line:#e0e2e6;--paper:#f6f7f8;--soft:#eef0f2}
+body :is(.btn,.nav-link){min-width:0;white-space:normal;overflow-wrap:anywhere;border-radius:16px}
+body :is(.integration-heading,.integration-label,.nav-link){color:#222326}
+body .btn.btn-primary,body .nav.nav-pills .nav-link.active{background:#c1ff39!important;color:#17181b!important;border-color:transparent!important}

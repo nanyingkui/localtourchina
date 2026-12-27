@@ -1,0 +1,233 @@
+/* LOTUCHA / guest surfaces. Preserve safety, channel and form validation colors. */
+html[data-lai-site],html[data-lai-site] body{
+ --lu-ink:#17181b;--lu-action:#292b30;--lu-graphite:#222326;--lu-lime:#c1ff39;--lu-tint:#e8ffb7;
+ --lu-paper:#f6f7f8;--lu-line:#e0e2e6;--lu-soft:#eef0f2;--lu-muted:#5a5f67;
+ --lt-radius-control:16px;--lt-radius-card:22px;
+ --lt-color-canvas:var(--lu-paper);--lt-color-muted:var(--lu-muted);--lt-color-line:var(--lu-line);
+ --lt-color-action:var(--lu-action);--lt-color-action-compact:var(--lu-action);--lt-color-action-hover:var(--lu-graphite);
+ --lt-color-link:var(--lu-action);--lt-color-ink:var(--lu-ink);--lt-color-accent-surface:var(--lu-tint);
+ --lt-color-accent-text:var(--lu-action);--lt-color-selected:var(--lu-soft);--lt-color-selected-border:var(--lu-action);
+ --ink:var(--lu-ink);--muted:var(--lu-muted);--green:var(--lu-action);--paper:var(--lu-paper);--line:var(--lu-line);
+ --care-green:var(--lu-action);--care-ink:var(--lu-ink);--care-text:var(--lu-action);--care-muted:var(--lu-muted);
+ --care-line:var(--lu-line);--care-paper:var(--lu-paper);--care-sage:var(--lu-soft);--care-radius:22px;
+ accent-color:var(--lu-action)
+}
+/* Reserve space before JavaScript. Only the drawing layers translate. */
+html[data-lai-site] body .lai-horizon{
+ display:block;position:relative;box-sizing:border-box;width:min(calc(100% - 32px),1080px);aspect-ratio:5;
+ min-height:112px;max-width:100%;margin:clamp(24px,4vw,52px) auto;overflow:hidden;
+ border-radius:var(--lt-radius-card);background:linear-gradient(165deg,#e4e7eb,#f6f7f8 65%,#e1e5e9);
+ pointer-events:none;user-select:none;isolation:isolate;grid-column:1/-1
+}
+html[data-lai-site] body main .lai-horizon{width:min(100%,1080px)}
+html[data-lai-site] body .lai-horizon>svg{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;overflow:hidden}
+html[data-lai-site] body.lai-public .lai-hero .lai-art,
+html[data-lai-site] body #join-2027 .lai-duo .lai-art{right:0;bottom:0}
+@media(prefers-reduced-motion:reduce){
+ html[data-lai-site] [data-lai-scene] *{animation:none!important;transition:none!important}
+}
+@media print{html[data-lai-site] body .lai-horizon{display:none!important}}
+
+/* Multi-line choices retain the same outline when selected. */
+html[data-lai-site] body.ltc-wanderlog.ltc-calm :is(#ltj-stand,#join-2027) .ltj-pass,
+html[data-lai-site] body.ltc-wanderlog.ltc-calm :is(#ltj-stand,#join-2027) .ltj-pass:is(:hover,:focus-visible,[aria-pressed=true],.ltj-on){
+ border-radius:var(--lt-radius-control)!important;white-space:normal!important;max-width:100%;min-width:0;overflow-wrap:anywhere
+}
+html[data-lai-site] body #ltj-stand button.ltj-pass[aria-pressed=true]{
+ background:var(--lu-tint)!important;color:var(--lu-ink)!important;border-color:var(--lu-action)!important
+}
+html[data-lai-site] body.ltc-wanderlog.ltc-calm :is(#price-reference,.store-quote-actions,.shared-consult,.bottom-bar,.pr-route-offer,.store-card-actions,.care-actions,.jd-detail-actions,.business-contacts,.controls,.actions,.help-search-row,.care-request-actions,.store-actions,.config-actions) :is(button,a.primary,a.ed-button,a.store-button,a.store-text-link,a.business-contact,a.pr-button,a.btn),
+html[data-lai-site] body :is(.care-actions,.actions,.controls,.help-search-row,.care-request-actions,.business-contacts,.store-card-actions) :is(button,a.care-button,a.business-contact,a.store-text-link,a.btn),
+html[data-lai-site] body.ltc-wanderlog.ltc-calm :is(#planner .ed-button,#service-care .calm-care-action,#service-config-form .config-submit,.ms-entry,form button.primary),
+html[data-lai-site] body :is(button.ms-entry,.store-quote-actions button.store-button,.business-contact,.care-button.care-submit,.rounded-page-header .rounded-page-menu){
+ border-radius:var(--lt-radius-control)!important;box-sizing:border-box;min-width:0;max-width:100%;min-height:44px;
+ white-space:normal;line-height:1.4;overflow-wrap:anywhere
+}
+html[data-lai-site] body .store-card-actions,
+html[data-lai-site] body.ltc-wanderlog.ltc-calm .jd-detail-actions{align-items:stretch!important}
+html[data-lai-site] body .store-card-actions :is(.store-text-link,.store-button),
+html[data-lai-site] body.ltc-wanderlog.ltc-calm .business-contacts>:is(a,button){
+ display:inline-flex;align-items:center;justify-content:center;align-self:stretch;height:auto;
+ box-sizing:border-box;min-height:44px;max-width:100%;border-radius:var(--lt-radius-control)!important;
+ text-align:center;white-space:normal;overflow-wrap:anywhere
+}
+html[data-lai-site] body.ltc-wanderlog.ltc-calm .jd-detail-actions .store-button,
+html[data-lai-site] body.ltc-wanderlog.ltc-calm #join-2027 .ltj-actions :is(#ltj-copy,#ltj-chat){
+ box-sizing:border-box;align-items:center;justify-content:center;align-self:stretch;height:auto;min-height:48px;
+ border-radius:var(--lt-radius-control)!important;line-height:1.35;white-space:normal;overflow-wrap:anywhere;text-align:center
+}
+html[data-lai-site] body.ltc-wanderlog.ltc-calm #join-2027 .ltj-actions :is(#ltj-copy,#ltj-chat):not([hidden]){display:inline-flex;max-width:100%}
+html[data-lai-site] body.ltc-wanderlog.ltc-calm .wl-planner .wl-planner-actions a{
+ align-self:stretch;height:auto;text-align:center;border-radius:var(--lt-radius-control)!important
+}
+html[data-lai-site] body .rounded-page-header .rounded-page-menu{height:44px;padding-block:0!important;color:var(--lu-ink)!important}
+html[data-lai-site] body .rounded-page-header .rounded-page-contact{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px}
+html[data-lai-site] body.lai-public.ltc-wanderlog.ltc-calm main.calm-hub #services .calm-service-option .calm-option-action{
+ display:grid;place-items:center;width:32px!important;height:32px;line-height:1;letter-spacing:0;right:12px!important
+}
+html[data-lai-site] body .calm-service-option .calm-option-action::after{line-height:1;letter-spacing:0;text-indent:0}
+html[data-lai-site] body .party-pills button{flex-shrink:0;min-width:max-content!important}
+html[data-lai-site] body .party-pills{flex-wrap:wrap}
+html[data-lai-site] body #featured-comparison>summary{white-space:normal!important;overflow-wrap:anywhere;min-width:0;box-sizing:border-box;max-width:100%;gap:10px}
+html[data-lai-site] body #featured-comparison>summary::after{flex-shrink:0}
+
+/* Service actions, quote and contact forms. */
+html[data-lai-site] body:is(.ltc-calm,.storefront,.care-page,.lt-support) :is(.jd-detail-actions a.store-button.primary,.store-button.primary,.store-button.contact,.redesign-submit,.ms-save-product.ms-primary,.btn.btn-primary,.planner-start-link,.care-button:not(.care-kakao),.care-button.care-submit,.care-request-actions button:not(.care-kakao),.primary.config-submit):not(:disabled):not([aria-disabled=true]),
+html[data-lai-site] body.ltc-wanderlog.ltc-calm .jd-detail-actions .store-button.primary:hover,
+html[data-lai-site=app] body .phone .primary{
+ color:var(--lu-ink)!important;background:var(--lu-lime)!important;border-color:transparent!important;text-decoration:none
+}
+html[data-lai-site] body :is(.care-button,.planner-start-link,.store-button,.ms-save-product,.btn-primary,.redesign-submit) :is(span,svg){color:inherit}
+html[data-lai-site] body :is(.pr-lead,.ms-entry-count,.controls #libraryReload,.controls button.active,.help-search-row button,.toast){
+ background:var(--lu-graphite)!important;color:white!important;border-color:var(--lu-graphite)!important
+}
+html[data-lai-site] body :is(.calm-footer-brand,.brand-footer-name,.jd-quiet-link,.store-text-link,.route-focus,.plan-tabs button,.journal-home-link,.status-languages a,.status-wrap a,.jd-detail-summary,.business-contact,.care-lang,.planner-title,.help-site-header,.store-button.secondary,.lt-moments-title,.care-header a,.care-hero h1,.brand-footer a){
+ color:var(--lu-action)!important
+}
+html[data-lai-site] body :is(.store-fine,.store-eyebrow,.trip-story-intro,.jd-detail-summary,.care-field-help,.care-lead,.care-hero-note,.care-education-note){color:var(--lu-muted)!important}
+html[data-lai-site] body :is(.store-quote,.jd-quote-rail .store-quote,.care-simple-steps li,.storefront .store-quote){
+ border-radius:var(--lt-radius-card)!important;background:white!important;border-color:var(--lu-line)!important
+}
+html[data-lai-site] body :is(.day-note,.cost-condition,.hotel-choices,.illustrated-pause,.real-case.pad,.return-note,.pick-explain,.decision-summary.pad,.home-band-short,.home-services.home-container){
+ background:var(--lu-soft)!important;color:var(--lu-action)!important;border-color:var(--lu-line)!important
+}
+html[data-lai-site] body :is(.day-note,.cost-condition,.pick-explain,.return-note) :is(p,strong,b){color:inherit!important}
+html[data-lai-site] body :is(.route-label,.plan-tabs button[aria-selected=true],.pr-intro .route-label){
+ background:var(--lu-tint)!important;color:var(--lu-ink)!important
+}
+html[data-lai-site=app] body .phone :is(.app-brand-copy,.location,h1,h2,h3,.secondary,.scenic-caption,.bottom-nav button){color:var(--lu-ink)!important}
+html[data-lai-site=app] body .phone .bottom-nav [aria-current=page]{background:var(--lu-tint);border-radius:16px}
+html[data-lai-site=utility] body :is(.ltc-journey-header,main,.brand-footer) :is(h1,h2,h3){color:var(--lu-ink)}
+html[data-lai-site=utility] body :is(.safety-page,.status-wrap,.store-header,.ltc-journey-header,.store-footer-new) a:not([class]){color:var(--lu-action)}
+html[data-lai-site=utility] body.lt-support main[style] a{color:var(--lu-ink);background:var(--lu-lime);border-radius:16px;padding:.7em 1em;display:inline-block}
+
+/* Shrink tracks at the component, not the viewport. Keep native selects and tap targets. */
+html[data-lai-site] body :is(.jd-detail-intro,.jd-detail-actions,.jd-catalog-title,.store-fields,.fields,.form,.pr-route-offer,.care-simple-steps li,.calm-global-footer,.brand-footer)>*{
+ min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere
+}
+html[data-lai-site] body :is(.store-fields,.fields,.form,.party-quote,form) :is(input:not([type=checkbox],[type=radio]),select,textarea){
+ min-width:0;max-width:100%;box-sizing:border-box
+}
+html[data-lai-site] body :is(.store-fields,form,.fields) label:has(select){
+ grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%;overflow-wrap:anywhere
+}
+/* WebKit otherwise counts the longest option towards the parent scroll area. */
+html[data-lai-site] body :is(.store-fields,form,.fields) select{
+ white-space:normal!important;overflow-wrap:anywhere!important;min-height:44px
+}
+html[data-lai-site] body :is(.store-fields,.fields) select{display:block;width:100%!important;text-overflow:ellipsis}
+html[data-lai-site] body .form label:has(#datesUndecided){display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+html[data-lai-site] body .form label #datesUndecided{width:20px!important;min-width:20px!important;height:20px!important;flex:0 0 auto;margin:0;padding:0}
+html[data-lai-site] body :is(.brand-footer-name,.calm-footer-brand,.calm-footer-brand span,.brand-footer-name span){
+ white-space:normal!important;overflow-wrap:anywhere!important;min-width:0;max-width:100%;flex-wrap:wrap
+}
+html[data-lai-site] body .care-simple-steps li{grid-template-columns:auto minmax(0,1fr)}
+html[data-lai-site] body .pr-route-offer{min-width:0;overflow-wrap:anywhere}
+html[data-lai-site] body .pr-route-offer :is(.party-quote,label){min-width:0;white-space:normal;flex-wrap:wrap}
+@media(min-width:701px) and (max-width:1200px){
+ html[data-lai-site] body.ltc-wanderlog.ltc-calm .lt-fares .lt-result:not([hidden]){
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center
+ }
+ html[data-lai-site] body.ltc-wanderlog.ltc-calm .lt-result .lt-fare-total{grid-column:2}
+ html[data-lai-site] body.ltc-wanderlog.ltc-calm .lt-fares .lt-result [data-copy-plan]{
+  grid-column:1/-1;justify-self:stretch;width:100%;border-radius:var(--lt-radius-control)!important
+ }
+}
+@media(min-width:701px) and (max-width:960px){
+ html[data-lai-site] body .calm-global-footer{grid-template-columns:minmax(156px,1fr) minmax(0,2fr)!important}
+ html[data-lai-site] body .pr-route-offer{padding-inline-start:12px;box-sizing:border-box}
+ html[data-lai-site] body.ltc-wanderlog .wl-planner-controls .lt-fares thead th{
+  padding-inline:4px!important;font-size:13px!important;overflow-wrap:anywhere
+ }
+ html[data-lai-site] body.ltc-wanderlog .wl-planner-controls .lt-fares thead th :is(span,small){
+  white-space:normal!important;overflow-wrap:anywhere;max-width:100%
+ }
+}
+@media(min-width:701px) and (max-width:890px){
+ html[data-lai-site] body.ltc-wanderlog .wl-planner-layout{grid-template-columns:minmax(0,1fr)!important}
+ html[data-lai-site] body.ltc-wanderlog .wl-planner-layout .wl-planner-preview{position:static}
+}
+@media(max-width:700px){
+ html[data-lai-site] body.ltc-wanderlog :is(.jd-detail-intro,.jd-catalog-title){grid-template-columns:minmax(0,1fr)!important}
+ html[data-lai-site] body #featured-comparison>summary{display:flex!important;justify-content:space-between;align-items:center}
+ html[data-lai-site] body .store-card-actions:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){
+ html[data-lai-site] body.ltc-wanderlog .ltc-journey-header .ltc-nav-tools{gap:4px!important;flex:0 0 auto;min-width:0}
+ html[data-lai-site] body.ltc-wanderlog .ltc-journey-header .ltc-nav-brand{gap:5px!important;min-width:0;flex-shrink:1;font-size:clamp(13px,4.2vw,16px)!important}
+ html[data-lai-site] body.ltc-wanderlog .ltc-journey-header .ltc-nav-language .lai-lang{display:none!important}
+ html[data-lai-site] body .ltc-journey-header .ltc-nav-tools .ltc-nav-language>summary{padding-inline:0!important;width:44px!important;min-width:44px!important;box-sizing:border-box}
+}
+@media(max-width:380px){
+ html[data-lai-site] body.ltc-wanderlog .lt-opening-copy nav{grid-template-columns:minmax(0,1fr)!important;flex-direction:column}
+ html[data-lai-site] body.ltc-wanderlog .lt-opening-copy nav a{width:100%;box-sizing:border-box;white-space:normal!important}
+}
+@media(max-width:360px){
+ html[data-lai-site] body .jd-detail-actions .store-button{flex-basis:100%;width:100%}
+ html[data-lai-site] body .store-card-actions:not([hidden]){grid-template-columns:minmax(0,1fr);flex-wrap:wrap}
+ html[data-lai-site] body .store-card-actions>:is(.store-text-link,.store-button){width:100%;flex-basis:100%}
+ html[data-lai-site] body .ltc-journey-header .ltc-nav-brand img{max-width:30px;height:auto}
+}
+
+/* Legacy editorial layouts have both dark and light sections. */
+html[data-lai-site] body.ltc-wanderlog.ltc-calm :is(.store-quote,.store-quote-actions) .store-button.primary{
+ transition-property:box-shadow,transform!important
+}
+html[data-lai-site] body.ltc-calm.ltc-wanderlog .hero[style*="--hero"] :is(h1,p,.eyebrow),
+html[data-lai-site] body .handbook-member .hero :is(h1,p){
+ color:var(--lu-ink)!important;text-shadow:none!important
+}
+html[data-lai-site] body.ltc-calm.ltc-wanderlog .hero[style*="--hero"]{background:white!important}
+html[data-lai-site] body.theme-56.ltc-calm #d5.day-chapter,
+html[data-lai-site] body.ltc-wanderlog.ltc-calm section.review.pad{
+ background:var(--lu-graphite)!important;color:white!important;border-color:var(--lu-action)!important
+}
+html[data-lai-site] body.ltc-wanderlog.ltc-calm.theme-56 #d5.day-chapter :is(.chapter-top h2,.chapter-top p,.hand,.lt-fold>summary,.care b,.care p),
+html[data-lai-site] body.ltc-wanderlog.ltc-calm section.review.pad :is(h2,.hand-note span,p,a){
+ color:white!important;text-shadow:none!important
+}
+html[data-lai-site] body.theme-56 #d5.day-chapter .care{background:#383b41!important}
+html[data-lai-site] body.theme-56 #d5.day-chapter .chapter-top>span,
+html[data-lai-site] body.theme-56 #d5.day-chapter .chapter-top>span *{color:var(--lu-lime)!important}
+html[data-lai-site] body .light-stage .light-time-row #lightFollow,
+html[data-lai-site] body .light-stage .light-time-row .lightFollow{background:white!important;color:var(--lu-ink)!important}
+html[data-lai-site] body .light-stage .light-time-row :is(#lightFollow,.lightFollow)[aria-pressed=true]{background:var(--lu-lime)!important}
+html[data-lai-site] body.ltc-wanderlog .day-chapter :is(.care,.time):not(#d5 *),
+html[data-lai-site] body .travel-notebook :is(.care,.time),html[data-lai-site] body .price-section,
+html[data-lai-site] body :is(.home-promise.home-container,.help-search-panel,.safety-overview,.safety-full,.brand-footer){
+ background:var(--lu-paper)!important;border-color:var(--lu-line)!important;color:var(--lu-ink)!important
+}
+html[data-lai-site] body .day-chapter :is(.time,.care b,.care p,.number):not(#d5 *),
+html[data-lai-site] body :is(.help-kicker,.help-hero-link,.help-title,.help-search-panel label,.help-search-panel legend,.help-search-panel button.help-secondary,.help-contact a,.planner-site-brand,.brand-footer .brand-footer-name,.safety-page h1,.safety-page h2,.safety-page h3,.ltc-license-title,.store-header .store-brand,.store-header .store-brand strong,.home-hero .home-intro,.store-header .store-tools span,.store-header .store-tools button:not(.contact),.store-utility a,.store-utility button,.store-service-rate){
+ color:var(--lu-action)!important
+}
+html[data-lai-site] body :is(.help-search-panel,.help-hero,.safety-page,.ltc-license,.store-quote,.store-fields) :is(p:not(.field-error),label,small:not(.field-error)){color:var(--lu-muted)}
+html[data-lai-site] body .store-header .store-tools b,
+html[data-lai-site] body .home-story.home-section{
+ background:var(--lu-graphite)!important;color:white!important;border-color:var(--lu-graphite)!important
+}
+html[data-lai-site] body .home-story.home-section :is(.home-chapter,.home-chapter span){color:var(--lu-tint)!important}
+html[data-lai-site] body :is(.store-header,.store-utility) [aria-current=page]{border-color:var(--lu-graphite)!important}
+html[data-lai-site] body .store-header .store-tools .store-button.contact,
+html[data-lai-site] body .store-header .store-tools .store-button.contact:hover,
+html[data-lai-site] body .store-header .store-tools .store-button.contact span{background:var(--lu-lime)!important;color:var(--lu-ink)!important;border-color:transparent!important}
+html[data-lai-site] body .store-header .store-tools .store-button.contact{border-radius:16px!important}
+html[data-lai-site] body .help-search-panel :is(input,select){background:white;border-color:var(--lu-line)}
+html[data-lai-site] body .help-search-panel :is(button[aria-pressed=true],button.is-active),
+html[data-lai-site] body .controls :is(button.active,button[aria-pressed=true]){background:var(--lu-tint)!important;color:var(--lu-ink)!important;border-color:var(--lu-action)!important}
+html[data-lai-site] body .store-quote .store-fields label{color:var(--lu-action)!important}
+html[data-lai-site] body.care-page :is(.care-button,.care-submit){border-radius:16px!important;transition-property:transform,box-shadow!important}
+html[data-lai-site] body .safety-page details.safety-full>summary{
+ box-sizing:border-box;min-height:48px;padding-block:12px;border:0!important;background:transparent!important
+}
+
+/* Keep the total legible even on the smallest phones. The copy icon keeps its hit area. */
+@media(max-width:380px){
+ html[data-lai-site] body.ltc-wanderlog.ltc-calm .lt-fares .lt-result{padding-inline:0;gap:8px}
+ html[data-lai-site] body.ltc-wanderlog.ltc-calm .lt-result .lt-chosen-photo{display:none}
+ html[data-lai-site] body.ltc-wanderlog.ltc-calm .lt-fares .lt-result [data-copy-plan]{width:44px;min-width:44px;padding-inline:0}
+}
+html[data-lai-site] body.ltc-wanderlog.ltc-calm :is(.store-quote,.store-quote-actions,.jd-detail-actions) button.store-button:disabled{
+ color:var(--lu-muted)!important;background:var(--lu-soft)!important;border-color:var(--lu-line)!important;opacity:1!important;
+ cursor:not-allowed;box-shadow:none
+}
