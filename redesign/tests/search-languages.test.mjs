@@ -65,3 +65,18 @@ test('Korean home and service recommendations stay in Korean with direct quote l
     assert.ok(hub.includes('href="'+path+'"'));
   }
 });
+
+test('contact consent variants share the clean safety URL within each language only', () => {
+  const path = 'travel-safety.html';
+  const alternates = {ko:origin+'/'+path, 'zh-Hans':origin+'/zh/'+path, en:origin+'/en/'+path, 'x-default':origin+'/'+path};
+  for (const lang of ['ko','zh','en']) {
+    const file = (lang==='ko' ? '' : lang+'/')+path;
+    const head = read(file).split('</head>')[0];
+    // The contact script selects its consent text with an exact language match.
+    assert.ok(head.includes('<html lang="'+lang+'"'),file);
+    assert.deepEqual([...head.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(m=>m[1]),[origin+'/'+file]);
+    assert.deepEqual(links(head),Object.entries(alternates));
+    assert.doesNotMatch(head, /noindex|http-equiv="refresh"/i);
+    assert.ok(!sitemap.includes(origin+'/'+file),file);
+  }
+});

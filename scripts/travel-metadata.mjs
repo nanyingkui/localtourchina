@@ -58,6 +58,18 @@ export function travelMetadata(root,dist){
   if(/^(?:404|admin|privacy|inquiry-status)\.html$/.test(page))continue;
   const file=path.join(root,name);
   const source=fs.readFileSync(file,'utf8');
+  // Contact links add a channel or open the same document in a dialog.
+  // Keep the consent flow intact and out of the landing-page sitemap, even
+  // when a later build reads back a previously generated safety document.
+  if(page==='travel-safety.html'){
+   const clean=source.replace(/<head\b[^>]*>[\s\S]*?<\/head>/i,head=>head
+    .replace(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/gi,'')
+    .replace(/<link\b(?=[^>]*\brel=["']alternate["'])(?=[^>]*\bhreflang=)[^>]*>\n?/gi,'')
+    .replace('</head>',`<link rel="canonical" href="${origin}/${name}">${serviceAlternates(page)}</head>`));
+   const localized=searchLanguages(clean);
+   for(const parent of [root,dist])fs.writeFileSync(path.join(parent,name),localized);
+   continue;
+  }
   let html=travelSnippets(name,normalizeTravelHeadings(name,aliasMetadata(name,source)));
   if(html!==source)for(const parent of [root,dist])fs.writeFileSync(path.join(parent,name),html);
   if(/^(?:legacy-flow|configure|consultation|service-consultation)\.html$/.test(page))continue;
