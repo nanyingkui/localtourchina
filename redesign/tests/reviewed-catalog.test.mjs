@@ -27,7 +27,7 @@ test('all multi-day plans have the correct number of days and end with airport t
 });
 test('unknown conditions and weaker conversion cannot masquerade as verified package prices',()=>{
  // Fixed rate isolates conversion rules from legitimate live catalogue price changes.
- const record=structuredClone(catalogue['45furong']);
+ const record=structuredClone(catalogue['45']);
  record.pricing.scenario_rates.regular.late_night['4']=1010000;
  const c={party:'4',mode:'private',date:'2026-12-08',arrival:'late',departure:'night',season:'regular',room:'standard'};
  assert.equal(referenceQuote(record,{...c,room:'extra'}),null);assert.equal(referenceQuote(record,{...c,departure:''}),null);

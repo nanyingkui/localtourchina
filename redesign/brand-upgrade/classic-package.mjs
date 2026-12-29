@@ -1,10 +1,21 @@
-// LocalTourChina public Classic estimates for regular dates.
-// Keys are hotel nights and full-fare party size. Values are KRW per person.
-const rates = {
-  3: {2: 950000, 3: 890000, 4: 790000, 5: 810000, 6: 760000, 8: 740000, 10: 720000},
-  4: {2: 1190000, 3: 1110000, 4: 890000, 5: 930000, 6: 890000, 8: 860000, 10: 830000},
-  5: {2: 1460000, 3: 1340000, 4: 1050000, 5: 1110000, 6: 1060000, 8: 1030000, 10: 990000},
-};
+import {CLASSIC_RATES as rates, FURONG_ADDON_KRW} from '../src/selections/package-rates.mjs';
+
+export function furongOption(lang, nights) {
+  const included = nights === 5;
+  const fee = included ? 0 : FURONG_ADDON_KRW;
+  const amount = fee.toLocaleString('en-US');
+  const label = {
+    ko: included ? '부용진 야경 포함' : '부용진 추가 · 1인 +' + fee / 10000 + '만 원',
+    zh: included ? '已含芙蓉镇夜游' : '加游芙蓉镇 · 每人加 ' + fee / 10000 + ' 万韩元',
+    en: included ? 'Furong evening included' : 'Add Furong · +KRW ' + amount + ' per person',
+  }[lang];
+  const coverage = {
+    ko: '장가계에서 부용진까지 왕복 장거리 차량비와 입장료 등 부용진 일정에 필요한 비용이 모두 포함돼요.',
+    zh: '含张家界往返芙蓉镇的长途车费、门票及该行程所需的其他费用。',
+    en: 'Covers round-trip transport from Zhangjiajie, admission and all other costs of the scheduled Furong visit.',
+  }[lang];
+  return {fee, label, coverage};
+}
 
 const wording = {
   ko: {
@@ -78,15 +89,17 @@ export function fiveGuestTotal(lang, unit) {
   const amount = (unit*5).toLocaleString('en-US');
   return {ko:`5명 합계 ${amount}원`,zh:`5人合计 ${amount} 韩元`,en:`Total for 5 guests KRW ${amount}`}[lang];
 }
-export function classicPackage(lang, nights) {
+export function classicPackage(lang, nights, route) {
   const c = wording[lang];
   const perPerson = partyTariff(rates[nights]);
+  const swap = route === 'furong' && nights === 4;
+  if (swap) for (const count in perPerson) perPerson[count] += FURONG_ADDON_KRW;
   const rateLabel = (count, amount) => c.rate(count, amount.toLocaleString('en-US'))
     + (count==='5' ? ' · '+fiveGuestTotal(lang,amount) : '');
   const rateLines = rateBands(perPerson).map(([count, amount])=>rateLabel(count,amount));
   const inclusions = [...c.included];
-  if (nights >= 4) inclusions.push(c.lake);
-  if (nights === 5) inclusions.push(c.furong);
+  if (nights >= 4 && !swap) inclusions.push(c.lake);
+  if (nights === 5 || swap) inclusions.push(c.furong);
   return {
     perPerson, party: c.party, priceLabel: rateLabel(4, perPerson[4]), heading: c.heading,
     rateLines,

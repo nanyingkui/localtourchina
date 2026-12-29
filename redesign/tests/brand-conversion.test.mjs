@@ -137,6 +137,7 @@ test('the actual brand builder produces identical files on repeat without changi
  const inputs=[...manifest.filter(file=>file.endsWith('.html')),
   'public-release-manifest.json','catalog-site/catalog.json','src/reviews.json','src/youtube-reviews.json','redesign/src/video-guides.json',
   'redesign/notebook/ko/multiday-directory.html.inc','scripts/build-brand-upgrade.mjs',
+  'redesign/src/selections/package-rates.mjs',
   ...fs.readdirSync(path.join(root,'redesign/brand-upgrade')).map(file=>'redesign/brand-upgrade/'+file),
   ...fs.readdirSync(path.join(root,'redesign/public/assets/visual-stories/20261130-rich')).map(file=>'redesign/public/assets/visual-stories/20261130-rich/'+file)];
  const digest=()=>{

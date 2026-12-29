@@ -269,10 +269,35 @@ test('only the selected Classic price reaches the review, never another party’
 });
 
 test('alternate route requests never carry a price for the standard route',()=>{
- for (const [nights,route] of [[4,'furong'],[5,'scenery']]) {
+ for (const [nights,route] of [[5,'scenery']]) {
   const c=consultation({query:'?trip=custom&planNights='+nights+'&planTier=classic&partySize=2&route='+route});
   c.submit();
   assert.doesNotMatch(c.chosen.innerHTML+c.message.value,/만 원|₩/);
   assert.match(c.message.value,/부용진/);
+ }
+});
+
+test('Furong swaps and additions include the fee once in each enquiry and language',()=>{
+ for(const lang of ['ko','zh','en'])for(const tier of TIER_IDS)for(const nights of [3,4,5]){
+  const query='?trip=custom&planNights='+nights+'&planTier='+tier+'&partySize=4&route=furong';
+  const c=consultation({lang,query});
+  c.submit();
+  const base=getPlan(lang,nights,tier).price[4];
+  const unit=base+(nights===5?0:100000);
+  const money=x=>lang==='ko'?x/10000+'만 원':lang==='zh'?x/10000+'万韩元':'KRW '+x.toLocaleString('en-US');
+  for(const output of [c.chosen.innerHTML,c.message.value]){
+   assert.ok(output.includes(money(unit)),output);
+   assert.ok(output.includes(money(unit*4)),output);
+   if(nights<5)assert.match(output,/왕복 장거리 차량비|往返芙蓉镇的长途车费|round-trip transport/);
+  }
+  for(const link of c.languages)assert.equal(new URL(link.href,'https://localtourchina.com').searchParams.get('route'),nights===5?null:'furong');
+ }
+});
+test('Furong changes no solo or large group into a fixed quote and retains requested hotel',()=>{
+ for(const ending of ['partySize=1','partySize=11','partySize=4&hotel=preferred']){
+  const c=consultation({query:'?trip=custom&planNights=4&planTier=select&route=furong&'+ending});
+  c.submit();
+  assert.match(c.message.value,/1인 \+10만 원/);
+  assert.doesNotMatch(c.message.value,/일행 합계|NaN/);
  }
 });

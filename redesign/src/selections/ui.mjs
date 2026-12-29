@@ -19,7 +19,7 @@ function readCatalogState(){
 const localize=item=>{
  const record=catalog[item.productId||item.id?.replace(/^product:/,'')];if(!record)return item;
  const dated=['dated_package','transport_server'].includes(record.pricing.policy);
- const raw=dated?(item.quote?.pricingRevision===record.pricing.pricingRevision?item.quote:null):item.kind==='catalog'?referenceQuote(record,item.conditions||{}):item.quote;
+ const raw=dated?(item.quote?.pricingRevision===record.pricing.pricingRevision?item.quote:null):item.kind==='catalog'?referenceQuote(record,item.conditions||{},catalog['45']):item.quote;
  const quote=raw?formatReferenceQuote(raw,lang,marketFx||item.quote?.quoteFx||(item.quote?.fx?.rates?item.quote.fx:null)):null;
  const localized=item.kind==='catalog'?canonicalItem(record,lang,item.conditions||{},quote):null;
  return {...item,quote,amountKRW:localized?localized.amountKRW:item.amountKRW,title:item.kind==='furong'?w('부용진 이동','芙蓉镇接送','Furong transfer'):record.locales[lang].title,sourcePath:item.kind==='furong'?'/?view=furong&lang='+lang:record.paths[lang],...(localized?{summary:localized.summary,missing:localized.missing,details:localized.details}:item.conditions?{summary:conditionText(item.conditions,lang).replaceAll('\n',' · ')||item.summary}:{}),displayAmountText:quote?.priceLabel|| (item.kind!=='catalog'&&item.amountKRW!==null?itemMoney(item):labels.quote)};

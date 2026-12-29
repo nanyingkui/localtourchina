@@ -1,6 +1,6 @@
 // Canonical public product content from owner-supplied product-range-comparison.html
 // and select-4n5d-client.html (2026-12-10). These are proposals, not confirmed inventory.
-import {classicPackage,partyTariff,fiveGuestNote} from './classic-package.mjs';
+import {classicPackage,partyTariff,fiveGuestNote,furongOption} from './classic-package.mjs';
 export const DURATION_IDS = Object.freeze([3, 4, 5]);
 export const TIER_IDS = Object.freeze(['classic', 'select', 'premium']);
 const keys = ['guide', 'vehicle', 'meals', 'show', 'massage'];
@@ -937,6 +937,6 @@ export function getPlan(lang = 'ko', nights = 4, tier = 'select') {
     flightBasis: c.routeNote, hotelNights: nights, showCount: 1,
     massage: { count: tier === 'premium' ? 2 : 1, minutesEach: tier === 'select' ? 90 : 80, oilBackCare: tier === 'select', oilWithinMinutes: null },
     heroCaption: d.heroCaption, vehicleCaption: d.vehicleCaption,
-    display, price, classic: pack, priceLabel: pack?.priceLabel ?? display.short, source: 'owner-documents-20261210',
+    display, price, furongOption: furongOption(lang,nights), classic: pack, priceLabel: pack?.priceLabel ?? display.short, source: 'owner-documents-20261210',
   };
 }

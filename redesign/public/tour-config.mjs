@@ -2,7 +2,12 @@ import {resolveReferenceQuote,formatReferenceQuote,latestExchangeRates,condition
 import {KEY,readState} from '/assets/my-selections/20261113journey/model.mjs';
 import {loadCatalog} from '/assets/runtime-api.mjs';
 const originalRecord=JSON.parse(document.getElementById('catalog-current').textContent);
-let record=originalRecord;try{record=(await loadCatalog())[originalRecord.id]||{...originalRecord,archived:true};}catch{}
+let record=originalRecord,regular45;
+try{
+ const records=await loadCatalog();
+ record=records[originalRecord.id]||{...originalRecord,archived:true};
+ regular45=records['45'];
+}catch{}
 const lang=document.documentElement.lang,form=document.querySelector('[data-catalog-form]'),w=(...x)=>pick(lang,...x),status=form.querySelector('[data-quote-status]');
 function syncTransportFields(){const privateField=form.querySelector('[data-private-vehicle]');if(privateField){const shared=form.elements.mode.value==='shared';privateField.hidden=shared;privateField.querySelector('select').disabled=shared;}const group=form.querySelector('[data-transfer-return]');if(group){const active=form.elements.direction?.value==='round';group.hidden=!active;group.querySelectorAll('input,select,textarea').forEach(x=>x.disabled=!active);}}
 form.addEventListener('change',syncTransportFields);
@@ -17,7 +22,7 @@ async function calculate(){
  const ticket=++revision,c=gather();form._catalogQuote=null;status.hidden=false;
  status.textContent=w('선택한 날짜의 요금 확인 중…','正在核算所选日期的报价…','Checking the selected dates…');
  let result;
- try{result=await resolveReferenceQuote(record,c);}catch{if(ticket===revision)status.textContent=w('요금을 확인하지 못했습니다. 다시 시도하거나 상담해 주세요.','暂时无法取得报价，请重试或联系客服。','Unable to retrieve a quote. Please retry or contact us.');return;}
+ try{result=await resolveReferenceQuote(record,c,regular45);}catch{if(ticket===revision)status.textContent=w('요금을 확인하지 못했습니다. 다시 시도하거나 상담해 주세요.','暂时无法取得报价，请重试或联系客服。','Unable to retrieve a quote. Please retry or contact us.');return;}
  if(ticket!==revision)return;
  const quote=result.quote;
  if(result.status==='missing'&&record.pricing.service_type==='day_tour'){status.textContent=w('날짜, 인원, 출발 방식, 픽업 지역과 종료 지역을 선택해 주세요.','请选择日期、人数、出发方式、上车区域和结束区域。','Choose a date, party size, departure type, pickup area and drop-off area.');return;}

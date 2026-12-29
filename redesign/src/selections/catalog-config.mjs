@@ -1,3 +1,4 @@
+import {furongPackageRate,FURONG_ADDON_KRW} from './package-rates.mjs';
 import {runtimeFetch} from './runtime-api.mjs';
 import {transportLines,transportMissing,transportDisplay,retiredPairQuote} from './transport-quote.mjs';
 import {vehicleServiceQuote,vehicleConditionLines,vehicleMissing} from './vehicle-service.mjs';
@@ -8,7 +9,7 @@ export const pick=(lang,ko,zh,en)=>lang==='zh'?zh:lang==='en'?en:ko;
 export function needsPairConfirmation(id,conditions){
  return ['furong','fenghuang','56fh'].includes(id)&&Number(conditions?.party)===2;
 }
-export function referenceQuote(record,conditions){
+export function referenceQuote(record,conditions,regular45){
  const n=Number(conditions.party),p=record.pricing;
  // An old catalogue may still be in the browser when a tour moves to manual review.
  if(p.requires_manual_review||p.policy==='competitor_usd_from')return null;
@@ -51,10 +52,15 @@ export function referenceQuote(record,conditions){
  if(p.scenario_rates)per=p.scenario_rates[conditions.season]?.[scenario]?.[n];
  else if(p.season_rates)per=p.season_rates[conditions.season||'regular']?.[n];
  if(!per)return null;
- const previous=p.scenario_rates?.[conditions.season]?.[scenario]?.[n-1];
+ let previous=p.scenario_rates?.[conditions.season]?.[scenario]?.[n-1];
+ if(record.id==='45furong'){
+  per=furongPackageRate(regular45,conditions.season,scenario,n);
+  if(!per)return null;
+  previous=furongPackageRate(regular45,conditions.season,scenario,n-1);
+ }
  return {productId:record.id,checkPartyRate:Boolean(previous&&per>previous),perPersonKRW:per,totalKRW:per*n,basis:p.price?'from':'reference',currency:'KRW',fxCnyFloor:p.fx_cny_floor,validUntil:p.valid_until,nights:p.nights,scenario,conditions:{...conditions}};
 }
-export async function resolveReferenceQuote(record,conditions){
+export async function resolveReferenceQuote(record,conditions,regular45){
  if(record.pricing.policy==='transport_server'){
   if(!conditions.date||!conditions.party||!conditions.mode||transportMissing(record,conditions,'en').length)return {status:'missing',quote:null};
   // The guided form omits this tariff key. Preserve explicit keys on legacy quotes.
@@ -66,7 +72,7 @@ export async function resolveReferenceQuote(record,conditions){
   if(result.quote)result.quote.conditions={...conditions};return result;
  }
  if(needsPairConfirmation(record.id,conditions)&&conditions.mode==='private')return {status:'pair_review',quote:null};
- if(record.pricing.policy!=='dated_package')return {status:'ok',quote:referenceQuote(record,conditions)};
+ if(record.pricing.policy!=='dated_package')return {status:'ok',quote:referenceQuote(record,conditions,regular45)};
  if(!conditions.date||!conditions.party||!conditions.hotel)return {status:'missing',quote:null};
  const response=await runtimeFetch('/api/package34/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(conditions),signal:AbortSignal.timeout(10000)});
  if(!response.ok)throw Error('Quote temporarily unavailable');
@@ -143,6 +149,14 @@ export function formatReferenceQuote(input,lang,fx){
  q.displayLanguage=lang;q.priceLabel=fmt(q.totalKRW*rate);
  q.displayText=label+' '+fmt(unit*rate)+(q.basis==='from'?w('부터','起',' from'):'')+' · '+w('참고 합계','参考合计','Reference total')+' '+fmt(q.totalKRW*rate);
  if(lang!=='ko'){q.fx={date:fx.date,rate,currency};q.displayText+=' · '+w('환율 기준일: ','汇率日期：','Exchange rate dated: ')+fx.date;}
+ if(q.productId==='45furong'){
+  const fee=FURONG_ADDON_KRW.toLocaleString('en-US');
+  q.displayText+=' · '+w(
+   `부용진 1인 추가 요금 ${fee}원 포함 (장가계에서 부용진까지 왕복 차량비와 기타 일정 비용)`,
+   `已含芙蓉镇每人加收的 ${fee} 韩元，包括往返长途车费及该行程的其他费用。`,
+   `Includes the KRW ${fee} supplement per person for round-trip transport and all other costs of the Furong excursion.`
+  );
+ }
  if(q.nights&&q.basis!=='dated-package'){
   const hotel=q.productId==='56fh'
     ? w('장가계 시내 4박과 봉황 1박, 조식 포함','张家界市区4晚和凤凰1晚，含早餐','4 nights in Zhangjiajie and 1 in Fenghuang, with breakfast')

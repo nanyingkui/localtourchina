@@ -53,15 +53,34 @@
       url.searchParams.set('partySize',n);
       link.href=url.pathname+url.search;
     }
+    function routeQuote(price, base, fee) {
+      const unit = base ? base + fee : null;
+      price.textContent = unit
+        ? who+' · '+local('1인 ','每人 ','Per person ')+format(unit)+' · '+local('합계 ','整团 ','Group ')+format(unit*n)
+        : who+' · '+enquire;
+    }
+    for (const box of document.querySelectorAll('[data-furong-fee]')) {
+      const included = Number(nights) === 5;
+      const summary = box.querySelector('[data-furong-option] summary');
+      const link = box.querySelector('[data-furong-inquiry]');
+      summary.textContent = included ? summary.dataset.included : summary.dataset.added;
+      link.hidden = included;
+      if (!included) {
+        const url = new URL(link.href,location.href);
+        url.searchParams.set('planNights',nights);
+        url.searchParams.set('planTier',selected);
+        url.searchParams.set('partySize',n);
+        link.href = url.pathname+url.search;
+        routeQuote(link.querySelector('[data-furong-total]'),table[nights][selected][n],Number(box.dataset.furongFee));
+      }
+    }
     for(const link of document.querySelectorAll('[data-classic-route]')){
       const url = new URL(link.href,location.href);
       url.searchParams.set('partySize',n);
       link.href=url.pathname+url.search+url.hash;
       const price = link.querySelector('[data-classic-route-price]');
-      const unit = table[price.dataset.classicRoutePrice].classic[n];
-      price.textContent = unit
-        ? who+' · '+local('1인 ','每人 ','Per person ')+format(unit)+' · '+local('합계 ','整团 ','Group ')+format(unit*n)
-        : who+' · '+enquire;
+      const fee = url.searchParams.get('route')==='furong' ? Number(link.closest('[data-furong-fee]').dataset.furongFee) : 0;
+      routeQuote(price,table[price.dataset.classicRoutePrice].classic[n],fee);
     }
     const selectedQuote = quote(selected);
     if(fares){

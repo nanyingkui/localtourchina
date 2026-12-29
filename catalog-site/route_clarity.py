@@ -120,6 +120,9 @@ def package_fees(record, lang):
         t('추가 객실 및 호텔 업그레이드', '额外客房或酒店升级', 'Extra rooms and hotel upgrades'),
         t('별도로 요청한 관광', '另外要求的景点', 'Separately requested attractions'),
     ]
+    if record['id'] == '45furong':
+        included.append(t('장가계와 부용진 간 왕복 차량비 및 부용진 일정에 드는 기타 비용', '张家界往返芙蓉镇的长途车费及芙蓉镇行程的其他费用', 'Round-trip transport between Zhangjiajie and Furong and all other costs of the Furong excursion'))
+        excluded[0] = t('항공권 및 여행 시작·종료 시 장가계까지 오가는 교통비', '机票及行程开始前、结束后往返张家界的交通费', 'Flights and travel to and from Zhangjiajie before and after the tour')
     if record['id'] == '56fh':
         included[0] += t(' · 마지막 1박은 봉황 동급 호텔', '，最后一晚住凤凰同级酒店', ', with the final night in an equivalent Fenghuang hotel')
         included.append(t('봉황 왕복 전용 차량·타강 야간 유람선', '本团车辆往返凤凰及沱江夜游船', 'Your group’s vehicle to and from Fenghuang and a Tuo River night cruise'))

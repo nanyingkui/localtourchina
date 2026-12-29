@@ -1,4 +1,4 @@
-import {classicPackage} from './classic-package.mjs';
+import {classicPackage,furongOption} from './classic-package.mjs';
 
 const wording = {
   ko: {
@@ -27,9 +27,16 @@ export function tripAlternatives(lang) {
     ['consultation.html?trip=custom&amp;planNights=5&amp;planTier=classic&amp;route=scenery&amp;partySize=4', 5],
   ];
   const links = routes.map(([url,nights],i) => {
-    const pack=classicPackage(lang,nights);
+    const pack=classicPackage(lang,nights,i===1?'furong':undefined);
     return `<li><a data-classic-route ${i===2 ? 'data-scenery-inquiry ' : ''}href="${base}${url}">${copy.routes[i]} →<br><small data-classic-route-price="${nights}">${pack.priceLabel}</small></a></li>`;
   }).join('');
   const terms={ko:'일반 시즌 · 2인 1실 · 항공권 별도',zh:'常规日期 · 两人一间 · 机票另购',en:'Regular dates · twin sharing · flights extra'}[lang];
-  return `<div class="trip-alternatives"><a data-hotel-inquiry href="${base}consultation.html?trip=custom&amp;planNights=4&amp;planTier=select&amp;hotel=preferred">${copy.hotel} →</a><details><summary>${copy.compare}</summary><p>${terms}</p><ul>${links}</ul></details></div>`;
+  const option=furongOption(lang,4);
+  const included=furongOption(lang,5);
+  const ask={ko:'부용진 포함 견적 문의',zh:'咨询含芙蓉镇的报价',en:'Ask about adding Furong'}[lang];
+  return `<div class="trip-alternatives" data-furong-fee="${option.fee}">
+    <details data-furong-option><summary data-added="${option.label}" data-included="${included.label}">${option.label}</summary>
+      <p>${option.coverage}</p>
+      <a data-furong-inquiry href="${base}consultation.html?trip=custom&amp;planNights=4&amp;planTier=select&amp;route=furong&amp;partySize=4">${ask} →<br><small data-furong-total></small></a>
+    </details><a data-hotel-inquiry href="${base}consultation.html?trip=custom&amp;planNights=4&amp;planTier=select&amp;hotel=preferred">${copy.hotel} →</a><details><summary>${copy.compare}</summary><p>${terms}</p><ul>${links}</ul></details></div>`;
 }
