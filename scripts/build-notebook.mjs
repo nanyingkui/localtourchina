@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import {publicPageUrl} from './travel-metadata.mjs';
 import {parse} from '../redesign/node_modules/acorn/dist/acorn.mjs';
 const preview=process.env.NOTEBOOK_PREVIEW_DIR;
 const root=process.cwd(),source=path.join(root,'redesign/notebook'),dist=path.join(root,'redesign/dist/client');
@@ -59,8 +60,9 @@ for(const lang of ['ko','zh','en']){
  s=s.replace(/href="([\w-]+\.css)(?:\?[^"<>]*)?"/g,(_,f)=>'href="'+base+f+'"').replace(/src="([\w-]+\.js)(?:\?[^"<>]*)?"/g,(_,f)=>'src="'+scriptBase+lang+'/'+f+'"');
  s=s.replace(/<script\b/,`<script src="${scriptBase}data.js"></script><script src="${scriptBase}${lang}/translations.js"></script><script src="${scriptBase}notebook-runtime.js"></script><script src="${scriptBase}dated34.js"></script><script src="${scriptBase}family-rule.js"></script><script`);
  if(file==='trips.html')s=s.replace(/(<p class="preview-foot">)[^<]*(<\/p>)/,'$1'+({ko:'로투차 · 여행 선택',zh:'罗途查 · 选择旅行',en:'LocalTourChina · Choose your trip'}[lang])+'$2');
- const canonical='https://localtourchina.com/'+prefix+file;
- s=s.replace('</head>',`<link rel="canonical" href="${canonical}">${['ko','zh','en'].map(l=>`<link rel="alternate" hreflang="${l}" href="https://localtourchina.com/${l==='ko'?'':l+'/'}${file}">`).join('')}<link rel="stylesheet" href="${base}release.css">${ledgerCSS}${ledgerJS}<link rel="stylesheet" href="/assets/contact-modal.css"></head>`);
+ const canonical=publicPageUrl(prefix+file);
+ const alternates=['ko','zh','en'].map(l=>`<link rel="alternate" hreflang="${l}" href="${publicPageUrl((l==='ko'?'':l+'/')+file)}">`).join('');
+ s=s.replace('</head>',`<link rel="canonical" href="${canonical}">${alternates}<link rel="stylesheet" href="${base}release.css">${ledgerCSS}${ledgerJS}<link rel="stylesheet" href="/assets/contact-modal.css"></head>`);
  const directTarget={ko:'https://pf.kakao.com/_hvrmn/chat',zh:'/zh/travel-safety.html?channel=wechat',en:'https://wa.me/821055722601'}[lang];
  s=s.replace(/href="https:\/\/pf\.kakao\.com\/_hvrmn\/chat"/g,'data-contact href="'+directTarget+'"');
  s=s.replace('</body>',legal+'<script src="/assets/contact-gate.js"></script></body>');

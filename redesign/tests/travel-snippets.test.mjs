@@ -10,7 +10,8 @@ const title = head => head.match(/<title>([^<]*)<\/title>/)?.[1];
 
 test('published service, product, library and story pages have distinct search snippets', () => {
   const titles = new Map(), descriptions = new Map();
-  for (const [, name] of sitemap.matchAll(/<loc>https:\/\/localtourchina\.com\/([^<]*\.html)<\/loc>/g)) {
+  for (const [, route] of sitemap.matchAll(/<loc>https:\/\/localtourchina\.com\/((?:[^<]*\.html)?)<\/loc>/g)) {
+    const name = route || 'index.html';
     const head = read(name).split('</head>')[0];
     for (const [text, seen] of [[title(head), titles], [description(head), descriptions]]) {
       assert.ok(text, name);

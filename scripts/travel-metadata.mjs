@@ -5,6 +5,9 @@ import {normalizeTravelHeadings} from './travel-headings.mjs';
 import {travelSnippets} from './travel-snippets.mjs';
 
 const origin='https://localtourchina.com';
+// Google indexes the Korean home at the site root. Translated landing pages
+// retain their published file URLs, including zh/index.html and en/index.html.
+export const publicPageUrl = name => origin + '/' + (name === 'index.html' ? '' : name);
 const escape=s=>s.replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
 // The legacy service and reference templates share filenames. Products supply
@@ -62,7 +65,7 @@ export function travelMetadata(root,dist){
   // Keep the consent flow intact and out of the landing-page sitemap, even
   // when a later build reads back a previously generated safety document.
   if(page==='travel-safety.html'){
-   const clean=source.replace(/<head\b[^>]*>[\s\S]*?<\/head>/i,head=>head
+   const clean=travelSnippets(name,source).replace(/<head\b[^>]*>[\s\S]*?<\/head>/i,head=>head
     .replace(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/gi,'')
     .replace(/<link\b(?=[^>]*\brel=["']alternate["'])(?=[^>]*\bhreflang=)[^>]*>\n?/gi,'')
     .replace('</head>',`<link rel="canonical" href="${origin}/${name}">${serviceAlternates(page)}</head>`));
@@ -73,7 +76,7 @@ export function travelMetadata(root,dist){
   let html=travelSnippets(name,normalizeTravelHeadings(name,aliasMetadata(name,source)));
   if(html!==source)for(const parent of [root,dist])fs.writeFileSync(path.join(parent,name),html);
   if(/^(?:legacy-flow|configure|consultation|service-consultation)\.html$/.test(page))continue;
-  const url=origin+'/'+name;
+  const url=publicPageUrl(name);
   if(/http-equiv=["']refresh|<meta[^>]+noindex|location\.replace\(["'][^"']*products\.html/i.test(html))continue;
   const declared=html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   if(declared && declared!==url)continue;

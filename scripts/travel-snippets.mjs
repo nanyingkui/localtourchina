@@ -1,6 +1,9 @@
 // The same product can appear in the catalogue, a travel story and a booking
 // page. Describe the purpose of the current URL, not the first card on it.
 const descriptions = new Map(Object.entries({
+  'travel-safety.html': '여행을 예약하기 전 서비스 제공 업체와 변경·취소 조건을 확인하세요. 현장에서 도움이 필요할 때와 긴급 상황에 어디로 연락할지 안내합니다.',
+  'zh/travel-safety.html': '预订前如何确认服务方和退改条件？了解旅途中遇到预订问题时如何求助，以及紧急情况下应先联系谁。',
+  'en/travel-safety.html': 'Check who provides your booking and what changes or cancellations are allowed. Find out who to contact for help during your trip or in an emergency.',
   'products.html': '장가계 단독 여행부터 하루 투어, 가이드, 차량, 입장권까지 한곳에서 비교하고 인원에 맞는 요금을 확인하세요.',
   'zh/products.html': '比较张家界独立包团、一日游、导游、用车和门票，按同行人数查看适合的行程和报价。',
   'en/products.html': 'Compare private Zhangjiajie trips, day tours, guides, transport and tickets. Select your group size to see pricing for your plans.',

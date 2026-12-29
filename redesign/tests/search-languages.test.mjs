@@ -27,10 +27,23 @@ test('only search alternates change and the fallback follows the Korean product 
   }
 });
 
+test('the Korean homepage uses the indexed root in the sitemap and every translated head', () => {
+  const home = origin+'/';
+  const group = {ko:home, 'zh-Hans':home+'zh/index.html', en:home+'en/index.html', 'x-default':home};
+  assert.equal(sitemap.filter(url=>url===home).length,1);
+  assert.ok(!sitemap.includes(home+'index.html'));
+  for(const [lang,file] of [['ko','index.html'], ['zh-Hans','zh/index.html'], ['en','en/index.html']]) {
+    const head=read(file).split('</head>')[0];
+    assert.deepEqual([...head.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(m=>m[1]),[group[lang]]);
+    assert.ok(head.includes('property="og:url" content="'+group[lang]+'"'),file);
+    assert.deepEqual(Object.fromEntries(links(head)),group);
+  }
+});
+
 test('published translations keep their own canonical and reciprocal Korean fallback', () => {
   const heads = new Map(sitemap.map(url => {
     const path = url.slice(origin.length + 1);
-    return [url,read(path.endsWith('/') ? path + 'index.html' : path).split('</head>')[0]];
+    return [url,read(!path || path.endsWith('/') ? path + 'index.html' : path).split('</head>')[0]];
   }));
   for (const [url,head] of heads) {
     const list=links(head);
@@ -74,6 +87,9 @@ test('contact consent variants share the clean safety URL within each language o
     const head = read(file).split('</head>')[0];
     // The contact script selects its consent text with an exact language match.
     assert.ok(head.includes('<html lang="'+lang+'"'),file);
+    const descriptions=[...head.matchAll(/<meta name="description" content="([^"]+)"/g)];
+    assert.equal(descriptions.length,1,file);
+    assert.match(descriptions[0][1],{ko:/예약/,zh:/预订/,en:/booking/i}[lang]);
     assert.deepEqual([...head.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(m=>m[1]),[origin+'/'+file]);
     assert.deepEqual(links(head),Object.entries(alternates));
     assert.doesNotMatch(head, /noindex|http-equiv="refresh"/i);

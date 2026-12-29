@@ -22,7 +22,8 @@ test('localized direct contact remains a complete anchor with an absolute canoni
   assert.ok(opening.includes('href="'+target+'"'),prefix+' correct channel before JavaScript');
   assert.doesNotMatch(anchor.slice(opening.length),/<a\b/,prefix+' contact anchor is not truncated into another link');
   assert.ok(anchor.endsWith('</a>'),prefix+' complete contact anchor');
-  assert.ok(html.includes('rel="canonical" href="https://localtourchina.com/'+prefix+'index.html"'));
+  const canonical = 'https://localtourchina.com/' + (prefix ? prefix+'index.html' : '');
+  assert.ok(html.includes('rel="canonical" href="'+canonical+'"'));
  }
 });
 
