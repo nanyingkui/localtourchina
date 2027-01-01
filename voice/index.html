@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f9f9fc">
 <meta name="description" content="Turn a script, voice recording or video into AI dubbing in your own voice. Preview samples in three languages.">
 <title>Voice Studio · Multilingual AI dubbing</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMTMiIGZpbGw9IiMwYzBjMGMiLz48cGF0aCBkPSJNNy44IDE5djVtNi4xLTEydjE3TTIwIDd2MTltNi4xLTExdjE2bTYuMS0xM3Y2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIyNi4xIiBjeT0iOC43IiByPSIyLjUiIGZpbGw9IiNmZjkyNjciLz48L3N2Zz4=">
+<link rel="canonical" href="https://localtourchina.com/voice/"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMTMiIGZpbGw9IiMwYzBjMGMiLz48cGF0aCBkPSJNNy44IDE5djVtNi4xLTEydjE3TTIwIDd2MTltNi4xLTExdjE2bTYuMS0xM3Y2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIyNi4xIiBjeT0iOC43IiByPSIyLjUiIGZpbGw9IiNmZjkyNjciLz48L3N2Zz4=">
 <style>
 :root{--fg:#14141e;--quiet:#606074;--muted:#6a697c;--line:#dedee9;--purple:#5842d9;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Apple SD Gothic Neo","Hiragino Sans",Arial,sans-serif;color:var(--fg);background:#fafafd;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
@@ -171,13 +171,18 @@ h2{font-size:clamp(30px,3.15vw,48px);letter-spacing:-.048em;line-height:1.15;tex
 @media(max-width:540px){.intro{padding:33px 0 31px;gap:25px}#trial{gap:5px}#trial:before{display:none}.showcase{padding:22px 13px 14px;border-radius:20px}.story{padding:0 6px}.story h2{font-size:25px}.story p{margin-top:9px}.act{margin-top:4px}.demoActions{margin-top:8px;gap:6px}.demoActions button{font-size:13px;min-height:36px}#versions button{padding:0 9px}.downloads{gap:11px}.downloads button{gap:3px}.downloads svg{width:14px;height:14px}#elapsed{font-size:11px}.demoCaption{font-size:13px;bottom:18%}.sectors article{column-gap:10px}.sectors svg{width:48px}.buttons a{min-height:47px}.filmControl{gap:10px}}
 @media(max-width:385px){#versions button{padding:0 7px}.demoActions button{font-size:12px}.downloads{gap:8px}.downloads button{gap:2px}#filmToggle svg{width:39px;height:39px;padding:9px}.showcase{padding-inline:10px}.demoCaption{font-size:12px;bottom:19%}.filmControl{height:24px}.act{min-height:36px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+footer.wrap{align-items:flex-start;gap:26px;padding-top:36px}
+.serviceLine{line-height:1.6;max-width:490px;flex:1}.serviceLine span{color:var(--fg);font-weight:650}.serviceLine p{margin:6px 0;font-size:13px;max-width:42em}
+.legal{display:grid;grid-template-columns:1fr 1fr;gap:2px 24px;flex:1;max-width:450px}.legal a{line-height:1.4;color:#4a4864;overflow-wrap:anywhere;padding-block:4px}.legal a:hover{color:var(--purple);text-decoration:underline}
+.priceLine{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--line);font-size:16px;line-height:1.5;flex-wrap:wrap;padding:25px 0 32px}.priceLine span{color:var(--purple);font-weight:600}.priceLine i{font-style:normal;margin-left:8px}
+@media(max-width:740px){footer.wrap{gap:18px;display:flex;flex-direction:column-reverse}.legal{width:100%;max-width:none;gap:4px 12px}.serviceLine{max-width:none}.priceLine{font-size:14px;gap:5px}.priceLine span{font-size:13px}.legal a{min-height:38px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="13" fill="#0c0c0c"/><path d="M7.8 19v5m6.1-12v17M20 7v19m6.1-11v16m6.1-13v6" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/><circle cx="26.1" cy="8.7" r="2.5" fill="#ff9267"/></svg><b>声屿</b><span>Voice Studio</span></div>
 <nav>
-<a id="pricing" href="https://shengyu-voice-studio-ltc.nanyingkui.chatgpt.site/#wallet">Pricing</a>
+<a id="pricing" href="./pricing/">Pricing</a>
 <label class="globe"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="12" cy="12" r="9.5"/><path d="M2 12h20M12 2q-8 10 0 20M12 2q8 10 0 20"/></svg><span id="localName">English</span><svg aria-hidden="true" viewBox="0 0 20 20" width="12" height="12" stroke="currentColor" stroke-width="1.8" fill="none"><path d="m4 7 6 6 6-6"/></svg><select id="languages" aria-label="Language"></select></label>
 <a id="sign" href="https://shengyu-voice-studio-ltc.nanyingkui.chatgpt.site/?action=login#studio">Sign in</a><a id="join" href="https://shengyu-voice-studio-ltc.nanyingkui.chatgpt.site/?action=register#studio" class="dark">Sign up</a>
 </nav>
@@ -239,9 +244,11 @@ h2{font-size:clamp(30px,3.15vw,48px);letter-spacing:-.048em;line-height:1.15;tex
 <div><h3><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg><span id="third"></span></h3><p id="f3"></p></div>
 </section>
 </section>
+<a class="priceLine" href="./pricing/"><b data-doc="7">Pricing preview · Paid checkout is closed</b><span>US$4.99　/　US$14.99　/　US$34.99 <i aria-hidden="true">↗</i></span></a>
 <div class="finish"><p id="again"></p><a href="https://shengyu-voice-studio-ltc.nanyingkui.chatgpt.site/?action=register#studio" class="dark"><span id="startFree"></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
 </main>
-<footer class="wrap"><span>© 声屿 Voice Studio</span><div class="legal"><a id="projects" href="https://shengyu-voice-studio-ltc.nanyingkui.chatgpt.site/#works">My projects</a><a id="terms" href="https://shengyu-voice-studio-ltc.nanyingkui.chatgpt.site/?action=terms">Terms</a><a id="privacy" href="https://shengyu-voice-studio-ltc.nanyingkui.chatgpt.site/?action=privacy">Privacy</a><a id="report" href="https://shengyu-voice-studio-ltc.nanyingkui.chatgpt.site/?action=incident">Report abuse</a></div></footer>
+<footer class="wrap"><div class="serviceLine"><span>© 声屿 Voice Studio</span><p data-doc="6">Voice Studio is an independent service built with third-party AI models. Only your own voice is permitted. A person reviews your permission before you can generate speech.</p></div>
+<div class="legal"><a data-doc="0" href="./pricing/">Pricing</a><a data-doc="1" href="./terms/">Terms of Service</a><a data-doc="2" href="./privacy/">Privacy Policy</a><a data-doc="3" href="./acceptable-use/">Acceptable Use</a><a data-doc="4" href="./refunds/">Refunds</a><a data-doc="5" href="./support/">Support</a><a id="projects" href="https://shengyu-voice-studio-ltc.nanyingkui.chatgpt.site/#works">My projects</a><a id="report" href="https://shengyu-voice-studio-ltc.nanyingkui.chatgpt.site/?action=incident&amp;lang=en">Report abuse</a></div></footer>
 <script>
 // The sample player moves the ribbon only while audio is playing.
 (function () {
@@ -350,7 +357,9 @@ for(const [code,name] of [['zh','中文'],['ko','한국어'],['en','English']]){
   el('choices').append(button)
 }
 for(const [code,name] of Object.entries(names)) el('languages').add(new Option(name,code))
+const docNames={"en":["Pricing","Terms of Service","Privacy Policy","Acceptable Use","Refunds","Support","Voice Studio is an independent service built with third-party AI models. Only your own voice is permitted. A person reviews your permission before you can generate speech.","Pricing preview · Paid checkout is closed"],"zh":["价格","使用条款","隐私政策","可接受使用政策","退款政策","站内客服","声屿独立运营，使用第三方 AI 模型。只能克隆本人的声音，提交样音并通过人工授权核验后才能生成。","计划价格 · 尚未开放付款"],"ko":["요금","이용약관","개인정보 처리방침","허용 범위 정책","환불 정책","고객지원","Voice Studio는 외부 AI 모델을 사용하는 독립 서비스입니다. 본인 목소리만 복제할 수 있으며 담당자가 이용 권한을 확인한 후에 음성을 생성할 수 있습니다.","예정 요금 · 결제 준비 중"],"ja":["料金","利用規約 · EN","プライバシー · EN","利用ポリシー · EN","返金 · EN","サポート · EN","外部のAIモデルを活用した独立サービスです。本人の声だけを使用でき、利用許諾の確認後に生成できます。","予定価格 · 購入受付前"],"es":["Precios","Condiciones · EN","Privacidad · EN","Uso aceptable · EN","Reembolsos · EN","Ayuda · EN","Servicio independiente con modelos de IA de terceros. Solo puedes clonar tu propia voz tras la revisión manual del consentimiento.","Precios previstos · Compras no disponibles"],"fr":["Tarifs","Conditions · EN","Confidentialité · EN","Usage autorisé · EN","Remboursements · EN","Aide · EN","Service indépendant utilisant des modèles d’IA tiers. Seule votre propre voix est autorisée, après vérification manuelle de votre accord.","Tarifs prévus · Achats indisponibles"],"de":["Preise","Nutzungsbedingungen · EN","Datenschutz · EN","Zulässige Nutzung · EN","Erstattungen · EN","Hilfe · EN","Unabhängiger Dienst mit KI-Modellen von Drittanbietern. Nur die eigene Stimme ist erlaubt. Die Einwilligung wird vorab manuell geprüft.","Geplante Preise · Verkauf noch geschlossen"],"it":["Prezzi","Termini · EN","Privacy · EN","Uso consentito · EN","Rimborsi · EN","Assistenza · EN","Servizio indipendente con modelli di IA di terzi. Puoi clonare solo la tua voce dopo la verifica manuale del consenso.","Prezzi previsti · Acquisti non disponibili"],"pt":["Preços","Termos · EN","Privacidade · EN","Uso aceitável · EN","Reembolsos · EN","Suporte · EN","Serviço independente com modelos de IA de terceiros. Só é permitido clonar a própria voz após verificação manual do consentimento.","Preços previstos · Compras indisponíveis"],"ru":["Цены","Условия · EN","Конфиденциальность · EN","Правила использования · EN","Возвраты · EN","Помощь · EN","Независимый сервис на базе сторонних моделей ИИ. Можно клонировать только свой голос после ручной проверки согласия.","Планируемые цены · Покупки недоступны"]};
 function localize(code){
+  for (const a of document.querySelectorAll('[data-doc]')) a.textContent=docNames[code][Number(a.dataset.doc)];
   locale=code
   const t=copy[code]
   document.documentElement.lang=code
@@ -365,6 +374,7 @@ function localize(code){
   el('languages').setAttribute('aria-label',t.languages)
   progress.setAttribute('aria-label',t.seek)
   for(const link of document.querySelectorAll('a')){
+    if (link.protocol==="file:") continue
     const url=new URL(link.href)
     url.searchParams.set('lang',code)
     link.href=url.href

@@ -5,7 +5,13 @@ out=root/'_site';out.mkdir(exist_ok=True)
 files=json.loads((root/'public-release-manifest.json').read_text())
 # The storefront generator rewrites HTML in the main manifest with booking
 # prompts. Serve app support and the voice demo as standalone pages.
-standalone_pages = ('lotucha/support-en.html', 'lotucha/support-ko.html', 'voice/index.html')
+standalone_pages = ('lotucha/support-en.html', 'lotucha/support-ko.html', 'voice/index.html',
+                    'voice/pricing/index.html',
+                    'voice/terms/index.html',
+                    'voice/privacy/index.html',
+                    'voice/acceptable-use/index.html',
+                    'voice/refunds/index.html',
+                    'voice/support/index.html')
 if set(standalone_pages).intersection(files):
     raise ValueError('Standalone pages cannot be storefront pages')
 files.extend(standalone_pages)
