@@ -71,4 +71,6 @@ for name in files:
 # Strip camera locations from the staged copies, preserving the originals.
 subprocess.run(['node', str(root / 'scripts/package-photo-metadata.mjs')], check=True)
 subprocess.run(['node', str(root / 'scripts/publish-join-2027.mjs')], check=True)
+# Pre-render only Voice Studio's public landing and pricing pages.
+subprocess.run(['python3', str(root/'scripts/voice-marketing/build.py'), str(out/'voice')], check=True)
 print('Packaged', len(files), 'public files')
