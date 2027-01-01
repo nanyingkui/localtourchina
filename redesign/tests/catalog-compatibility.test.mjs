@@ -61,9 +61,13 @@ test('release packaging leaves compatibility redirects tracker-free and still me
    fs.mkdirSync(path.join(fixture,'lotucha'),{recursive:true});
    fs.writeFileSync(path.join(fixture,'lotucha/support-'+lang+'.html'),'<html><head></head><body>Support</body></html>');
   }
+  const voicePage=read('voice/index.html');
+  fs.mkdirSync(path.join(fixture,'voice'));
+  fs.writeFileSync(path.join(fixture,'voice/index.html'),voicePage);
   fs.writeFileSync(path.join(fixture,'public-release-manifest.json'),JSON.stringify(Object.keys(documents).map(name=>name.slice(1))));
   execFileSync('python3',[path.join(fixture,'scripts/package-public-release.py')],{cwd:fixture});
   assert.equal(fs.readFileSync(path.join(fixture,'overlay-ran'),'utf8'),'yes');
+  assert.equal(fs.readFileSync(path.join(fixture,'_site/voice/index.html'),'utf8'),voicePage,'voice demo is copied unchanged');
   for(const [name,html]of Object.entries(documents)){
    const output=fs.readFileSync(path.join(fixture,'_site',name),'utf8');
    if(name==='/index.html')assert.match(output,/googletagmanager\.com\/gtag\/js/);
